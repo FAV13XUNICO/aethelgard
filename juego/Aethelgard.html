@@ -1054,7 +1054,7 @@ const ARTE_BOTONES={
 
 // Interfaz dentro del mapa (mismos 3 formatos: "", "archivo.png" o {sheet,...}).
 const ARTE_INTERFAZ={
-  bandera_reunion: "",   // bandera del punto de reunión (se apoya con el borde de abajo en el punto). Ej.: {sheet:"bandera-sheet.png",count:4,fps:6,drawW:40}
+  bandera_reunion: {sheet:"bandera_reunion-sheet.png",count:3,fps:6,drawW:90,offY:36,offX:3},   // bandera del punto de reunión (el palo queda clavado en el punto)
   clic_mover:      {sheet:"lugar_donde_ira_la_unidad.png",count:3,cuadros:[0,1,2,1],fps:10,repetir:3,drawW:125,offY:-7},   // marca en el suelo al dar una orden de mover (como las flechas verdes de WC3).
                          //   repetir:N = la tira se repite N veces (la última se desvanece). cuadros = orden de los cuadros.
                          //   Si es una tira, se reproduce UNA vez y desaparece. Ej.: {sheet:"clic-sheet.png",count:6,fps:15,drawW:48}
