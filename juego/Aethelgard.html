@@ -1457,7 +1457,7 @@ let musicVol=0.35,sfxVol=0.6,menuGain=null,gameGainNode=null;
 function playToneBase(freq,dur,type='square',vol=0.06){if(actx.state==='suspended')return;const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(freq,actx.currentTime);g.gain.setValueAtTime(vol*sfxVol,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);}
 function playTone(freq,dur,type='square',vol=0.06){playToneBase(freq,dur,type,vol);}
 function playChord(freqs,dur){freqs.forEach((f,i)=>setTimeout(()=>playTone(f,dur,'sine',0.04),i*60));}
-function setMusicVol(v){musicVol=v/100;if(typeof musicaEl!=="undefined"&&musicaEl)musicaEl.volume=volMusica();if(menuGain)menuGain.gain.value=musicVol*0.3;if(gameGainNode)gameGainNode.gain.value=musicVol*0.2;}
+function setMusicVol(v){musicVol=v/100;try{if(_ambGain&&_ambSrc){_ambGain.gain.cancelScheduledValues(0);_ambGain.gain.value=volAmbiente();}}catch(e){}if(typeof musicaEl!=="undefined"&&musicaEl)musicaEl.volume=volMusica();if(menuGain)menuGain.gain.value=musicVol*0.3;if(gameGainNode)gameGainNode.gain.value=musicVol*0.2;}
 function setSfxVol(v){sfxVol=v/100;}
 // ── efectos de sonido de archivo (Web Audio: se pueden pisar entre sí sin cortarse) ──
 const _bufSonido={},_ultimoSonido={};
@@ -1515,7 +1515,42 @@ function programarSiguienteCancion(){
     tocarCancion(opc[Math.floor(Math.random()*opc.length)]);
   },seg*1000);
 }
+// ── AMBIENTE ESPACIAL del título y el menú ──
+// Un sonido de fondo muy bajito, en bucle sin cortes, que suena junto con el tema del título
+// y sigue cuando el tema termina. Se apaga al empezar la partida.
+const AMBIENTE_MENU={archivo:"ambiente_espacio.mp3",vol:0.4};   // vol: relativo al volumen de la música
+let _ambBuf=null,_ambSrc=null,_ambGain=null,_ambQuiere=false;
+function volAmbiente(){return volMusica()*AMBIENTE_MENU.vol;}
+function cargarAmbiente(){
+  if(_ambBuf!==null||!AMBIENTE_MENU.archivo)return;
+  _ambBuf=false;
+  try{fetch(rutaMusica(AMBIENTE_MENU.archivo)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
+    .then(b=>new Promise((ok,mal)=>{const q=actx.decodeAudioData(b,ok,mal);if(q&&q.catch)q.catch(mal);}))
+    .then(buf=>{_ambBuf=buf;if(_ambQuiere)ambienteMenu(true);}).catch(()=>{});}catch(e){}
+}
+function ambienteMenu(on){
+  _ambQuiere=on;
+  try{
+    if(on){
+      if(_ambSrc)return;
+      if(!_ambBuf){cargarAmbiente();return;}   // empieza solo apenas termine de cargar
+      if(actx.state==="suspended"){if(actx.resume)actx.resume();document.addEventListener("pointerdown",()=>{if(_ambQuiere&&actx.resume)actx.resume();},{once:true});}
+      const t=actx.currentTime;
+      _ambGain=actx.createGain();_ambGain.gain.setValueAtTime(0,t);_ambGain.gain.linearRampToValueAtTime(volAmbiente(),t+4);   // entra de a poco
+      _ambGain.connect(actx.destination);
+      const src=actx.createBufferSource();src.buffer=_ambBuf;src.loop=true;
+      src.loopStart=0.06;src.loopEnd=Math.max(0.1,_ambBuf.duration-0.06);   // sin el silencio que dejan los mp3 en las puntas
+      src.connect(_ambGain);src.start(0,0.06);_ambSrc=src;
+    } else if(_ambSrc){
+      const src=_ambSrc,g=_ambGain,t=actx.currentTime;_ambSrc=null;
+      g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1.2);
+      setTimeout(()=>{try{src.stop();g.disconnect();}catch(e){}},1400);
+    }
+  }catch(e){}
+}
+cargarAmbiente();
 function musicaInicioPartida(){
+  ambienteMenu(false);
   musicaActiva=true;
   if(!tocarCancion(MUSICA.inicio||(MUSICA.partida||[])[0]))programarSiguienteCancion();
 }
@@ -2039,7 +2074,7 @@ window.addEventListener("resize",escalaEscena);escalaEscena();
   };
   // al volver al menú desde una partida no se repite (solo al abrir el juego)
   let saltar=false;try{saltar=sessionStorage.getItem("aeth_saltar_intro")==="1";sessionStorage.removeItem("aeth_saltar_intro");}catch(e){}
-  if(saltar){capa.remove();document.body.classList.remove("en-intro");window._decoMenu=true;tocarCancion(MUSICA.menu,{bucle:MUSICA_MENU_REPETIR});return;}
+  if(saltar){capa.remove();document.body.classList.remove("en-intro");window._decoMenu=true;tocarCancion(MUSICA.menu,{bucle:MUSICA_MENU_REPETIR});ambienteMenu(true);return;}
   const negro=document.getElementById("intro-negro"),est=document.getElementById("intro-estudio"),tit=document.getElementById("intro-titulo");
   let fase="espera",timers=[];
   const luego=(f,ms)=>timers.push(setTimeout(f,ms));
@@ -2057,7 +2092,7 @@ window.addEventListener("resize",escalaEscena);escalaEscena();
   let temaSonando=false;
   const temaEl=MUSICA.menu?new Audio(rutaMusica(MUSICA.menu)):null;
   if(temaEl){temaEl.preload="auto";try{temaEl.load();}catch(e){}}
-  const sonarTema=()=>{if(!temaSonando){temaSonando=true;if(MUSICA.menu)tocarCancion(MUSICA.menu,{bucle:MUSICA_MENU_REPETIR,precargado:temaEl});}};
+  const sonarTema=()=>{if(!temaSonando){temaSonando=true;if(MUSICA.menu)tocarCancion(MUSICA.menu,{bucle:MUSICA_MENU_REPETIR,precargado:temaEl});ambienteMenu(true);}};
   const salioElLogo=()=>{sonarTema();window._decoMenu=true;};
   const aTitulo=(logoListo)=>{
     if(fase!=="estudio"&&fase!=="cielo")return;fase="titulo";timers.forEach(clearTimeout);cieloActivo=false;
