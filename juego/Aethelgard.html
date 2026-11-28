@@ -918,7 +918,10 @@ const ARTE_UNIDADES={
   hechicera:     {idle:{sheet:"manipuladora_cuantica-sheet.png",fila:0,count:5,frameW:100,frameH:100,fps:5,drawW:75,offY:13,offX:3},
                   walk:{sheet:"manipuladora_cuantica-sheet.png",fila:1,count:7,frameW:100,frameH:100,fps:9,drawW:75,offY:13,offX:7},
                   habilidad:{sheet:"manipuladora_cuantica-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:9,drawW:75,offY:14,offX:3}}, // Manipuladora Cuántica (filas: quieta · caminando · haciendo magia)
-  rompehechizos: "",   // Disruptor de Escudos
+  rompehechizos: {idle:     {sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,cuadros:[0],drawW:74,offX:-4},
+                  walk:     {sheet:"disruptor_escudos-sheet.png",fila:1,count:8,frameW:100,frameH:100,fps:12,drawW:74,offX:-1},
+                  attack:   {sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:10,disparoEn:2,drawW:74,offX:-4},
+                  habilidad:{sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:7,drawW:74,offX:-4}},   // Disruptor de Escudos, el Burbujeante (filas: chupando magia · caminando; habilidad = Robar Hechizos)
   // — Coalición Terrestre (IA) —
   heroe_enemigo:     {idle:  {sheet:"general_voss-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:7,drawW:96,offY:16,offX:6},
                       walk:  {sheet:"general_voss-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:10,drawW:96,offY:16,offX:6}},   // General Voss (filas: quieto · caminando) — falta su dibujo atacando
@@ -6471,6 +6474,7 @@ function processSanctuaryUnits(){
           s.damage=Math.floor(s._baseDamage*1.3);
           s.empoweredUntil=360;
           triggerAlert("🌀 ¡Robar Hechizos!","#ffaa44",300);
+          mirarHacia(s,target);animarHabilidad(s);   // se chupa la magia
           s.stealTimer=420;
         } else s.stealTimer=60;
       } else s.stealTimer--;
