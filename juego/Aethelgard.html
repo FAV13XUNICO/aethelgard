@@ -921,8 +921,7 @@ const ARTE_UNIDADES={
   rompehechizos: "",   // Disruptor de Escudos
   // — Coalición Terrestre (IA) —
   heroe_enemigo:     {idle:  {sheet:"general_voss-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:7,drawW:96,offY:16,offX:6},
-                      attack:{sheet:"general_voss-sheet.png",fila:1,count:8,frameW:100,frameH:100,fps:14,disparoEn:4,drawW:96,offY:18,offX:8},
-                      walk:  {sheet:"general_voss-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:10,drawW:96,offY:16,offX:6}},   // (filas: quieto · disparando · caminando: el paladín astronauta)   // General Voss (antes era el dibujo del Exo-traje Pesado)
+                      walk:  {sheet:"general_voss-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:10,drawW:96,offY:16,offX:6}},   // General Voss (filas: quieto · caminando) — falta su dibujo atacando
   obrero_enemigo:    {idle:{sheet:"ingeniero_campo-sheet.png",fila:0,count:3,frameW:100,frameH:100,fps:6,drawW:72,offY:13,offX:4},
                       walk:{sheet:"ingeniero_campo-sheet.png",fila:1,count:8,frameW:100,frameH:100,fps:11,drawW:72,offY:13,offX:4},
                       work:{sheet:"ingeniero_campo-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:10,drawW:72,offY:12,offX:9}},   // Ingeniero de Campo (filas: quieto · caminando · taladrando = trabajando: minar, construir, reparar)
@@ -942,7 +941,9 @@ const ARTE_UNIDADES={
   enemigo_chaman:    {idle:     {sheet:"medico_campo-sheet.png",fila:0,count:7,frameW:100,frameH:100,cuadros:[0],drawW:72,offY:14,offX:7},
                       walk:     {sheet:"medico_campo-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:10,drawW:72,offY:14,offX:7},
                       habilidad:{sheet:"medico_campo-sheet.png",fila:1,count:4,frameW:100,frameH:100,fps:8,drawW:72,offY:14,offX:5}},   // Médico de Campo (fila 0 caminando, fila 1 curando)
-  enemigo_catapulta: "",   // Artillería Móvil
+  enemigo_catapulta: {idle:  {sheet:"artilleria_movil-sheet.png",fila:0,count:8,frameW:100,frameH:100,cuadros:[0],drawW:96,offX:8},
+                      attack:{sheet:"artilleria_movil-sheet.png",fila:0,count:8,frameW:100,frameH:100,fps:12,disparoEn:5,drawW:96,offX:8},
+                      walk:  {sheet:"artilleria_movil-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:10,drawW:96,offX:6}},   // Artillería Móvil, el mortero (filas: disparando · caminando con el mortero al hombro)
   // — Neutrales —
   jabali:    {idle:  {sheet:"reptante_infectado-sheet.png",fila:0,count:5,frameW:100,frameH:100,fps:6,drawW:72,offY:14,offX:3},
               walk:  {sheet:"reptante_infectado-sheet.png",fila:1,count:7,frameW:100,frameH:100,fps:10,drawW:72,offY:15,offX:-1},
