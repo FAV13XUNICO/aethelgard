@@ -580,6 +580,13 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hud-dibujo>.hd-hueco{z-index:0;} #hud-dibujo>.hd-bloqueo{z-index:1;} #hud-dibujo>#hud-commands{z-index:2;}
 #hud-dibujo>.hd-imagen{z-index:3;} #hud-dibujo>.hd-zona,#hud-dibujo>#hud-inventory{z-index:4;}
 #hud-dibujo>.hd-zona.hd-retrato{z-index:2;}
+#hud-dibujo>.hd-diseno{z-index:1;pointer-events:none;} #hud-dibujo>.hd-pieza,#hud-dibujo>.hd-foco{z-index:3;}
+#hud-dibujo .hd-diseno canvas{width:100%;height:100%;display:block;image-rendering:pixelated;}
+#hud-dibujo .hd-hueco.hd-pantalla{border-radius:7%;background:radial-gradient(ellipse at 75% 45%,#0d2a5c 0%,#061632 45%,#02060f 100%);}
+#hud-dibujo .hd-hueco.hd-pantalla::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--k)*2px),rgba(70,150,255,.07) calc(var(--k)*2px) calc(var(--k)*3px));}
+#hud-dibujo .hd-pieza{background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none;}
+#hud-dibujo .hd-foco{background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:auto;opacity:0;transition:opacity .06s;}
+#hud-dibujo .hd-foco.prendido{opacity:1;filter:drop-shadow(0 0 calc(var(--k)*4px) rgba(255,220,60,.9));}
 .retrato-estatica{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;image-rendering:pixelated;opacity:0;mix-blend-mode:normal;}   /* el retrato va DETRÁS del panel: el marco del HUD lo encuadra */
 #hud-dibujo .command-btn.autocast::after{inset:1px;}
 #hud-dibujo .hd-hueco{background:radial-gradient(ellipse at 50% 35%,#16283a,#070d16);border-radius:22%;}
@@ -593,7 +600,7 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hud-dibujo .hd-barra>*{width:100%!important;height:100%!important;border-width:1px!important;margin:0!important;}
 #hud-dibujo .hd-barra .hp-text{font-size:calc(var(--k) * 5.5px);}
 #hud-dibujo .hd-nombre .unit-name{font-size:calc(var(--k) * 9px);margin:0;padding:0 calc(var(--k) * 4px);line-height:1;width:100%;}
-#hud-dibujo .hd-texto{background:rgba(7,13,22,.82);border-radius:calc(var(--k) * 4px);align-items:flex-start;justify-content:flex-start;padding:calc(var(--k) * 2px) calc(var(--k) * 4px);}
+#hud-dibujo .hd-texto{background:transparent;border-radius:calc(var(--k) * 4px);align-items:flex-start;justify-content:flex-start;padding:calc(var(--k) * 2px) calc(var(--k) * 4px);}
 #hud-dibujo .hd-texto #unit-info{font-size:calc(var(--k) * 6px);line-height:1.3;}
 #hud-dibujo .hd-texto .unit-subname,#hud-dibujo .hd-texto #ui-stats,#hud-dibujo .hd-texto #skill-desc,#hud-dibujo .hd-texto .xp-label,#hud-dibujo .hd-texto .training-label,#hud-dibujo .hd-texto .stat-row{font-size:calc(var(--k) * 6px)!important;margin:0 0 calc(var(--k) * 1px)!important;}
 #hud-dibujo .hd-grupo{pointer-events:none;}
@@ -1015,7 +1022,8 @@ const ARTE_UNIDADES={
   fusilero:      {idle:  {sheet:"arquero_disparador-sheet.png",fila:0,count:5,frameW:100,frameH:100,fps:10,drawW:90,offY:19,offX:4},
                   attack:{sheet:"arquero_disparador-sheet.png",fila:1,count:9,frameW:100,frameH:100,fps:14,disparoEn:5,drawW:90,offY:19,offX:4}},   // Emisor de Pulso (filas: quieto · disparando)
   caballero:     {idle:{sheet:"coloso_blindado-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:6,drawW:76,offY:12,offX:-3},
-                  walk:{sheet:"coloso_blindado-sheet.png",fila:1,count:7,frameW:100,frameH:100,fps:10,drawW:76,offY:11,offX:-2}}, // Coloso Blindado (fila 0 quieto, fila 1 caminando)
+                  walk:{sheet:"coloso_blindado-sheet.png",fila:1,count:7,frameW:100,frameH:100,fps:10,drawW:76,offY:11,offX:-2},
+                  attack:{sheet:"coloso_blindado-sheet.png",fila:2,count:7,frameW:100,frameH:100,fps:13,disparoEn:3,drawW:76,offY:12,offX:-2}}, // Coloso Blindado (fila 0 quieto, fila 1 caminando, fila 2 pegando)
   sacerdote:     {idle:{sheet:"alien_curandero.png",count:3,fps:4,drawW:70,offY:9,offX:-1},
                   walk:{sheet:"curandero_67_caminando_en_sweet.png",count:8,fps:10,drawW:70,offY:7},
                   habilidad:{sheet:"mago_haciendo_magia.png",count:5,fps:9,drawW:62,offY:7,offX:1}},       // Unidad de Nanoreparación (habilidad = al sanar o disipar)
@@ -1222,7 +1230,7 @@ const ARTE_HUD={
   reloj_disco:   "",   // disco del reloj de día/noche (PNG CUADRADO que gira: mitad de arriba = DÍA con el sol, mitad de abajo = NOCHE con la luna)
   reloj_marco:   "",   // marco del reloj (PNG de 176x96 que va encima: borde, rayitas y aguja). Si lo pones, no se dibuja la aguja de reemplazo
   barra_arriba:  "hud_arriba.png",   // barra de arriba dibujada (833x129): ver BARRA_ZONAS para dónde va cada número
-  panel_abajo:   "hud_base2-1.png",   // panel de abajo completo (ver HUD_ZONAS: dónde va cada cosa)
+  panel_abajo:   "hud_abajo.png",   // panel de abajo completo (ver HUD_ZONAS: dónde va cada cosa). Estilo StarCraft: pantalla grande al medio
   fondo_boton:   "",   // fondo de cada botón del panel de comandos (cuadrado, ej. 64x64)
   fondo_casilla: "",   // fondo de cada casilla del inventario (cuadrado, ej. 64x64)
 };
@@ -1239,10 +1247,17 @@ const HUD_ZONAS={
   retrato:    {x:235,y:456,w:73, h:52},   // pantalla chica
   barra_vida: {x:236,y:518,w:70, h:9},
   barra_mana: {x:236,y:530,w:70, h:9},
-  nombre:     {x:328,y:461,w:196,h:15},   // ranura larga
-  texto:      {x:340,y:481,w:156,h:57},   // descripción y estadísticas (sobre el panel gris)
-  dato1:      {x:503,y:490,w:43, h:19},   // casilla de arriba (marca roja): daño
-  dato2:      {x:503,y:517,w:43, h:19},   // casilla de abajo (marca verde): armadura
+  // pantalla grande del medio (como StarCraft 1): nombre arriba, datos a la izquierda y el
+  // "diseño" de la unidad a la derecha, en negro y azul
+  pantalla:   {x:322,y:457,w:219,h:80},
+  nombre:     {x:327,y:459,w:144,h:13},
+  texto:      {x:327,y:473,w:92, h:62},
+  diseno:     {x:473,y:458,w:67, h:78},   // el dibujo de la unidad en azul (queda detrás del marco de la pantalla)
+  // casillas reutilizadas del HUD anterior (marca roja = daño, marca verde = armadura)
+  piezas:     [{img:"hud_dato_rojo.png",x:420,y:484,w:52,h:26},{img:"hud_dato_verde.png",x:420,y:510,w:52,h:26}],
+  dato1:      {x:426,y:488,w:43, h:19},
+  dato2:      {x:426,y:514,w:43, h:19},
+  foco:       {x:607,y:410,w:28, h:35, img:"foco_prendido.png"},   // se prende y parpadea cuando sale un aviso
   barra_exp:  {x:570,y:519,w:98, h:12},   // barra roja: experiencia del héroe
   alien_info: {x:718,y:401,w:32, h:40},   // el alien parado sobre el panel: el cuadro de información sale pegado a su derecha
   inventario: [[567,456,21,20],[608,457,21,20],[646,456,21,20],[567,484,21,20],[608,484,21,20],[647,483,21,20]],
@@ -2573,6 +2588,7 @@ function applyDifficultyToEnemy(en){
 // con los cuadraditos del minimapa. Pon false para volver a ver todos.
 const ALERTAS_SOLO_MEJORAS=true;
 function triggerAlert(msg,color='#ffd700',freq=0,tipo=""){
+  if(typeof prenderFoco==="function")prenderFoco(msg);   // el foco del HUD parpadea con cada aviso
   if(ALERTAS_SOLO_MEJORAS&&tipo!=="mejora"){if(freq)playTone(freq,.4);return;} // (el sonidito se mantiene)
   const box=document.getElementById("alert-box");
   const div=document.createElement("div");
@@ -5656,9 +5672,15 @@ function montarHUDDibujado(){
   const cont=document.createElement("div");cont.id="hud-dibujo";document.body.appendChild(cont);
   const capa=(cls,css)=>{const d=document.createElement("div");d.className=cls;if(css)d.style.cssText=css;cont.appendChild(d);return d;};
   // 1) fondo oscuro de cada hueco (queda DEBAJO del dibujo: solo se ve por los huecos)
-  for(const r of [Z.minimapa,Z.retrato,Z.barra_vida,Z.barra_mana,Z.nombre,Z.dato1,Z.dato2,...Z.inventario,...Z.botones])capa("hd-hueco",pct(R(r)));
+  for(const r of [Z.minimapa,Z.retrato,Z.barra_vida,Z.barra_mana,...Z.inventario,...Z.botones])capa("hd-hueco",pct(R(r)));
+  if(Z.pantalla)capa("hd-hueco hd-pantalla",pct(R(Z.pantalla)));else for(const r of [Z.nombre,Z.dato1,Z.dato2])capa("hd-hueco",pct(R(r)));
+  // el "diseño" de la unidad (azul), detrás del marco de la pantalla
+  let cvDiseno=null;
+  if(Z.diseno){const d=capa("hd-diseno",pct(R(Z.diseno)));cvDiseno=document.createElement("canvas");cvDiseno.width=Z.diseno.w*3;cvDiseno.height=Z.diseno.h*3;d.appendChild(cvDiseno);}
   // 2) tu dibujo
   capa("hd-imagen",`background-image:url("${rutaArte(ARTE_HUD.panel_abajo)}");`);
+  const piezas=(Z.piezas||[]).map(pz=>capa("hd-pieza",pct(R(pz))+`background-image:url("${rutaArte(pz.img)}");`));
+  if(Z.foco){const f=capa("hd-foco",pct(R(Z.foco))+`background-image:url("${rutaArte(Z.foco.img)}");`);f.dataset.tip="💡 Avisos: se prende cuando pasa algo importante";focoHUD=f;}
   // 3) la parte sólida no deja pasar clics al mapa
   capa("hd-bloqueo",`left:0;width:100%;top:${Z.techo/H*100}%;bottom:0;`);
   // 4) el contenido del juego, encima
@@ -5706,7 +5728,61 @@ function montarHUDDibujado(){
     const unaUnidad=cur&&cur.radius!=null&&unitInfoEl.style.display!=="none"&&selectedUnits.length<=1;
     zD1.textContent=unaUnidad?"⚔ "+(cur.damage!=null?danoReal(cur):"—"):"";
     zD2.textContent=unaUnidad?"🛡 "+(cur.armor||0):"";
+    for(const pz of piezas)pz.style.visibility=unaUnidad?"visible":"hidden";   // las casillas de daño y armadura, solo con una unidad elegida
+    if(cvDiseno)dibujarDiseno(cvDiseno,unitInfoEl.style.display!=="none"&&selectedUnits.length<=1?cur:null);
   },150);
+}
+// ── el "diseño" de lo elegido, como en StarCraft 1: su dibujo en negro y azul ──
+// Lo oscuro del dibujo queda negro y lo claro, azul; el borde se marca en celeste.
+// Se mueve con la animación de la unidad y tiene rayitas de pantalla.
+const _cvDisTmp=document.createElement("canvas");
+function cuadroDe(cur){
+  if(!cur)return null;
+  if(structures.includes(cur))return frameEstructura(cur);
+  if(cur.radius!=null&&(cur.animKey||cur.spriteKey))return getAnimFrame(cur);
+  return null;
+}
+function dibujarDiseno(cv,cur){
+  const g=cv.getContext("2d"),W=cv.width,H=cv.height;
+  g.clearRect(0,0,W,H);
+  const fr=cuadroDe(cur);if(!fr||!imgLista(fr.img))return;
+  // recorte a la parte con dibujo del cuadro
+  const lim=fr.clip&&limitesClip(fr.clip,fr.img);
+  let sx=fr.sx,sy=fr.sy,sw=fr.sw,sh=fr.sh;
+  if(lim&&lim.der>lim.izq){sx=fr.sx+lim.izq;sw=lim.der-lim.izq;sy=fr.sy+(lim.arriba||0);sh=(lim.pies||fr.sh)-(lim.arriba||0);}
+  const k=Math.min((W-8)/sw,(H-8)/sh),dw=Math.max(1,Math.round(sw*k)),dh=Math.max(1,Math.round(sh*k));
+  _cvDisTmp.width=dw;_cvDisTmp.height=dh;const t=_cvDisTmp.getContext("2d");t.imageSmoothingEnabled=false;t.clearRect(0,0,dw,dh);
+  t.drawImage(fr.img,sx,sy,sw,sh,0,0,dw,dh);
+  let d;try{d=t.getImageData(0,0,dw,dh);}catch(e){return;}   // si el navegador no deja leer el dibujo, la pantalla queda sola
+  const a=d.data,borde=(x,y)=>x<0||y<0||x>=dw||y>=dh||a[(y*dw+x)*4+3]<40;
+  const fase=(performance.now()/90)%dh;
+  for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){
+    const i=(y*dw+x)*4;if(a[i+3]<40){a[i+3]=0;continue;}
+    const L=(a[i]*0.3+a[i+1]*0.59+a[i+2]*0.11)/255;
+    let r,gg,b;
+    if(borde(x-1,y)||borde(x+1,y)||borde(x,y-1)||borde(x,y+1)){r=120;gg=210;b=255;}        // contorno celeste
+    else if(L<0.3){r=2;gg=6;b=18;}                                                         // lo oscuro: negro
+    else{const q=Math.min(1,(L-0.3)/0.7);r=10+q*40;gg=40+q*120;b=120+q*135;}                // lo claro: azul
+    if(Math.abs(y-fase)<2){r+=40;gg+=40;b+=40;}                                            // la rayita que barre la pantalla
+    a[i]=r;a[i+1]=gg;a[i+2]=b;a[i+3]=255;
+  }
+  t.putImageData(d,0,0);
+  g.imageSmoothingEnabled=false;
+  g.save();if(fr.flip){g.translate(W,0);g.scale(-1,1);}
+  g.drawImage(_cvDisTmp,Math.round((W-dw)/2),Math.round(H-dh-4));g.restore();
+}
+// ── el foco del panel: parpadea un rato cada vez que sale un aviso ──
+let focoHUD=null,_focoHasta=0,_focoTimer=null;
+function prenderFoco(msg){
+  if(!focoHUD)return;
+  _focoHasta=performance.now()+3200;
+  if(msg)focoHUD.dataset.tip="💡 Último aviso: "+msg;
+  if(_focoTimer)return;
+  _focoTimer=setInterval(()=>{
+    if(performance.now()>_focoHasta){focoHUD.classList.remove("prendido");clearInterval(_focoTimer);_focoTimer=null;return;}
+    focoHUD.classList.toggle("prendido");
+  },260);
+  focoHUD.classList.add("prendido");
 }
 if(ARTE_HUD.panel_abajo&&typeof HUD_ZONAS!=="undefined")montarHUDDibujado();
 
