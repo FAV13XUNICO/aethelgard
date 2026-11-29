@@ -165,6 +165,31 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 #pantalla-carga{display:none;position:fixed;inset:0;z-index:20000;align-items:center;justify-content:center;
   background:radial-gradient(ellipse at center,#1a1408 0%,#07060a 75%);font-family:'Cinzel',serif;}
 #pantalla-carga.activa{display:flex;}
+/* con tus dibujos: dos puertas que se cierran (arriba y abajo) y la caja del consejo con la barra */
+#pantalla-carga.con-arte{background:transparent;}
+#pantalla-carga.con-arte .carga-caja{display:none;}
+#carga-puertas{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:auto;}
+#pantalla-carga.con-arte #carga-puertas{display:block;}
+#carga-escena{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:0 0;}
+.carga-puerta{position:absolute;left:0;width:960px;background-repeat:no-repeat;background-size:100% 100%;transition:transform .5s cubic-bezier(.55,0,.35,1);}
+#carga-arriba{top:0;height:397px;transform:translateY(-110%);}
+#carga-abajo{top:302px;height:238px;transform:translateY(110%);}
+/* las puertas siguen de largo hacia afuera de la escena (pantallas más altas que 16:9) */
+#carga-arriba::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:600px;background:#909fb0;}
+#carga-abajo::after{content:"";position:absolute;left:0;right:0;top:100%;height:600px;background:#909fb0;}
+#carga-escena::before,#carga-escena::after{content:"";position:absolute;top:0;bottom:0;width:1200px;background:#909fb0;opacity:0;transition:opacity .25s;}
+#carga-escena::before{right:100%;}#carga-escena::after{left:100%;}
+#pantalla-carga.cerrada #carga-arriba,#pantalla-carga.cerrada #carga-abajo{transform:translateY(0);}
+#pantalla-carga.cerrada #carga-escena::before,#pantalla-carga.cerrada #carga-escena::after{opacity:1;}
+#carga-consejo{position:absolute;left:290px;top:428px;width:391px;height:88px;opacity:0;transition:opacity .3s .35s;}
+#pantalla-carga.cerrada #carga-consejo{opacity:1;}
+#pantalla-carga.abriendo #carga-consejo{opacity:0;transition-delay:0s;}
+#carga-consejo .cc-caja{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;}
+#carga-consejo .cc-barra{position:absolute;left:45px;top:61px;width:307px;height:22px;overflow:hidden;}
+#carga-consejo .cc-relleno{position:absolute;left:0;top:0;height:22px;width:0;overflow:hidden;transition:width .2s;}
+#carga-consejo .cc-relleno div{width:307px;height:22px;background-size:100% 100%;image-rendering:pixelated;}
+#carga-consejo .cc-texto{position:absolute;left:22px;right:20px;top:27px;height:32px;display:flex;align-items:center;
+  color:#1c2636;font-family:'Cinzel',serif;font-weight:700;font-size:10.5px;line-height:1.25;overflow:hidden;}
 .carga-caja{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(560px,calc(100vw - 32px));}
 #carga-dibujo{width:min(220px,40vw);height:auto;image-rendering:pixelated;filter:drop-shadow(0 0 18px rgba(200,168,75,.35));}
 .carga-consejo{background:linear-gradient(180deg,#1a1208,#0e0c08);border:1px solid var(--border-outer);padding:12px 16px;text-align:center;width:100%;box-sizing:border-box;}
@@ -1085,8 +1110,10 @@ const ARTE_ANIMACIONES={
   //   En las de construcción, si a la tira le pones porProgreso:true, avanza con la obra
   //   (frame 0 = recién empezado, último = casi terminado). Si no, se repite con su fps.
   //   Ej.: {sheet:"andamio-sheet.png", count:5, porProgreso:true}
-  destruccion:          "",   // explosión cuando se destruye un edificio (la tira se reproduce UNA vez)
-  crater:               "",   // marca que queda en el piso y se va borrando de a poco
+  destruccion:          {sheet:"explosion_edificio-sheet.png",count:4,fps:9},   // explosión cuando se destruye un edificio (UNA vez)
+  crater:               {sheet:"edificio_quemado-sheet.png",count:4,fps:5},     // lo que queda: el hueco quemado con humo (se va borrando)
+  //   Sin drawW, la explosión y el quemado se agrandan o achican según el tamaño de cada edificio.
+  muerte:               {sheet:"muerte_fantasma-sheet.png",count:17,fps:14,drawW:84},   // el fantasmita que sale al morir una unidad (UNA vez)
 };
 const VELOCIDAD_ANIMACION=1.3;   // todas las animaciones van a esta velocidad (1 = la que pusiste en cada fps)
 const CONSTRUCCION_ETAPAS=3;   // en cuántas partes va apareciendo el edificio detrás de la animación de obra
@@ -1962,12 +1989,39 @@ function refrescarEnciclopedia(){
 }
 
 // ── Pantalla de carga ──
-// Espera a que carguen tus dibujos (o como mucho 12 s) mostrando un dibujo al azar y un consejo.
-function pantallaCarga(alTerminar){
+// Con tus dibujos (ARTE_CARGA): las dos puertas se cierran sobre el menú, aparece la caja del
+// consejo con la barra, y al terminar se abren dejando ver la partida.
+// Sin ellos: el dibujo al azar y el consejo de antes.
+const ARTE_CARGA={arriba:"carga_puerta_arriba.png",abajo:"carga_puerta_abajo.png",consejo:"carga_consejo.png",barra:"carga_barra.png"};
+setTimeout(()=>Object.values(ARTE_CARGA).forEach(f=>{if(f)getAnimImg(f);}),0);   // se cargan desde el principio (apenas termina de leerse el juego)
+function acomodarEscenaCarga(){
+  const e=document.getElementById("carga-escena");if(!e)return;
+  const k=Math.max(innerWidth/960,innerHeight/540);   // cubre toda la pantalla
+  e.style.transform=`scale(${k}) translate(-480px,-270px)`;
+  // la caja del consejo siempre entera a la vista (en pantallas muy anchas o muy altas)
+  const c=document.getElementById("carga-consejo");
+  if(c){const visAlto=innerHeight/k,margen=(540-visAlto)/2;c.style.top=Math.min(428,540-margen-100)+"px";}
+}
+addEventListener("resize",acomodarEscenaCarga);
+function pantallaCarga(alTerminar,alCerrar){
   const pc=document.getElementById("pantalla-carga");
-  if(!pc){alTerminar();return;}
+  if(!pc){if(alCerrar)alCerrar();alTerminar();return;}
+  const usaPuertas=Object.values(ARTE_CARGA).every(f=>imgLista(getAnimImg(f)));
+  pc.classList.toggle("con-arte",usaPuertas);pc.classList.remove("cerrada","abriendo");
+  if(usaPuertas){
+    const url=f=>`url('${rutaArte(f)}')`;
+    document.getElementById("carga-arriba").style.backgroundImage=url(ARTE_CARGA.arriba);
+    document.getElementById("carga-abajo").style.backgroundImage=url(ARTE_CARGA.abajo);
+    pc.querySelector(".cc-caja").style.backgroundImage=url(ARTE_CARGA.consejo);
+    pc.querySelector(".cc-relleno div").style.backgroundImage=url(ARTE_CARGA.barra);
+    acomodarEscenaCarga();
+    void pc.offsetWidth;
+  }
   pc.classList.add("activa");
-  document.getElementById("carga-texto").textContent=CONSEJOS[Math.floor(Math.random()*CONSEJOS.length)]||"";
+  if(usaPuertas){requestAnimationFrame(()=>requestAnimationFrame(()=>pc.classList.add("cerrada")));setTimeout(()=>{if(alCerrar)alCerrar();},520);}
+  else if(alCerrar)alCerrar();
+  {const t2=document.getElementById("carga-texto2");if(t2)t2.textContent="";}
+  {const c=CONSEJOS[Math.floor(Math.random()*CONSEJOS.length)]||"";document.getElementById("carga-texto").textContent=c;const t2=document.getElementById("carga-texto2");if(t2)t2.textContent=c;}
   // todas las imágenes que usa el juego
   const srcs=new Set();const mirar=v=>{if(!v)return;if(typeof v==="string"){if(/\.(png|jpe?g|gif|webp)$/i.test(v))srcs.add(v);}else if(typeof v==="object")for(const k in v)mirar(v[k]);};
   for(const t of [ARTE_UNIDADES,ARTE_ESTRUCTURAS,ARTE_ESTRUCTURAS_NEUTRALES,ARTE_OBJETOS,ARTE_ESCENARIO,ARTE_BOTONES,ARTE_INTERFAZ,ARTE_ANIMACIONES,ARTE_HUD,ARTE_RETRATOS,ARTE_PROYECTILES])mirar(t);
@@ -1985,8 +2039,13 @@ function pantallaCarga(alTerminar){
     const hechos=imgs.filter(i=>i.complete).length,total=imgs.length||1,seg=(performance.now()-t0)/1000;
     const pct=Math.min(100,Math.round(Math.min(hechos/total,seg/2.5)*100));
     document.getElementById("carga-relleno").style.width=pct+"%";
+    {const r=pc.querySelector(".cc-relleno");if(r)r.style.width=pct+"%";}
     document.getElementById("carga-estado").textContent=hechos<total?`Cargando dibujos... ${hechos}/${total}`:"¡Listo!";
-    if(!listo&&((hechos>=total&&seg>=2.5)||seg>12)){listo=true;setTimeout(()=>{pc.classList.remove("activa");alTerminar();},250);return;}
+    if(!listo&&((hechos>=total&&seg>=2.5)||seg>12)){listo=true;
+      if(usaPuertas){   // la partida arranca detrás y las puertas se abren
+        setTimeout(()=>{alTerminar();pc.classList.add("abriendo");pc.classList.remove("cerrada");setTimeout(()=>pc.classList.remove("activa","abriendo"),560);},250);
+      } else setTimeout(()=>{pc.classList.remove("activa");alTerminar();},250);
+      return;}
     requestAnimationFrame(paso);
   };
   paso();
@@ -3872,7 +3931,21 @@ function removeCorpseMarker(unit){
   }
 }
 
-function spawnDeathParticles(x,y,isEnemy){
+// fantasmitas de las unidades que murieron (ARTE_ANIMACIONES.muerte)
+const fantasmas=[];
+function dibujarFantasmas(){
+  const e=ARTE_ANIMACIONES.muerte;if(!e){fantasmas.length=0;return;}
+  const vb=getVisibleWorldBounds();
+  for(let i=fantasmas.length-1;i>=0;i--){
+    const f=fantasmas[i],fr=frameUnaVez(e,f.t0);
+    if(!fr||fr.terminado){if(fr||performance.now()-f.t0>3000)fantasmas.splice(i,1);continue;}
+    if(f.x<vb.minX-100||f.x>vb.maxX+100||f.y<vb.minY-100||f.y>vb.maxY+100)continue;
+    const p=worldToIso(f.x,f.y);ctx.globalAlpha=fr.alpha==null?1:fr.alpha;
+    drawAnimFrame(fr,p.x,p.y+8,fr.drawW||e.drawW||84,1);ctx.globalAlpha=1;
+  }
+}
+function spawnDeathParticles(x,y,isEnemy,sinFantasma){
+  if(!sinFantasma&&fantasmas.length<40)fantasmas.push({x,y,t0:performance.now()});
   ({x,y}=worldToIso(x,y));
   const color=isEnemy?'#aa44ff':'#4488ff';
   for(let i=0;i<8;i++){
@@ -7798,10 +7871,16 @@ const ruinas=[]; // {x,y,size,t0,semilla}
 function dejarRuina(st){
   const cx=st.x+st.size/2,cy=st.y+st.size/2;
   ruinas.push({x:cx,y:cy,size:st.size,t0:performance.now(),semilla:Math.random()*1000});
-  spawnDeathParticles(cx,cy,st.team==="enemy");spawnDeathParticles(cx+10,cy-10,st.team==="enemy");
+  spawnDeathParticles(cx,cy,st.team==="enemy",true);spawnDeathParticles(cx+10,cy-10,st.team==="enemy",true);
   playTone(70,0.5,'sawtooth',0.08);
 }
 function edadRuina(r){return (performance.now()-r.t0)/1000;}
+// ancho para dibujar una tira de modo que su parte con color ocupe "factor" veces el ancho de la huella del edificio
+function anchoSegunEdificio(e,size,factor){
+  const li=e&&typeof e==="object"&&limitesClip(e,getAnimImg(e.sheet));
+  const huella=2*size*ISO_KX*factor;
+  return li?li.fw*huella/Math.max(1,li.der-li.izq):huella*1.4;
+}
 function ruinaEnVista(r,vb){return r.x>vb.minX-r.size*2&&r.x<vb.maxX+r.size*2&&r.y>vb.minY-r.size*2&&r.y<vb.maxY+r.size*2;}
 // Cráter en el piso (se dibuja antes que todo lo demás, así las unidades pasan por encima).
 function dibujarCrateres(){
@@ -7812,8 +7891,12 @@ function dibujarCrateres(){
     if(!ruinaEnVista(r,vb))continue;
     const p=worldToIso(r.x,r.y);
     ctx.globalAlpha=Math.min(1,t/0.3)*(1-t/CRATER_DURACION);   // aparece con la explosión y se va borrando
-    const fr=sceneryFrame(ARTE_ANIMACIONES.crater);
-    if(fr)drawAnimFrame(fr,p.x,p.y+(fr.offY||0),fr.drawW||r.size*1.3,0.5);
+    const ec=ARTE_ANIMACIONES.crater,fr=sceneryFrame(ec);
+    if(fr){
+      const W=fr.drawW||anchoSegunEdificio(ec,r.size,1.05),li=typeof ec==="object"&&limitesClip(ec,fr.img),k=W/fr.sw;
+      // la parte de abajo del quemado apoya cerca de la esquina de adelante de donde estaba el edificio
+      drawAnimFrame(fr,p.x,p.y+r.size*ISO_KY*0.8+(li?(fr.sh-li.pies)*k:0)+(fr.offY||0),W,1);
+    }
     else{
       // cráter de reemplazo: mancha quemada irregular con escombros
       let sd=r.semilla;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
@@ -7836,7 +7919,8 @@ function dibujarExplosiones(){
     const e=ARTE_ANIMACIONES.destruccion;
     if(e){
       const fr=frameUnaVez(e,r.t0);
-      if(fr&&!fr.terminado){ctx.globalAlpha=fr.alpha;drawAnimFrame(fr,p.x,p.y+r.size*ISO_KY+(fr.offY||0),fr.drawW||r.size*1.8,1);ctx.globalAlpha=1;}
+      // del tamaño del edificio, centrada a media altura de lo que era
+      if(fr&&!fr.terminado){ctx.globalAlpha=fr.alpha;drawAnimFrame(fr,p.x,p.y-r.size*0.3+(fr.offY||0),fr.drawW||anchoSegunEdificio(e,r.size,1.25),0.5);ctx.globalAlpha=1;}
       if(fr)continue;
     }
     // explosión de reemplazo: bola de fuego que se abre y humo
@@ -8357,6 +8441,7 @@ function draw(){
   drawJobs.sort((a,b)=>a.depth-b.depth);
   for(const job of drawJobs)job.draw();
   dibujarSiluetasOcultas();
+  dibujarFantasmas();
   dibujarExplosiones();
   dibujarAlcanceObjeto();
 
@@ -8622,7 +8707,7 @@ function startGame(){
   if(AJUSTES.pantallaCompleta)pantallaCompleta();
   if(actx.state==='suspended')actx.resume();
   stopMenuMusic();
-  document.getElementById("splash").style.display="none";
+  const ocultarMenu=()=>{document.getElementById("splash").style.display="none";};   // cuando las puertas ya taparon el menú
   makeGameMusic();updateBottomUI();
   // Centrar la cámara inicial en la base del jugador — calculado desde su
   // posición real (en vez de un scroll fijo a mano) para que siga funcionando
@@ -8641,7 +8726,7 @@ function startGame(){
     setTimeout(()=>triggerAlert("⛏️ Envía obreros a las minas con clic derecho","#aaffaa"),7000);
     lastTime=null;
     requestAnimationFrame(loop);
-  });
+  },ocultarMenu);
 }
 
 // Puntaje: el cristal y los componentes se suman al ENTREGARLOS (ver recolectarMina y la tala).
@@ -8928,6 +9013,11 @@ window.addEventListener("click", () => {
 
 <!-- END SCREEN -->
 <div id="pantalla-carga">
+  <div id="carga-puertas"><div id="carga-escena">
+    <div class="carga-puerta" id="carga-abajo"></div>
+    <div class="carga-puerta" id="carga-arriba"></div>
+    <div id="carga-consejo"><div class="cc-barra"><div class="cc-relleno"><div></div></div></div><div class="cc-caja"></div><div class="cc-texto" id="carga-texto2"></div></div>
+  </div></div>
   <div class="carga-caja">
     <div class="splash-logo" style="font-size:clamp(26px,5vw,48px)">AETHELGARD</div>
     <canvas id="carga-dibujo" width="220" height="220"></canvas>
