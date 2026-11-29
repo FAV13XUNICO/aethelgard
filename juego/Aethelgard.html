@@ -2825,6 +2825,7 @@ mapWrapper.addEventListener("wheel",e=>{
 const keys={};
 window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;});
 window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener("blur",()=>{for(const k in keys)keys[k]=false;}); // Alt+Tab con una flecha apretada: que la cámara no siga sola
 
 let mouseX=0,mouseY=0;
 
@@ -3205,7 +3206,7 @@ atajosAyuda.innerHTML=`<div class="aa-caja"><div class="aa-cab">⌨️ Atajos de
 <p><kbd>Espacio</kbd> ir a la última alerta (ataque, unidad nueva, edificio listo)</p>
 <p><kbd>F8</kbd> elegir un obrero sin trabajo</p>
 <p><kbd>Alt</kbd> (mantener) ver las barras de vida</p>
-<p><kbd>F</kbd> niebla de guerra encendida/apagada</p>
+<p><kbd>N</kbd> niebla de guerra encendida/apagada</p>
 <b>Selección</b>
 <p><kbd>Ctrl</kbd>+<kbd>1-9</kbd> guardar grupo (unidades o un edificio) · <kbd>1-9</kbd> elegir grupo (dos veces: centrar)</p>
 <p><kbd>Shift</kbd>+<kbd>1-9</kbd> agregar la selección al grupo</p>
@@ -3221,13 +3222,14 @@ atajosAyuda.innerHTML=`<div class="aa-caja"><div class="aa-cab">⌨️ Atajos de
 <p><kbd>A</kbd> atacar (y clic) · <kbd>P</kbd> patrullar (y clic)</p>
 <p><b>Clic derecho</b> sobre un enemigo: atacarlo</p>
 <p><kbd>Shift</kbd> (mantener) + órdenes: se ponen en cola y se hacen una tras otra: mover, atacar, atacar-moviendo, construir varios edificios, reparar, minar o picar. Los puntos numerados muestran el orden.</p>
-<p><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> habilidades del héroe</p>
+<p><kbd>Q</kbd> <kbd>W</kbd> <kbd>R</kbd> habilidades del héroe (la <kbd>E</kbd> es un aura pasiva, siempre activa)</p>
 <p><kbd>Esc</kbd> cancelar la orden o el menú</p>
 <b>Edificios y obrero</b>
 <p>Núcleo: <kbd>P</kbd> dron · <kbd>U</kbd> mejorar · <kbd>C</kbd> caballería</p>
 <p>Forja: <kbd>F</kbd> Centinela · <kbd>R</kbd> Emisor · <kbd>K</kbd> Coloso</p>
 <p>Portal: <kbd>P</kbd> Nanoreparación · <kbd>S</kbd> Manipuladora · <kbd>B</kbd> Disruptor</p>
-<p>Mejoras: <kbd>W</kbd> cuerpo a cuerpo · <kbd>G</kbd> distancia · <kbd>L</kbd> carga · <kbd>T</kbd> daño torre · <kbd>M</kbd> vida torre</p>
+<p>Laboratorio: <kbd>W</kbd> cuerpo a cuerpo · <kbd>G</kbd> distancia · Extractor: <kbd>L</kbd> carga · Torreta: <kbd>T</kbd> daño · <kbd>M</kbd> vida</p>
+<p>Cámara de Reconstrucción: <kbd>R</kbd> revivir al héroe</p>
 <p>Obrero: <kbd>B</kbd> construir → <kbd>H</kbd> Núcleo · <kbd>B</kbd> Forja · <kbd>A</kbd> Cámara · <kbd>L</kbd> Extractor · <kbd>S</kbd> Laboratorio · <kbd>T</kbd> Torreta · <kbd>F</kbd> Generador · <kbd>R</kbd> Portal</p>
 <b>Objetos y menú</b>
 <p>Teclado numérico <kbd>7</kbd><kbd>8</kbd> <kbd>4</kbd><kbd>5</kbd> <kbd>1</kbd><kbd>2</kbd>: usar los objetos del héroe</p>
@@ -3282,6 +3284,12 @@ window.addEventListener("keydown",e=>{
     }
   }
   // ── órdenes de unidades ──
+  if(selectedUnits.length>0&&!buildMenuOpen){
+    // botones propios de las unidades (formación y reparar): antes solo andaban con un edificio elegido
+    if(kk==="f"){cambiarFormacion();e.stopImmediatePropagation();return;}
+    if(kk==="r"&&cmdReparar.style.display!=="none"&&unidadActiva()&&unidadActiva().type==="worker"){cmdReparar.click();e.stopImmediatePropagation();return;}
+  }
+  if(kk==="n"){fogEnabled=!fogEnabled;triggerAlert(fogEnabled?"🌫️ Niebla de guerra encendida":"🌫️ Niebla de guerra apagada","#a0c8ff",200);e.stopImmediatePropagation();return;}
   if(selectedUnits.length>0){
     if(kk==="m"){movePending=true;attackPending=false;patrolPending=false;skillDesc.textContent="🏃 Clic = mover ahí (sin detenerse a pelear)";e.stopImmediatePropagation();return;}
     if(kk==="h"){
@@ -3337,7 +3345,6 @@ window.addEventListener("keydown",e=>{
   if(k==='q'&&act&&act.name!=="Aeon Thraze")habilidadQ(act);
   if(act&&act.type==="worker"&&k==='b'&&!buildMenuOpen){buildMenuOpen=true;updateBottomUI();}
   if(k==='s'){for(let u of selectedUnits){u.state="idle";u.targetX=u.x;u.targetY=u.y;u.forceMove=false;u.orderQueue=[];}patrols=patrols.filter(p=>!selectedUnits.includes(p.unit));}
-  if(k==='f')fogEnabled=!fogEnabled;
   if(k==='a'&&selectedUnits.some(u=>u.type==="soldier")){movePending=false;cmdAttack.click();}
   if(k==='m'&&selectedUnits.length>0)attackPending=false; // 'M' simplemente sale de modo atacar; el clic izquierdo ya mueve
   if(k==='p'&&selectedUnits.some(u=>u.type==="soldier"))cmdPatrol.click();
