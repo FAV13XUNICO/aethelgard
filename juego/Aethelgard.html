@@ -2750,6 +2750,21 @@ function getWorldPos(e){
   const p=posEnMapa(e);
   return isoToWorld(p.x,p.y);
 }
+// ── ¿Qué edificio hay bajo el mouse? ──
+// Vale hacer clic sobre su huella (el rombo del piso) O sobre su dibujo (la parte alta:
+// el techo, una torre, el cohete). Si hay varios, gana el que está más adelante.
+function edificioEnPunto(e,filtro){
+  const p=e.clientX!==undefined?posEnMapa(e):e,w=isoToWorld(p.x,p.y);
+  let mejor=null,prof=-Infinity;
+  for(const s of structures){
+    if(s.hp<=0||(filtro&&!filtro(s)))continue;
+    const huella=w.x>s.x&&w.x<s.x+s.size&&w.y>s.y&&w.y<s.y+s.size;
+    const b=s._cajaDib,dibujo=b&&frameDibujo-b.t<=3&&p.x>=b.x0&&p.x<=b.x1&&p.y>=b.y0&&p.y<=b.y1;
+    if(!huella&&!dibujo)continue;
+    const d=s.x+s.y+s.size;if(d>prof){prof=d;mejor=s;}
+  }
+  return mejor;
+}
 // ── ¿Qué unidad hay bajo el mouse? ──
 // Vale hacer clic sobre TODO el dibujo de la unidad (la caja que guarda drawUnit),
 // no solo sobre sus pies. Si hay varias, gana la que está más adelante.
@@ -3005,7 +3020,7 @@ function cosaBajoElMouse(){
   const w=getWorldPos({clientX:mouseCX,clientY:mouseCY});
   const ev={clientX:mouseCX,clientY:mouseCY};
   if(unidadEnPunto(ev,[enemies,neutralUnits]))return {enemigo:true};
-  for(const s of structures)if(w.x>s.x&&w.x<s.x+s.size&&w.y>s.y&&w.y<s.y+s.size)return {enemigo:s.team==="enemy"};
+  {const s=edificioEnPunto(ev);if(s)return {enemigo:s.team==="enemy"};}
   if(unidadEnPunto(ev,[soldiers,workers]))return {enemigo:false};
   for(const m of mines)if(w.x>m.left&&w.x<m.left+m.fp&&w.y>m.top&&w.y<m.top+m.fp)return {enemigo:false};
   if(clicEnTienda(w.x,w.y))return {enemigo:false};
@@ -5864,7 +5879,7 @@ canvas.addEventListener("mouseup",e=>{
   if(Math.hypot(dragEndX-dragStartX,dragEndY-dragStartY)<6){
     if(objetoPendiente&&elegirObjetivoObjeto(world,e))return;
     if(reparacionPendiente){
-      const st=structures.find(t=>world.x>t.x&&world.x<t.x+t.size&&world.y>t.y&&world.y<t.y+t.size);
+      const st=edificioEnPunto(e);
       if(!puedeRepararse(st)){triggerAlert(st&&st.team==="player"?(st.isUnderConstruction?"Eso está en obra: clic derecho para construirlo":"Ese edificio no está dañado"):"Elige un edificio tuyo dañado","#ff9966",160);return;}
       reparacionPendiente=false;
       for(const u of selectedUnits)if(u.type==="worker")commandUnit(u,{type:"repair",structure:st},e.shiftKey);
@@ -5929,7 +5944,7 @@ canvas.addEventListener("mouseup",e=>{
     }
     selected=null;selectedUnits=[];tabFocusType=null;grupoActivo=null;grupoActivoN=null;tabTypeCycle=[];tabTypeIndex=0;
     {const u=unidadEnPunto(e,[soldiers,workers,enemies,neutralUnits]);if(u){selected=u;selectedUnits=[u];updateBottomUI();return;}}
-    for(let str of structures)if(world.x>str.x&&world.x<str.x+str.size&&world.y>str.y&&world.y<str.y+str.size){selected=str;updateBottomUI();return;}
+    {const str=edificioEnPunto(e);if(str){selected=str;updateBottomUI();return;}}
     updateBottomUI();
   } else {
     if(currentBuildStructure)return;
@@ -5994,7 +6009,7 @@ canvas.addEventListener("contextmenu",e=>{
     const mina=obreros&&!roca&&mines.find(m=>Math.hypot(world.x-m.x,world.y-m.y)<m.size+50);
     if(roca)spawnPing(roca.x+20,roca.y+20,"recolectar");else if(mina)spawnPing(mina.x,mina.y,"recolectar");else spawnPing(world.x,world.y);
   }
-  let clickedStr=structures.find(s=>world.x>s.x&&world.x<s.x+s.size&&world.y>s.y&&world.y<s.y+s.size);
+  let clickedStr=edificioEnPunto(e);
   // separamos quiénes van a moverse en formación de quienes tienen una orden
   // específica (talar/minar/construir) — la formación solo aplica al primer grupo
   const moveUnits=[],specificOrders=[];
