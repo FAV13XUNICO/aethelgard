@@ -999,7 +999,7 @@ const ARTE_ESCENARIO={
   mina:  {sheet:"mina_alien2-sheet.png",count:2,fps:1.7,drawW:260,offY:4,offX:43},   // mina de cristal (3x3)
   // El mapa completo (un solo PNG con todo el rombo). Lo caminable del juego ya
   // está calculado a partir de lo gris de este dibujo (ver MAPA_CAMINABLE).
-  mapa: "mapa_del_juego.png",
+  mapa: "mapa_aethelgard_1.png",
 };
 
 // ── ESTRUCTURAS NEUTRALES (no son de nadie) ──
@@ -2867,12 +2867,12 @@ function drawFog(){
   fogCtx.drawImage(fogPeq,0,0);
 }
 
-// ═══════════════ MAPA CAMINABLE (sale de mapa_del_juego.png) ═══════════════
+// ═══════════════ MAPA CAMINABLE (sale de mapa_aethelgard_1.png) ═══════════════
 // El mundo está dividido en casillas de 20 px (240 x 240). Esta lista dice, fila
 // por fila, cuántas casillas seguidas son bloqueadas (lo azul oscuro del dibujo)
 // y cuántas caminables (lo gris), alternando y empezando por bloqueadas. Está en
 // base 36 para que ocupe poco. Se calculó leyendo los colores del dibujo.
-const MAPA_CAMINABLE="43v,9,6c,g,66,k,3k,d,26,m,3k,g,20,p,3h,j,1y,s,3e,m,1v,t,3c,p,1t,v,3a,r,1r,x,38,t,1p,z,36,v,1n,11,34,x,1l,12,33,z,1j,14,31,10,1i,15,30,12,1g,17,2y,14,1f,17,2x,15,1f,17,2w,16,1e,18,2w,17,1d,18,2v,18,1d,18,2v,18,1d,18,2v,18,1d,18,2v,18,1d,18,2v,18,1d,18,2v,18,1d,18,2v,18,1d,18,2v,18,1d,17,2w,18,1e,16,2w,18,1e,15,2x,17,1f,15,2x,17,1f,14,2y,16,1g,14,2x,17,1h,14,c,1,2i,17,1i,15,a,3,2g,17,1k,15,8,5,2e,18,1k,1,1,14,6,7,2c,18,1m,16,4,5,1,2,2b,18,1o,16,2,5,2,1,2b,17,1r,16,1,5,2d,17,1u,15,1,5,2b,17,1x,k,1,j,1,2,2c,17,20,g,3,m,2b,16,26,a,6,k,2b,16,2o,k,29,15,2r,k,27,r,2,b,2u,k,25,r,39,k,23,q,3c,k,21,q,3e,k,1z,r,3f,l,1w,t,3f,1,1,j,1u,v,3f,l,1t,u,3h,l,1s,s,3k,l,1p,t,3m,k,1o,t,3o,i,1,1,1m,t,3q,k,1j,u,3s,i,1,1,1h,u,3u,h,1,2,1f,u,3w,k,1c,v,3x,l,19,w,3z,l,16,x,42,k,14,x,43,l,12,x,47,j,10,x,48,1,1,i,f,4,f,x,4a,k,e,4,e,w,4e,j,d,4,d,w,4f,k,e,1,c,x,4h,k,d,1,b,x,4j,k,4,d,5,y,4l,13,1,y,4n,1z,4q,1x,4s,1v,4u,1t,4w,1r,4y,1p,50,1n,52,1l,54,1j,53,1,1,1i,53,2,1,1g,55,1i,56,1h,57,1g,56,1h,58,1f,5a,1d,5c,1a,5e,19,5f,19,5f,19,5f,19,5g,19,5f,19,5d,1b,5e,1a,5e,1,1,17,5h,17,5h,17,5i,15,5j,15,5i,17,5h,18,5f,1a,5d,1c,5b,1e,59,1g,57,1i,55,1k,53,1m,52,1n,50,1p,4y,1r,4w,t,b,o,4v,t,d,o,4t,t,f,o,4r,t,h,o,4p,t,j,o,4n,u,k,o,4m,t,m,o,4k,t,p,m,4j,t,r,m,4h,t,t,m,4f,t,v,m,4d,r,1,1,x,m,4b,p,1,2,10,m,49,r,1,1,10,n,47,t,12,n,46,s,14,n,44,s,16,n,42,s,18,n,40,t,19,n,3y,s,1c,n,3w,s,1e,n,3u,s,1h,m,3s,s,1j,m,3q,s,1l,m,3o,s,1n,l,3n,s,1p,l,3l,s,1r,l,3k,r,1t,l,3i,r,1v,l,3g,r,1x,l,3e,r,1z,l,3c,r,21,l,3a,r,23,l,38,r,25,l,37,q,27,l,35,r,28,l,33,r,2a,l,31,r,2c,l,2z,r,2e,l,2x,r,2g,l,2w,p,2j,m,2t,p,2l,m,5,9,20,b,2,p,2n,l,2,f,1v,13,2p,13,1r,14,2r,14,1n,16,2s,14,1l,16,2u,14,1j,16,2w,14,1h,16,2y,14,1f,16,30,14,1d,16,31,14,1c,16,33,12,1,2,19,16,35,10,1,3,18,16,37,14,16,16,37,15,15,16,37,16,15,16,37,17,13,17,37,17,13,17,36,18,13,18,35,18,12,19,35,19,11,6,1,12,35,18,12,5,1,13,35,18,12,4,1,14,35,18,12,3,1,15,35,18,12,2,1,15,36,18,12,1,1,16,36,18,13,17,36,18,13,17,37,16,14,16,38,16,14,16,38,15,15,15,39,14,17,13,3a,14,17,13,3b,12,18,12,3c,11,1a,10,3e,z,1b,z,3f,x,1e,x,3h,v,1g,v,3j,t,1j,s,3l,r,1m,n,3q,o,1p,j,3u,k,1u,b,41,g,6b,b,3js";
+const MAPA_CAMINABLE="4au,2,6d,d,3m,c,2a,h,3k,g,24,l,3h,j,22,o,3d,n,1y,q,3c,p,1v,t,3a,r,1t,v,38,t,1r,x,36,v,1p,z,34,x,1n,10,33,z,1m,11,31,10,1l,12,30,12,1k,13,2y,13,1j,14,2x,14,1j,14,2w,16,1h,15,2w,16,1h,16,2u,17,1h,16,2u,17,1g,17,2u,17,1g,17,2u,17,1g,16,2v,17,1f,17,2v,17,1f,17,2v,17,1f,17,2v,17,1f,16,2w,16,1g,16,2w,16,1g,16,2w,16,1h,14,2x,16,1h,13,2y,15,1i,13,2x,16,1i,14,2v,17,1i,15,2t,17,1k,15,2r,18,1k,16,2p,18,1m,16,2n,18,1o,16,2k,18,1r,16,2i,18,1u,15,2g,18,1x,14,2f,17,20,g,3,k,2d,17,24,b,6,k,2c,15,2o,k,2a,14,2r,k,28,q,2,b,2u,k,26,q,6,1,1,1,1,1,2y,k,24,p,3c,k,22,p,3e,l,20,o,3g,l,1y,p,3h,l,1w,p,3j,l,1u,p,3l,l,1r,q,3n,l,1p,q,3p,l,1n,r,3q,l,1l,r,3s,l,1i,t,3t,l,1g,t,3v,k,1e,u,3x,k,1c,u,3z,k,19,w,40,k,16,x,42,k,14,w,45,k,12,w,47,k,10,w,49,k,y,w,4b,k,w,w,4d,k,u,w,4f,k,r,x,4h,k,9,4,c,x,4j,k,4,d,5,y,4l,13,1,y,4n,20,4p,1x,4s,1v,4u,1t,4w,1r,4y,1p,50,1n,52,1l,54,1j,55,1i,55,1h,57,1g,58,1f,59,1e,59,1e,5a,1d,5b,1c,5c,1a,5e,19,5f,1a,5e,1a,5e,1a,5e,1a,5f,19,5f,19,5f,19,5g,18,5g,17,5h,17,5i,16,5i,15,5i,17,5h,18,5f,1a,5d,1c,5b,1e,59,1g,57,1i,55,1k,53,1m,52,1n,50,1p,4y,1r,4w,t,b,o,4v,t,d,o,4t,t,f,o,4r,t,h,o,4p,u,i,o,4n,u,k,o,4l,u,m,o,4k,t,p,m,4j,t,r,m,4h,t,t,m,4f,t,v,m,4d,t,x,m,4b,t,z,m,49,t,10,n,47,t,12,n,46,s,14,n,44,s,16,n,42,s,18,n,40,t,19,n,3y,t,1b,n,3w,s,1e,n,3u,s,1h,m,3s,s,1j,m,3q,s,1l,m,3o,s,1n,l,3n,s,1p,l,3l,s,1r,l,3k,r,1t,l,3i,r,1v,l,3g,r,1x,l,3e,r,1z,l,3c,r,20,m,3a,r,22,m,38,r,25,l,36,r,27,l,35,r,28,l,33,r,2a,l,31,r,2c,l,2z,r,2e,l,2x,r,2g,l,2w,p,2j,m,2t,p,2l,m,4,b,1z,c,1,p,2n,m,1,g,1u,13,2p,13,1r,15,2q,14,1n,16,2s,14,1l,16,2u,14,1j,16,2w,14,1h,16,2y,14,1f,16,2z,15,1d,16,31,15,1b,16,33,15,19,16,35,14,18,16,37,13,17,16,37,14,16,16,37,15,15,17,37,15,15,17,36,16,15,18,35,15,15,19,35,15,15,19,35,15,15,19,35,15,15,19,35,15,15,19,35,14,16,19,35,14,16,19,35,13,17,18,36,13,18,17,36,12,18,18,36,12,19,16,37,12,19,16,38,10,1a,15,39,z,1b,14,3a,y,1d,13,3b,w,1e,12,3c,v,1g,10,3e,t,1h,z,3f,s,1j,x,3h,q,1l,v,3k,n,1o,s,3m,l,1q,p,3r,g,1v,j,3x,c,1y,e,43,7,25,1,1,1,3ob";
 const MAPA_N=240,MAPA_CASILLA=WORLD_WIDTH/MAPA_N;
 const mapaCaminable=(function(){
   const m=new Uint8Array(MAPA_N*MAPA_N);let i=0,caminable=0;
@@ -2884,11 +2884,10 @@ function isWalkable(x,y){
   if(cx<0||cy<0||cx>=MAPA_N||cy>=MAPA_N)return false;
   return mapaCaminable[cy*MAPA_N+cx]===1;
 }
-// Cómo se apoya mapa_del_juego.png sobre la vista isométrica: transformación
+// Cómo se apoya el mapa (mapa_aethelgard_1.png) sobre la vista isométrica: transformación
 // (a,b,c,d,e,f) del canvas, calculada con las 4 puntas del rombo del dibujo
-// (arriba 2996,62 · derecha 5962,1976 · abajo 3075,3765 · izquierda 115,2011 en
-// un PNG de 6144 x 3900). Si cambias el tamaño del PNG se ajusta solo.
-const MAPA_AJUSTE={ancho:6144,alto:3900,t:[1.149160,0.006865,-0.024534,1.148089,-42.073696,-95.699430]};
+// (arriba 2996,208 · derecha 5962,2122 · izquierda 115,2157 en un PNG de 6144 x 4000).
+const MAPA_AJUSTE={ancho:6144,alto:4000,t:[1.149160,0.006865,-0.024534,1.148089,-38.491732,-263.320424]};
 
 // El suelo se dibuja UNA sola vez en un canvas aparte (groundLayer) y en cada
 // frame solo se copia con drawImage (barato).
@@ -5127,8 +5126,8 @@ function dibujarTienda(){
   const p=worldToIso(TIENDA.x+TIENDA.size/2,TIENDA.y+TIENDA.size/2);
   const fr=sceneryFrame(ARTE_ESTRUCTURAS_NEUTRALES.tienda);
   dibujarSombra(p.x,p.y+TIENDA.size*ISO_KY*0.15,TIENDA.size*2*ISO_KX*1.15,TIENDA.size*2*ISO_KY*1.15,"grande");
-  if(selected===TIENDA){ctx.strokeStyle="#ffd700";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+TIENDA.size*0.4,TIENDA.size*0.8,TIENDA.size*0.33,0,0,Math.PI*2);ctx.stroke();}
-  if(fr){drawAnimFrame(fr,p.x,p.y+TIENDA.size*ISO_KY+(fr.offY||0),fr.drawW||TIENDA.size*1.45,1);}
+  if(selected===TIENDA){ctx.save();ctx.strokeStyle="rgba(255,215,0,0.85)";ctx.lineWidth=2;rumboHuella(ctx,p,TIENDA.size,4);ctx.stroke();ctx.restore();}
+  if(fr){const W=fr.drawW||TIENDA.size*1.45,base=p.y+TIENDA.size*ISO_KY+(fr.offY||0),H=W*fr.sh/fr.sw;drawAnimFrame(fr,p.x,base,W,1);TIENDA._cajaDib={x0:p.x-W*0.4,x1:p.x+W*0.4,y0:base-H*0.85,y1:base,t:frameDibujo};}
   else{
     // puesto de reemplazo: mostrador con toldo a rayas
     const w=70,h=34,top=p.y-h+10;
@@ -7735,6 +7734,7 @@ function drawStructureSprite(str,p){
   drawAnimFrame(fr,p.x,L.base,L.W,1);
   const ref=fr.ref||fr.clip,lim=ref&&limitesClip(ref,fr.img);
   str._arriba=L.base-(lim?(fr.sh-lim.arriba):fr.sh)*(L.W/fr.sw);   // el borde de arriba del dibujo (para la barra de vida)
+  {const k=L.W/fr.sw,izq=p.x-L.W/2;str._cajaDib={x0:lim?izq+lim.izq*k:izq,x1:lim?izq+lim.der*k:izq+L.W,y0:str._arriba,y1:L.base,t:frameDibujo};}
   return true;
 }
 // ── Edificios con estados ── {quieto, entrenando, abriendo, abierta}
@@ -7890,7 +7890,7 @@ function dibujarEdificioPorEtapas(str,p,ox,oy,fc){
   }else{abajo=oy+str.size;alto=str.size+14;}
   ctx.save();ctx.beginPath();ctx.rect(p.x-str.size*3,abajo-alto*f,str.size*6,alto*f+str.size*2);ctx.clip();
   const hay=fr?drawStructureSprite(str,p):false;
-  if(!hay)drawStructureShape(ctx,{...str,x:ox,y:oy},fc);
+  if(!hay)drawStructureShape(ctx,{...str,x:ox,y:oy,_ref:str},fc);
   ctx.restore();
   return hay;
 }
@@ -7913,6 +7913,44 @@ function dibujarAndamio(str,p){
   ctx.strokeStyle="#b07a3a";ctx.lineWidth=1.5;
   for(let f=0.33;f<=1;f+=0.33){ctx.beginPath();ctx.moveTo(esq[0].x,esq[0].y-h*f);ctx.lineTo(esq[1].x,esq[1].y-h*f);ctx.lineTo(esq[2].x,esq[2].y-h*f);ctx.stroke();}
   ctx.beginPath();ctx.moveTo(esq[0].x,esq[0].y);ctx.lineTo(esq[1].x,esq[1].y-h);ctx.moveTo(esq[1].x,esq[1].y);ctx.lineTo(esq[2].x,esq[2].y-h);ctx.stroke();
+}
+// ── CONTORNO DE LAS UNIDADES TAPADAS POR UN EDIFICIO ──
+// Si una unidad queda detrás de un edificio, se dibuja su contorno encima (solo sobre el
+// edificio): azul las tuyas, rojo las enemigas, amarillo las neutrales.
+const CONTORNO_TAPADAS={jugador:"#3aa8ff",enemigo:"#ff4a4a",neutral:"#ffcc33",grosor:2};
+const _cvSil=document.createElement("canvas"),_cvCont=document.createElement("canvas");
+function dibujarSiluetasOcultas(){
+  const eds=structures.filter(s=>s._cajaDib&&s._cajaDib.t===frameDibujo&&s.hp>0);
+  if(TIENDA._cajaDib&&TIENDA._cajaDib.t===frameDibujo)eds.push(TIENDA);
+  if(!eds.length)return;
+  const grupos=[[soldiers,"jugador"],[workers,"jugador"],[enemies,"enemigo"],[aiWorkers,"enemigo"],[neutralUnits,"neutral"]];
+  for(const [lista,bando] of grupos)for(const u of lista){
+    const d=u._dib,c=u._caja;if(!d||d.t!==frameDibujo||!c||u.hidden||u.hp<=0)continue;
+    for(const s of eds){
+      const b=s._cajaDib;
+      if(u.x+u.y>=s.x+s.size/2+s.y+s.size/2)continue;            // la unidad está delante
+      if(c.x1<b.x0||c.x0>b.x1||c.y1<b.y0||c.y0>b.y1)continue;     // no se tocan
+      contornoUnidad(d,CONTORNO_TAPADAS[bando],b);break;
+    }
+  }
+}
+function contornoUnidad(d,color,caja){
+  const T=ctx.getTransform(),fr=d.fr;
+  const w=d.ancho,h=w*fr.sh/fr.sw,cx=d.x+(fr.offX||0)*(fr.flip?-1:1),x0=cx-w/2,y0=d.base-h;
+  const dx=T.a*x0+T.e,dy=T.d*y0+T.f,dw=Math.max(1,Math.round(w*T.a)),dh=Math.max(1,Math.round(h*T.d)),G=CONTORNO_TAPADAS.grosor,P=G+1;
+  _cvSil.width=dw+P*2;_cvSil.height=dh+P*2;const g=_cvSil.getContext("2d");
+  g.imageSmoothingEnabled=false;
+  if(fr.flip){g.save();g.translate(P+dw,P);g.scale(-1,1);g.drawImage(fr.img,fr.sx,fr.sy,fr.sw,fr.sh,0,0,dw,dh);g.restore();}
+  else g.drawImage(fr.img,fr.sx,fr.sy,fr.sw,fr.sh,P,P,dw,dh);
+  g.globalCompositeOperation="source-in";g.fillStyle=color;g.fillRect(0,0,_cvSil.width,_cvSil.height);g.globalCompositeOperation="source-over";
+  _cvCont.width=_cvSil.width;_cvCont.height=_cvSil.height;const o=_cvCont.getContext("2d");
+  for(const [ox,oy] of [[-G,0],[G,0],[0,-G],[0,G]])o.drawImage(_cvSil,ox,oy);
+  o.globalCompositeOperation="destination-out";o.drawImage(_cvSil,0,0);
+  o.globalCompositeOperation="source-over";o.globalAlpha=0.22;o.drawImage(_cvSil,0,0);   // el cuerpo, apenas
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  ctx.beginPath();ctx.rect(T.a*caja.x0+T.e,T.d*caja.y0+T.f,(caja.x1-caja.x0)*T.a,(caja.y1-caja.y0)*T.d);ctx.clip();   // solo sobre el edificio
+  ctx.drawImage(_cvCont,Math.round(dx)-P,Math.round(dy)-P);
+  ctx.restore();
 }
 // ── SOMBRAS ── dibujos de sombra (negro sobre transparente; el juego les pone la transparencia)
 // chica: debajo de cada unidad · grande: debajo de los edificios y de las unidades grandes (sombra:"grande")
@@ -7940,7 +7978,9 @@ function drawStructureShape(c,str,fc){
   poli([B,R,top(...R),top(...B)],adjustColor(fc,-45));   // cara derecha
   poli([top(...L),top(...B),top(...R),top(...T)],fc);    // techo
   if(str.type==="base"){c.fillStyle=str.team==="enemy"?"#aa0000":"#ddaa00";c.fillRect(p.x-1,p.y-ky-h-22,3,22);c.fillRect(p.x+2,p.y-ky-h-22,12,8);}
-  str._arriba=p.y-ky-h;
+  const orig=str._ref||str;   // (llega una copia con x,y corridos; los datos se guardan en el edificio de verdad)
+  orig._arriba=p.y-ky-h;
+  if(c===ctx)orig._cajaDib={x0:p.x-kx,x1:p.x+kx,y0:p.y-ky-h,y1:p.y+ky,t:frameDibujo};
 }
 
 // Etiqueta con el nombre (si está elegido) o solo una estrellita (si tiene apodo).
@@ -8006,6 +8046,12 @@ function drawUnit(u,isSel,fillColor,strokeColor,shape,iconTxt,spriteKey){
     const piso=uy+r0*0.35+(lim?r0*0.15+(spr.clip.ajusteY||0):0);
     const base=lim?piso+(spr.sh-lim.pies)*esc:piso+(spr.offY||0);
     drawAnimFrame(spr,ux,base,ancho,1);
+    u._dib={fr:spr,x:ux,base,ancho,t:frameDibujo};   // para el contorno cuando queda detrás de un edificio
+    // hitbox según el dibujo: el radio (choques, alcance, anillo de selección) crece al tamaño del cuerpo
+    if(!u._radioArte){
+      const c=artClips(u.animKey||spriteKey),cl=c&&(c.idle||c.walk),li=cl&&limitesClip(cl,getAnimImg(cl.sheet));
+      if(li){u._radioArte=true;const esc2=(cl.drawW||r0*2.8)/li.fw;u.radius=Math.max(u.radius||10,Math.min(36,Math.round((li.der-li.izq)*esc2*0.3)));}
+    }
     // la caja del cuerpo (en pantalla) para poder elegirla con el mouse
     const cx=ux+(spr.offX||0)*(spr.flip?-1:1),izq0=cx-ancho/2,top=base-spr.sh*esc;
     let x0,x1,y0;
@@ -8149,7 +8195,7 @@ function draw(){
       if(str._sinEmpezar){ // todavía no llegó el obrero: el edificio entero, transparente, sin animación ni %
         ctx.save();ctx.globalAlpha=0.35;
         const hs=drawStructureSprite(str,p);
-        if(!hs)drawStructureShape(ctx,{...str,x:ox,y:oy},fc);
+        if(!hs)drawStructureShape(ctx,{...str,x:ox,y:oy,_ref:str},fc);
         ctx.restore();
         return;
       }
@@ -8166,7 +8212,7 @@ function draw(){
         else dibujarAndamio(str,p);
       }else{
         hasSpr=drawStructureSprite(str,p);
-        if(!hasSpr)drawStructureShape(ctx,{...str,x:ox,y:oy},fc);
+        if(!hasSpr)drawStructureShape(ctx,{...str,x:ox,y:oy,_ref:str},fc);
       }
       ctx.fillStyle="rgba(255,255,255,0.8)";ctx.font="bold 8px Cinzel,serif";ctx.textAlign="center";ctx.fillText(str.name,p.x,p.y+str.size*ISO_KY+(hasSpr?32:14)); // con PNG, el nombre va debajo del dibujo // nombre completo (antes se cortaba: "Núcleo Ce")
       if(str.isUnderConstruction){ctx.fillStyle="rgba(255,200,0,0.8)";ctx.font="10px sans-serif";ctx.textAlign="center";ctx.fillText(`${Math.floor(str.progress)}%`,p.x,p.y+4);}
@@ -8289,6 +8335,7 @@ function draw(){
   // ordenar por profundidad (atrás → adelante, algoritmo del pintor) y dibujar
   drawJobs.sort((a,b)=>a.depth-b.depth);
   for(const job of drawJobs)job.draw();
+  dibujarSiluetasOcultas();
   dibujarExplosiones();
   dibujarAlcanceObjeto();
 
