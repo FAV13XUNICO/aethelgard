@@ -340,6 +340,10 @@ canvas{display:block;}
 .res-item{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--gold-bright);text-shadow:0 0 6px rgba(200,168,75,.5),1px 1px 2px #000;letter-spacing:.4px;}
 .res-sep{width:1px;height:16px;background:linear-gradient(180deg,transparent,var(--border-outer),transparent);}
 #game-timer{font-size:11px;color:var(--text-dim);letter-spacing:1px;}
+/* ── letras dibujadas en todo el juego (las letras hechas como imagen no cambian) ── */
+body.fuente-dibujada,body.fuente-dibujada *{font-family:"Aethelgard Letras","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif!important;
+  font-weight:400!important;font-style:normal!important;text-shadow:none!important;-webkit-text-stroke:0!important;font-synthesis:none;}
+body.fuente-dibujada :is(.po-titulo,.menu-titulo,.repe-titulo,#end-title,h1,h2){font-family:"Aethelgard Titulos","Aethelgard Letras","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif!important;}
 /* ── barra de arriba DIBUJADA (hud_arriba.png, 833x129): cada número va en su hueco, en píxeles del PNG ── */
 #top-bar.con-arte{display:block!important;width:833px;height:129px;padding:0!important;border:none!important;
   background:var(--barra-arriba) no-repeat 0 0/100% 100%!important;image-rendering:pixelated;
@@ -954,6 +958,18 @@ function rutaCon(base,f){return (!f||/^(data:|blob:|https?:|file:)/.test(f)||f.i
 function rutaArte(f){return rutaCon(RUTA_ARTE,f);}
 function rutaMusica(f){return rutaCon(RUTA_MUSICA,f);}
 function rutaSonido(f){return rutaCon(RUTA_SONIDOS,f);}
+// ── LETRAS DIBUJADAS: todos los textos del juego usan las letras de Fabricio y Santiago ──
+// Son fuentes de color hechas con sus dibujos (letras.png): el borde negro queda negro y el
+// relleno toma el color del texto. Lo que ya está escrito con letras dibujadas (imágenes) no cambia.
+const FUENTES_DIBUJADAS={"Aethelgard Letras":"letras_aethelgard.ttf","Aethelgard Titulos":"titulos_aethelgard.ttf"};
+const FUENTE_CANVAS=`"Aethelgard Letras",Cinzel,serif`;
+let fuenteDibujadaLista=false;
+(function cargarFuentesDibujadas(){
+  if(typeof FontFace==="undefined")return;
+  const cargas=Object.entries(FUENTES_DIBUJADAS).map(([fam,f])=>new FontFace(fam,`url('${rutaArte(f)}')`).load().then(ff=>{document.fonts.add(ff);return ff;}));
+  Promise.all(cargas).then(()=>{fuenteDibujadaLista=true;const pon=()=>document.body.classList.add("fuente-dibujada");document.body?pon():document.addEventListener("DOMContentLoaded",pon);})
+    .catch(e=>console.warn("No cargaron las letras dibujadas; se usa la letra de siempre",e));
+})();
 // Si una casilla queda vacía "" o el archivo no carga, el juego dibuja una
 // figura de reemplazo: nunca se rompe nada.
 //
@@ -4264,9 +4280,9 @@ function drawParticles(){
   ctx.globalAlpha=1;
   for(const t of floatingTexts){
     ctx.globalAlpha=t.life;ctx.fillStyle=t.color;
-    ctx.font=`bold 14px Cinzel,serif`;ctx.textAlign='center';
-    ctx.strokeStyle='rgba(0,0,0,0.8)';ctx.lineWidth=2;
-    ctx.strokeText(t.text,t.x,t.y);ctx.fillText(t.text,t.x,t.y);
+    ctx.font=`16px ${FUENTE_CANVAS}`;ctx.textAlign='center';
+    if(!fuenteDibujadaLista){ctx.strokeStyle='rgba(0,0,0,0.8)';ctx.lineWidth=2;ctx.strokeText(t.text,t.x,t.y);} // las letras dibujadas ya traen su borde negro
+    ctx.fillText(t.text,t.x,t.y);
   }
   ctx.globalAlpha=1;
   for(const p of pingMarkers){
@@ -5379,7 +5395,7 @@ function dibujarTienda(){
     ctx.strokeRect(p.x-w/2-6,top-20,w+12,16);
     ctx.font="18px sans-serif";ctx.textAlign="center";ctx.fillText("🛒",p.x,top+24);
   }
-  ctx.fillStyle="rgba(255,230,150,0.9)";ctx.font="bold 9px Cinzel,serif";ctx.textAlign="center";
+  ctx.fillStyle="rgba(255,230,150,0.9)";ctx.font=`11px ${FUENTE_CANVAS}`;ctx.textAlign="center";
   ctx.fillText("Tienda",p.x,p.y+TIENDA.size*ISO_KY+30);
 }
 // Se puede hacer clic tanto en la huella como en el dibujo (que sobresale hacia arriba).
@@ -8256,7 +8272,7 @@ function dibujarNombreObrero(w,sel){
   ctx.save();ctx.textAlign="center";ctx.textBaseline="bottom";
   if(sel){
     const t=(w.apodo?"⭐ ":"")+nombreCompleto(w);
-    ctx.font="bold 11px 'Cinzel', serif";
+    ctx.font=`13px ${FUENTE_CANVAS}`;
     const ancho=ctx.measureText(t).width+10;
     ctx.fillStyle="rgba(10,8,4,0.75)";ctx.fillRect(p.x-ancho/2,y-14,ancho,15);
     ctx.fillStyle=w.apodo?"#ffd700":"#f0ead8";ctx.fillText(t,p.x,y);
@@ -8442,9 +8458,9 @@ function draw(){
       }
       else{
         ctx.fillStyle="#ffd700";ctx.beginPath();ctx.arc(p.x,p.y-6,16,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle="#fff8";ctx.font="bold 14px Cinzel,serif";ctx.textAlign="center";ctx.fillText("⛏",p.x,p.y-1);
+        ctx.fillStyle="#fff8";ctx.font=`16px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText("⛏",p.x,p.y-1);
       }
-      if(m.label){ctx.fillStyle="rgba(255,220,100,.85)";ctx.font="bold 9px Cinzel,serif";ctx.textAlign="center";ctx.fillText(m.label,p.x,c4[2].y+12);}
+      if(m.label){ctx.fillStyle="rgba(255,220,100,.85)";ctx.font=`11px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText(m.label,p.x,c4[2].y+12);}
     }});
   }
 
@@ -8489,8 +8505,8 @@ function draw(){
         hasSpr=drawStructureSprite(str,p);
         if(!hasSpr)drawStructureShape(ctx,{...str,x:ox,y:oy,_ref:str},fc);
       }
-      ctx.fillStyle="rgba(255,255,255,0.8)";ctx.font="bold 8px Cinzel,serif";ctx.textAlign="center";ctx.fillText(str.name,p.x,p.y+str.size*ISO_KY+(hasSpr?32:14)); // con PNG, el nombre va debajo del dibujo // nombre completo (antes se cortaba: "Núcleo Ce")
-      if(str.isUnderConstruction){ctx.fillStyle="rgba(255,200,0,0.8)";ctx.font="10px sans-serif";ctx.textAlign="center";ctx.fillText(`${Math.floor(str.progress)}%`,p.x,p.y+4);}
+      ctx.fillStyle="rgba(255,255,255,0.8)";ctx.font=`10px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText(str.name,p.x,p.y+str.size*ISO_KY+(hasSpr?32:14)); // con PNG, el nombre va debajo del dibujo // nombre completo (antes se cortaba: "Núcleo Ce")
+      if(str.isUnderConstruction){ctx.fillStyle="rgba(255,200,0,0.8)";ctx.font=`12px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText(`${Math.floor(str.progress)}%`,p.x,p.y+4);}
       // barra de vida encima del dibujo (no en el medio)
       if(verBarras&&str.hp<str.maxHp){const by=Math.min(oy,(str._arriba!=null?str._arriba:oy))-10,bx=p.x-str.size/2;ctx.fillStyle="#600";ctx.fillRect(bx,by,str.size,5);ctx.fillStyle=str.isUnderConstruction?"#00a2ff":"#3c0";ctx.fillRect(bx,by,(str.hp/str.maxHp)*str.size,5);}
     }});
@@ -8652,7 +8668,7 @@ function draw(){
   for(const n of neutralUnits){if(!n._dormido||n.hp<=0||!enVistaIso(...Object.values(worldToIso(n.x,n.y))))continue;
     if(fogEnabled&&!isTileVisible(n.x,n.y))continue;
     const p=worldToIso(n.x,n.y),t=(gameTime*1.2+(n.x%7))%3;ctx.save();ctx.fillStyle="rgba(220,230,255,0.9)";ctx.font="bold 9px sans-serif";ctx.textAlign="left";
-    for(let k=0;k<3;k++){const f=(t+k)%3/3;ctx.globalAlpha=1-f;ctx.font=`bold ${8+k*2}px sans-serif`;ctx.fillText("z",p.x+8+f*10,p.y-(n.radius||12)-10-f*16);}ctx.restore();}
+    for(let k=0;k<3;k++){const f=(t+k)%3/3;ctx.globalAlpha=1-f;ctx.font=`${10+k*2}px ${FUENTE_CANVAS}`;ctx.fillText("z",p.x+8+f*10,p.y-(n.radius||12)-10-f*16);}ctx.restore();}
   // particles
   drawParticles();
 
@@ -8695,7 +8711,7 @@ function draw(){
       const p=orderPos(ord);if(!p)continue;const sp2=worldToIso(p.x,p.y),c=COL[ord.type]||COL.move;
       ctx.strokeStyle=`rgba(${c},0.6)`;ctx.beginPath();ctx.moveTo(sPrev.x,sPrev.y);ctx.lineTo(sp2.x,sp2.y);ctx.stroke();
       ctx.setLineDash([]);ctx.fillStyle=`rgba(${c},0.9)`;ctx.beginPath();ctx.arc(sp2.x,sp2.y,4,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#000";ctx.font="bold 7px sans-serif";ctx.textAlign="center";ctx.fillText(String(++k),sp2.x,sp2.y+2.5);ctx.setLineDash([4,4]);
+      ctx.fillStyle="#000";ctx.font=`9px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText(String(++k),sp2.x,sp2.y+2.5);ctx.setLineDash([4,4]);
       sPrev=sp2;
     }
     ctx.setLineDash([]);
