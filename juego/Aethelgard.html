@@ -206,6 +206,23 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 .aj-rend-op:hover{border-color:#8fb3d9;}
 .aj-rend-op.elegida{border-color:#ffd966;background:rgba(255,217,102,.18);}
 .ig-rend{font-family:'Cinzel',serif;font-size:10px;padding:6px 12px;cursor:pointer;letter-spacing:1px;background:linear-gradient(180deg,#2e2214,#1e1608);border:2px solid var(--border-outer);color:var(--text-main);}
+/* ── tus íconos (mineral, metal, vida, daño, rendimiento) ── */
+.ico{display:inline-block;width:1.2em;height:1.2em;vertical-align:-0.25em;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;}
+.ico-mineral{background-image:var(--ico-mineral);} .ico-metal{background-image:var(--ico-metal);}
+.ico-vida{background-image:var(--ico-vida);} .ico-dano{background-image:var(--ico-dano);}
+.ico-rendimiento{background-image:var(--ico-rendimiento);}
+.res-item .ico{width:22px;height:22px;vertical-align:middle;}
+/* ── tus marcos para los menús (se estiran sin deformar las esquinas) ── */
+.panel-cuadrado{border:44px solid transparent!important;border-image:var(--panel-cuadrado) 82 fill / 44px stretch!important;background:#909fb0!important;background-clip:padding-box!important;box-shadow:0 10px 40px rgba(0,0,0,.6)!important;}
+.panel-ancho{border:38px solid transparent!important;border-image:var(--panel-ancho) 50 58 fill / 34px 40px stretch!important;background:#909fb0!important;background-clip:padding-box!important;box-shadow:0 10px 40px rgba(0,0,0,.6)!important;}
+/* sobre el gris claro de tus marcos, letras oscuras */
+.panel-cuadrado .po-titulo,.panel-ancho #end-subtitle{color:#1c2636!important;text-shadow:none;}
+.panel-cuadrado .po-etiqueta,.panel-cuadrado .po-texto,.panel-cuadrado span[style*="text-dim"]{color:#26324a!important;}
+.panel-cuadrado .po-volver{color:#26324a;} .panel-cuadrado .po-volver:hover{color:#000;}
+.panel-ancho #end-score,.panel-ancho #end-score *{color:#1c2636!important;text-shadow:none!important;}
+.panel-ancho #end-score hr,.panel-ancho #end-score [style*="border-top"]{border-color:#26324a!important;}
+.panel-ancho #end-title{-webkit-text-stroke:1.5px #1c2636;}
+.po-etiqueta .ico{width:1.7em;height:1.7em;vertical-align:-0.5em;}
 /* ── menú de pausa por pantallas ── */
 .po-caja{background:linear-gradient(180deg,#1e1608,#12100a);border:2px solid var(--border-outer);border-top:2px solid var(--gold);padding:28px 36px;width:min(560px,92vw);font-family:'Cinzel',serif;box-shadow:0 0 40px rgba(0,0,0,.9);pointer-events:auto;}
 .po-pantalla{display:none;}
@@ -638,7 +655,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
             <button class="diff-btn"        id="diff-normal" onclick="setDifficulty('normal')">⚔️ Normal</button>
             <button class="diff-btn"        id="diff-hard"   onclick="setDifficulty('hard')">💀 Difícil</button>
           </div></div>
-        <div class="menu-fila"><span class="menu-etq">🪙 Recursos iniciales</span><div class="diff-row" data-opcion="recursos"></div></div>
+        <div class="menu-fila"><span class="menu-etq"><span class="ico ico-mineral"></span> Recursos iniciales</span><div class="diff-row" data-opcion="recursos"></div></div>
         <div class="menu-fila"><span class="menu-etq">🕊 Tiempo de paz</span><div class="diff-row" data-opcion="paz"></div></div>
         <div class="menu-fila"><span class="menu-etq">🌫 Niebla de guerra</span><div class="diff-row" data-opcion="niebla"></div></div>
         <div class="menu-fila"><span class="menu-etq">🐗 Campamentos neutrales</span><div class="diff-row" data-opcion="neutrales"></div></div>
@@ -718,9 +735,9 @@ body.sin-teclas .btn-hotkey{display:none!important;}
 <!-- TOP BAR -->
 <div id="top-bar">
  <div id="tb-izq">
-  <div class="res-item"><span>🪙</span><span id="gold-val">600</span></div>
+  <div class="res-item"><span class="ico ico-mineral" title="Mineral"></span><span id="gold-val">600</span></div>
   <div class="res-sep"></div>
-  <div class="res-item"><span>🔩</span><span id="lumber-val">100</span></div>
+  <div class="res-item"><span class="ico ico-metal" title="Metal"></span><span id="lumber-val">100</span></div>
   <div class="res-sep"></div>
   <div class="res-item"><span>👥</span><span id="pop-val">4</span>/<span id="max-pop-val">10</span></div>
   <div class="res-sep"></div>
@@ -1936,7 +1953,7 @@ function abrirDetalleEnc(entrada,ficha){
   document.getElementById("enc-info").innerHTML=
     `<div class="enc-nombre">${fuenteLista.g?textoDibujado(nombre,"g",0.8):nombre}</div>`+
     (rol?`<div class="enc-rol">${rol}</div>`:"")+
-    `<div class="enc-datos">${datosChipsEnc(stats).map(([k,v])=>`<div class="enc-dato">${k?`<b>${k}</b>`:""}${v}</div>`).join("")}</div>`+
+    `<div class="enc-datos">${datosChipsEnc(stats).map(([k,v])=>`<div class="enc-dato">${k?`<b>${k==="Vida"?'<span class="ico ico-vida"></span> ':k==="Ataque"?'<span class="ico ico-dano"></span> ':""}${k}</b>`:""}${iconosEnTexto(v,true)}</div>`).join("")}</div>`+
     (desc?`<div class="enc-desc">${desc}</div>`:"")+
     (uso&&uso!==desc?`<div class="enc-desc" style="margin-top:6px;color:#3a2a06;font-weight:600;">${uso}</div>`:"")+
     (extra.length?`<div class="enc-extra">${extra.map(x=>`<div>${x}</div>`).join("")}</div>`:"");
@@ -1983,11 +2000,22 @@ function refrescarEnciclopedia(){
     f.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f.click();}};
     f.appendChild(fichaDibujo(arte,emoji));
     const t=document.createElement("div");
-    t.innerHTML=`<div class="enc-nombre">${fuenteLista.g?textoDibujado(nombre,"g",0.6):nombre}</div><div class="enc-stats">${stats}</div><div class="enc-desc">${ENCICLOPEDIA_TEXTOS[nombre]||descExtra||""}</div>`;
+    t.innerHTML=`<div class="enc-nombre">${fuenteLista.g?textoDibujado(nombre,"g",0.6):nombre}</div><div class="enc-stats">${iconosEnTexto(stats,true)}</div><div class="enc-desc">${ENCICLOPEDIA_TEXTOS[nombre]||descExtra||""}</div>`;
     f.appendChild(t);g.appendChild(f);
   }
 }
 
+// ── TUS ÍCONOS Y MARCOS ──
+const ARTE_ICONOS={mineral:"icono_mineral.png",metal:"icono_metal.png",vida:"icono_vida.png",dano:"icono_dano.png",rendimiento:"icono_rendimiento.png",
+  panel_cuadrado:"ui_panel_cuadrado.png",panel_ancho:"ui_panel_ancho.png"};
+for(const [k,f] of Object.entries(ARTE_ICONOS))document.documentElement.style.setProperty(k.startsWith("panel")?"--"+k.replace("_","-"):"--ico-"+k,`url('${rutaArte(f)}')`);
+// cambia los emojis de recursos por tus íconos (en la enciclopedia también la vida ❤️ y el daño ⚔️)
+function iconosEnTexto(html,enciclopedia){
+  if(!html)return html;
+  html=String(html).replace(/🪙/g,'<span class="ico ico-mineral"></span>').replace(/🔩/g,'<span class="ico ico-metal"></span>');
+  if(enciclopedia)html=html.replace(/❤️/g,'<span class="ico ico-vida"></span>').replace(/⚔️/g,'<span class="ico ico-dano"></span>');
+  return html;
+}
 // ── Pantalla de carga ──
 // Con tus dibujos (ARTE_CARGA): las dos puertas se cierran sobre el menú, aparece la caja del
 // consejo con la barra, y al terminar se abren dejando ver la partida.
@@ -2365,7 +2393,7 @@ function armarAjustesDibujado(){
   // ⚡ rendimiento (no está en el dibujo del panel: va como texto debajo)
   const r=ponerZona(e,[PL+318,PT+236,PL+566,PT+290],"aj-rend");
   const pintar=()=>{r.innerHTML=["auto","alto","bajo"].map(v=>`<span class="aj-rend-op${AJUSTES.rendimiento===v?" elegida":""}" data-v="${v}">${textoDibujado({auto:"AUTO",alto:"ALTO",bajo:"BAJO"}[v],"c",0.8)}</span>`).join("");
-    r.innerHTML=`<span class="aj-rend-etq">${textoDibujado("⚡ RENDIMIENTO","c",0.8)}</span><span class="aj-rend-ops">${r.innerHTML}</span>`;
+    r.innerHTML=`<span class="aj-rend-etq"><span class="ico ico-rendimiento" style="width:1.6em;height:1.6em"></span>${textoDibujado("RENDIMIENTO","c",0.8)}</span><span class="aj-rend-ops">${r.innerHTML}</span>`;
     r.querySelectorAll(".aj-rend-op").forEach(o=>o.onclick=()=>{elegirRendimiento(o.dataset.v);pintar();});};
   pintar();
 }
@@ -5445,7 +5473,8 @@ function actualizarTooltip(){
   const hov=document.querySelectorAll(":hover"),ult=hov[hov.length-1];
   const el=ult&&ult.closest?ult.closest(".command-btn,[title],[data-tip]"):null;
   if(!el||!el.getClientRects().length){ocultarTooltip();return;}
-  const html=contenidoTip(el);if(!html){ocultarTooltip();return;}
+  let html=contenidoTip(el);if(!html){ocultarTooltip();return;}
+  html=iconosEnTexto(html,false);
   if(html!==tooltipHTML){tooltipJuego.innerHTML=html;tooltipHTML=html;}
   tooltipJuego.style.display="block";
   const M=8,vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
@@ -8800,6 +8829,7 @@ function showEndScreen(victory){
       </div>
     </div>
   `;
+  scoreEl.innerHTML=iconosEnTexto(scoreEl.innerHTML,false);
   screen.style.display="flex";
   if(victory)playChord([523,659,784,1047],0.8);else playTone(110,1.5,'sawtooth',0.05);
 }
@@ -8941,7 +8971,7 @@ window.addEventListener("click", () => {
 <!-- Pantallas: principal (Continuar/Ajustes/Salir) → ajustes (Sonido/Gráficos/Juego) → cada apartado.
      Esc o "Volver" regresan un paso; desde la principal, Esc sigue la partida. -->
 <div id="ingame-options" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;pointer-events:auto;">
-  <div class="po-caja">
+  <div class="po-caja panel-cuadrado">
     <div class="po-pantalla activa" data-p="principal">
       <div class="po-titulo">⏸️ PAUSA</div>
       <div class="po-lista">
@@ -8967,7 +8997,7 @@ window.addEventListener("click", () => {
     </div>
     <div class="po-pantalla" data-p="graficos">
       <div class="po-titulo">🖥️ GRÁFICOS</div>
-      <div class="po-etiqueta">⚡ Rendimiento <span>(Bajo: menos resolución y 30 cuadros por segundo, para equipos lentos)</span></div>
+      <div class="po-etiqueta"><span class="ico ico-rendimiento"></span> Rendimiento <span>(Bajo: menos resolución y 30 cuadros por segundo, para equipos lentos)</span></div>
       <div style="display:flex;gap:8px;justify-content:center;">
         <button type="button" class="ig-rend" data-v="auto" onclick="elegirRendimiento('auto')">AUTO</button>
         <button type="button" class="ig-rend" data-v="alto" onclick="elegirRendimiento('alto')">ALTO</button>
@@ -9027,7 +9057,7 @@ window.addEventListener("click", () => {
   </div>
 </div>
 <div id="end-screen" style="display:none;position:fixed;inset:0;z-index:10500;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;pointer-events:auto;">
-  <div style="background:linear-gradient(180deg,#1e1608,#0e0c06);border:2px solid var(--border-outer);padding:36px 50px;text-align:center;font-family:'Cinzel',serif;box-shadow:0 0 60px rgba(0,0,0,.9);pointer-events:auto;">
+  <div class="panel-ancho" style="background:linear-gradient(180deg,#1e1608,#0e0c06);border:2px solid var(--border-outer);padding:36px 50px;text-align:center;font-family:'Cinzel',serif;box-shadow:0 0 60px rgba(0,0,0,.9);pointer-events:auto;">
     <div id="end-title" style="font-size:36px;font-weight:700;margin-bottom:10px;text-shadow:0 0 30px currentColor;"></div>
     <div id="end-subtitle" style="font-size:12px;color:var(--text-dim);letter-spacing:2px;margin-bottom:24px;"></div>
     <div id="end-score" style="font-size:13px;color:var(--gold);margin-bottom:24px;line-height:1.8;"></div>
