@@ -211,6 +211,26 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 .ico-mineral{background-image:var(--ico-mineral);} .ico-metal{background-image:var(--ico-metal);}
 .ico-vida{background-image:var(--ico-vida);} .ico-dano{background-image:var(--ico-dano);}
 .ico-rendimiento{background-image:var(--ico-rendimiento);}
+.ico-pausa{background-image:var(--ico-pausa);} .ico-continuar{background-image:var(--ico-continuar);} .ico-ajustes{background-image:var(--ico-ajustes);}
+.ico-salir{background-image:var(--ico-salir);} .ico-sonido{background-image:var(--ico-sonido);} .ico-graficos{background-image:var(--ico-graficos);}
+.ico-juego{background-image:var(--ico-juego);} .ico-reloj{background-image:var(--ico-reloj);}
+.ico-unidad{width:70%;height:70%;object-fit:contain;image-rendering:pixelated;position:relative;z-index:2;}
+.gi-ico .ico-unidad{width:100%;height:100%;}
+/* ── tus botones largos: gris normal · verde elegido/encendido · rojo apagado ── */
+.po-btn,.ig-rend,.ig-diff,.aj-rend-op,.diff-btn{
+  border:none!important;background:var(--boton-gris) center/100% 100% no-repeat!important;
+  box-shadow:none!important;color:#1c2636!important;text-shadow:none!important;image-rendering:pixelated;font-weight:700;
+  filter:drop-shadow(0 3px 0 rgba(10,16,30,.45));transition:filter .1s,transform .05s;}
+.po-btn{padding:13px 22px!important;} .ig-rend,.ig-diff{padding:13px 18px!important;}
+.po-btn:hover,.ig-rend:hover,.ig-diff:hover,.aj-rend-op:hover,.diff-btn:hover,.po-btn:focus-visible{filter:drop-shadow(0 3px 0 rgba(10,16,30,.45)) brightness(1.12);outline:none;}
+.po-btn:active,.ig-rend:active,.ig-diff:active,.aj-rend-op:active,.diff-btn:active{transform:translateY(2px);filter:drop-shadow(0 1px 0 rgba(10,16,30,.45));}
+.ig-rend.elegida,.ig-diff.active,.aj-rend-op.elegida,.diff-btn.active{background-image:var(--boton-verde)!important;}
+#ig-pantalla:not(.elegida){background-image:var(--boton-rojo)!important;}
+.po-btn .ico,.ig-diff .ico{width:2em;height:2em;vertical-align:-0.6em;margin-right:6px;}
+.po-titulo .ico{width:2.2em;height:2.2em;vertical-align:-0.7em;margin-right:8px;}
+/* en los Ajustes dibujados: el SÍ elegido en verde y el NO elegido en rojo */
+.esc-zona.opc.elegida{box-shadow:0 0 0 3px #5fc02a,0 0 10px 2px rgba(95,192,42,.6)!important;background:rgba(95,192,42,.12)!important;}
+.esc-zona.opc.elegida[data-valor="false"]{box-shadow:0 0 0 3px #ff2a2a,0 0 10px 2px rgba(255,42,42,.6)!important;background:rgba(255,42,42,.12)!important;}
 .res-item .ico{width:22px;height:22px;vertical-align:middle;}
 /* ── tus marcos para los menús (se estiran sin deformar las esquinas) ── */
 .panel-cuadrado{border:44px solid transparent!important;border-image:var(--panel-cuadrado) 82 fill / 44px stretch!important;background:#909fb0!important;background-clip:padding-box!important;box-shadow:0 10px 40px rgba(0,0,0,.6)!important;}
@@ -748,12 +768,12 @@ body.sin-teclas .btn-hotkey{display:none!important;}
  <div id="tb-der">
   <div class="res-item" id="mant-indicador" title=""><span id="mant-val">Sin mantenimiento</span></div>
   <div class="res-sep"></div>
-  <div id="game-timer">⏱ <span id="timer-val">0:00</span></div>
+  <div id="game-timer"><span class="ico ico-reloj"></span> <span id="timer-val">0:00</span></div>
   <div class="res-sep"></div>
   <div id="ai-phase-bar">☠️ IA: <span id="ai-phase-label">Inicio</span></div>
   <div class="res-sep"></div>
   <button onclick="toggleTechTree()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;">🌳</button>
-  <button onclick="toggleIngameOptions()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;">⚙️</button>
+  <button onclick="toggleIngameOptions()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;" title="Opciones (F10)"><span class="ico ico-ajustes" style="width:16px;height:16px;vertical-align:middle;"></span></button>
  </div>
 </div>
 
@@ -1080,7 +1100,7 @@ const ARTE_BOTONES={
   "spell-r":"boton_cruz.png",      // Resurrección
   "hab-sanar":"boton_mas_verde.png", "hab-polimorfia":"boton_espiral.png", "hab-robar":"",   // [Q] de Nanoreparación, Manipuladora y Disruptor
   "cmd-soldier":"", "cmd-rifleman":"", "cmd-knight":"",
-  "cmd-priest":"", "cmd-sorceress":"", "cmd-spellbreaker":"",
+  "cmd-priest":"", "cmd-sorceress":"icono_manipuladora_cuantica.png", "cmd-spellbreaker":"",
   "cmd-worker":"", "cmd-up-cavalry":"", "cmd-up-base-tier":"boton_flecha_arriba.png", "cmd-resurrect":"boton_cruz.png",
   "cmd-up-melee":"boton_espadas.png", "cmd-up-range":"boton_rayos_azul.png", "cmd-up-lumber":"",
   "cmd-up-tower-dmg":"", "cmd-up-tower-hp":"",
@@ -2008,7 +2028,21 @@ function refrescarEnciclopedia(){
 
 // ── TUS ÍCONOS Y MARCOS ──
 const ARTE_ICONOS={mineral:"icono_mineral.png",metal:"icono_metal.png",vida:"icono_vida.png",dano:"icono_dano.png",rendimiento:"icono_rendimiento.png",
+  // menús: pausa, continuar, ajustes, salir, sonido, gráficos, juego (controles) y el reloj de la partida
+  pausa:"icono_pausa.png",continuar:"icono_continuar.png",ajustes:"icono_ajustes.png",salir:"icono_salir.png",
+  sonido:"icono_sonido.png",graficos:"icono_graficos.png",juego:"icono_juego.png",reloj:"icono_reloj.png",
   panel_cuadrado:"ui_panel_cuadrado.png",panel_ancho:"ui_panel_ancho.png"};
+// Botones largos de los menús: gris = normal · verde = elegido o encendido · rojo = apagado
+const ARTE_BOTONES_MENU={gris:"ui_boton_gris.png",verde:"ui_boton_verde.png",rojo:"ui_boton_rojo.png"};
+for(const [k,f] of Object.entries(ARTE_BOTONES_MENU))document.documentElement.style.setProperty("--boton-"+k,`url('${rutaArte(f)}')`);
+// Íconos chicos de unidades: se usan en el retrato y en las tarjetas del grupo cuando la unidad no tiene retrato dibujado
+const ARTE_ICONOS_UNIDAD={
+  "Manipuladora Cuántica":"icono_manipuladora_cuantica.png",
+  "Soldado de Asalto":"icono_soldado_asalto.png",
+  "Reptante Infectado":"icono_reptante_infectado.png",
+  "Gatoide Infectado":"icono_gatoide_infectado.png",
+};
+const iconoUnidadHTML=n=>ARTE_ICONOS_UNIDAD[n]?`<img class="ico-unidad" src="${rutaArte(ARTE_ICONOS_UNIDAD[n])}" alt="">`:null;
 for(const [k,f] of Object.entries(ARTE_ICONOS))document.documentElement.style.setProperty(k.startsWith("panel")?"--"+k.replace("_","-"):"--ico-"+k,`url('${rutaArte(f)}')`);
 // cambia los emojis de recursos por tus íconos (en la enciclopedia también la vida ❤️ y el daño ⚔️)
 function iconosEnTexto(html,enciclopedia){
@@ -3738,7 +3772,7 @@ function setPortrait(unit){
     const cambio=unitPortraitIconEl.dataset.retrato!=="ico:"+name;
     unitPortraitIconEl.dataset.retrato="ico:"+name;
     const ico=PORTRAITS[name]||(unit.team==="enemy"?"👹":"❓");
-    unitPortraitIconEl.innerHTML=`<span style="position:relative;z-index:2;">${ico}</span>`;
+    unitPortraitIconEl.innerHTML=iconoUnidadHTML(name)||`<span style="position:relative;z-index:2;">${ico}</span>`;
     if(cambio)estaticaRetrato();
   }
 }
@@ -5694,7 +5728,7 @@ function updateBottomUIPanel(){
       let card=document.createElement("div");
       let cls="gi-card"+(u===hero?" gi-hero":u.name==="Coloso Blindado"?" gi-knight":"")+(u.name===act.name?" gi-focused":"")+(u===act?" gi-activa":"");
       card.className=cls;
-      let ico=retratoHTML(u.name,false)||PORTRAITS[u.name]||"🗡️";
+      let ico=retratoHTML(u.name,false)||iconoUnidadHTML(u.name)||PORTRAITS[u.name]||"🗡️";
       let hpPct=Math.floor((u.hp/u.maxHp)*100);
       card.innerHTML=`<span class="gi-ico">${ico}</span><div class="gi-hp"><div class="gi-hp-fill" style="width:${hpPct}%"></div></div>`;
       card.title=`${u.nombre?nombreCompleto(u)+" ("+u.name+")":u.name} — ${Math.floor(u.hp)}/${u.maxHp} HP\nClic: ver sus órdenes · Doble clic: elegir solo esta · Shift+clic: quitar del grupo`;
@@ -9028,44 +9062,44 @@ window.addEventListener("click", () => {
 <div id="ingame-options" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;pointer-events:auto;">
   <div class="po-caja panel-cuadrado">
     <div class="po-pantalla activa" data-p="principal">
-      <div class="po-titulo">⏸️ PAUSA</div>
+      <div class="po-titulo"><span class="ico ico-pausa"></span>PAUSA</div>
       <div class="po-lista">
-        <button type="button" class="po-btn" onclick="toggleIngameOptions()">▶ Continuar</button>
-        <button type="button" class="po-btn" onclick="pantallaOpciones('ajustes')">⚙️ Ajustes</button>
-        <button type="button" class="po-btn po-salir" onclick="pantallaOpciones('salir')">🚪 Salir</button>
+        <button type="button" class="po-btn" onclick="toggleIngameOptions()"><span class="ico ico-continuar"></span>Continuar</button>
+        <button type="button" class="po-btn" onclick="pantallaOpciones('ajustes')"><span class="ico ico-ajustes"></span>Ajustes</button>
+        <button type="button" class="po-btn po-salir" onclick="pantallaOpciones('salir')"><span class="ico ico-salir"></span>Salir</button>
       </div>
     </div>
     <div class="po-pantalla" data-p="ajustes">
-      <div class="po-titulo">⚙️ AJUSTES</div>
+      <div class="po-titulo"><span class="ico ico-ajustes"></span>AJUSTES</div>
       <div class="po-lista">
-        <button type="button" class="po-btn" onclick="pantallaOpciones('sonido')">🔊 Sonido</button>
-        <button type="button" class="po-btn" onclick="pantallaOpciones('graficos')">🖥️ Gráficos</button>
-        <button type="button" class="po-btn" onclick="pantallaOpciones('juego')">⚔️ Juego</button>
+        <button type="button" class="po-btn" onclick="pantallaOpciones('sonido')"><span class="ico ico-sonido"></span>Sonido</button>
+        <button type="button" class="po-btn" onclick="pantallaOpciones('graficos')"><span class="ico ico-graficos"></span>Gráficos</button>
+        <button type="button" class="po-btn" onclick="pantallaOpciones('juego')"><span class="ico ico-juego"></span>Juego</button>
       </div>
       <button type="button" class="po-volver" onclick="pantallaOpciones('principal')">◀ Volver</button>
     </div>
     <div class="po-pantalla" data-p="sonido">
-      <div class="po-titulo">🔊 SONIDO</div>
+      <div class="po-titulo"><span class="ico ico-sonido"></span>SONIDO</div>
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><span style="color:var(--text-dim);font-size:10px;width:80px;">🎵 Música</span><input type="range" id="ig-vol-music" min="0" max="100" value="35" style="flex:1;accent-color:var(--gold);" oninput="setMusicVol(this.value);document.getElementById('ig-vol-music-val').textContent=this.value+'%'"><span id="ig-vol-music-val" style="color:var(--gold);font-size:10px;width:32px;">35%</span></div>
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;"><span style="color:var(--text-dim);font-size:10px;width:80px;">🔊 Sonidos</span><input type="range" id="ig-vol-sfx" min="0" max="100" value="60" style="flex:1;accent-color:var(--gold);" oninput="setSfxVol(this.value);document.getElementById('ig-vol-sfx-val').textContent=this.value+'%'"><span id="ig-vol-sfx-val" style="color:var(--gold);font-size:10px;width:32px;">60%</span></div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;"><span style="color:var(--text-dim);font-size:10px;width:80px;"><span class="ico ico-sonido"></span> Sonidos</span><input type="range" id="ig-vol-sfx" min="0" max="100" value="60" style="flex:1;accent-color:var(--gold);" oninput="setSfxVol(this.value);document.getElementById('ig-vol-sfx-val').textContent=this.value+'%'"><span id="ig-vol-sfx-val" style="color:var(--gold);font-size:10px;width:32px;">60%</span></div>
       <button type="button" class="po-volver" onclick="pantallaOpciones('ajustes')">◀ Volver</button>
     </div>
     <div class="po-pantalla" data-p="graficos">
-      <div class="po-titulo">🖥️ GRÁFICOS</div>
+      <div class="po-titulo"><span class="ico ico-graficos"></span>GRÁFICOS</div>
       <div class="po-etiqueta"><span class="ico ico-rendimiento"></span> Rendimiento <span>(Bajo: menos resolución y 30 cuadros por segundo, para equipos lentos)</span></div>
       <div style="display:flex;gap:8px;justify-content:center;">
         <button type="button" class="ig-rend" data-v="auto" onclick="elegirRendimiento('auto')">AUTO</button>
         <button type="button" class="ig-rend" data-v="alto" onclick="elegirRendimiento('alto')">ALTO</button>
         <button type="button" class="ig-rend" data-v="bajo" onclick="elegirRendimiento('bajo')">BAJO</button>
       </div>
-      <div class="po-etiqueta" style="margin-top:18px;">🔲 Pantalla completa</div>
+      <div class="po-etiqueta" style="margin-top:18px;"><span class="ico ico-graficos"></span> Pantalla completa</div>
       <div style="display:flex;gap:8px;justify-content:center;">
         <button type="button" class="ig-rend" id="ig-pantalla" onclick="alternarPantallaCompleta();setTimeout(syncPantallaBtn,250);">ACTIVAR</button>
       </div>
       <button type="button" class="po-volver" onclick="pantallaOpciones('ajustes')">◀ Volver</button>
     </div>
     <div class="po-pantalla" data-p="juego">
-      <div class="po-titulo">⚔️ JUEGO</div>
+      <div class="po-titulo"><span class="ico ico-juego"></span>JUEGO</div>
       <div class="po-etiqueta">Dificultad <span>(afecta a las unidades enemigas que se creen a partir de ahora)</span></div>
       <div style="display:flex;gap:8px;justify-content:center;">
         <button type="button" class="ig-diff" id="ig-diff-easy" onclick="setDifficultyIngame('easy')" style="font-family:'Cinzel',serif;font-size:10px;padding:6px 12px;cursor:pointer;letter-spacing:1px;pointer-events:auto;">🌿 Fácil</button>
@@ -9075,7 +9109,7 @@ window.addEventListener("click", () => {
       <button type="button" class="po-volver" onclick="pantallaOpciones('ajustes')">◀ Volver</button>
     </div>
     <div class="po-pantalla" data-p="salir">
-      <div class="po-titulo">🚪 SALIR</div>
+      <div class="po-titulo"><span class="ico ico-salir"></span>SALIR</div>
       <div class="po-texto">¿Volver al menú principal? Se perderá la partida actual.</div>
       <div class="po-fila">
         <button type="button" class="po-btn po-salir" onclick="goToMainMenu()">Sí, salir</button>
