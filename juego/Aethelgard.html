@@ -5142,7 +5142,7 @@ function dibujarTienda(){
   const fr=sceneryFrame(ARTE_ESTRUCTURAS_NEUTRALES.tienda);
   dibujarSombra(p.x,p.y+TIENDA.size*ISO_KY*0.15,TIENDA.size*2*ISO_KX*1.15,TIENDA.size*2*ISO_KY*1.15,"grande");
   if(selected===TIENDA){ctx.save();ctx.strokeStyle="rgba(255,215,0,0.85)";ctx.lineWidth=2;rumboHuella(ctx,p,TIENDA.size,4);ctx.stroke();ctx.restore();}
-  if(fr){const W=fr.drawW||TIENDA.size*1.45,base=p.y+TIENDA.size*ISO_KY+(fr.offY||0),H=W*fr.sh/fr.sw;drawAnimFrame(fr,p.x,base,W,1);TIENDA._cajaDib={x0:p.x-W*0.4,x1:p.x+W*0.4,y0:base-H*0.85,y1:base,t:frameDibujo};}
+  if(fr){const W=fr.drawW||TIENDA.size*1.45,base=p.y+TIENDA.size*ISO_KY+(fr.offY||0),H=W*fr.sh/fr.sw;drawAnimFrame(fr,p.x,base,W,1);TIENDA._cajaDib={x0:p.x-W*0.4,x1:p.x+W*0.4,y0:base-H*0.85,y1:base,t:frameDibujo};registrarTapador(TIENDA._cajaDib,TIENDA.x+TIENDA.y+TIENDA.size);}
   else{
     // puesto de reemplazo: mostrador con toldo a rayas
     const w=70,h=34,top=p.y-h+10;
@@ -7749,7 +7749,7 @@ function drawStructureSprite(str,p){
   drawAnimFrame(fr,p.x,L.base,L.W,1);
   const ref=fr.ref||fr.clip,lim=ref&&limitesClip(ref,fr.img);
   str._arriba=L.base-(lim?(fr.sh-lim.arriba):fr.sh)*(L.W/fr.sw);   // el borde de arriba del dibujo (para la barra de vida)
-  {const k=L.W/fr.sw,izq=p.x-L.W/2;str._cajaDib={x0:lim?izq+lim.izq*k:izq,x1:lim?izq+lim.der*k:izq+L.W,y0:str._arriba,y1:L.base,t:frameDibujo};}
+  {const k=L.W/fr.sw,izq=p.x-L.W/2;str._cajaDib={x0:lim?izq+lim.izq*k:izq,x1:lim?izq+lim.der*k:izq+L.W,y0:str._arriba,y1:L.base,t:frameDibujo};registrarTapador(str._cajaDib,str.x+str.y+str.size);}
   return true;
 }
 // ── Edificios con estados ── {quieto, entrenando, abriendo, abierta}
@@ -7935,15 +7935,13 @@ function dibujarAndamio(str,p){
 const CONTORNO_TAPADAS={jugador:"#3aa8ff",enemigo:"#ff4a4a",neutral:"#ffcc33",grosor:2};
 const _cvSil=document.createElement("canvas"),_cvCont=document.createElement("canvas");
 function dibujarSiluetasOcultas(){
-  const eds=structures.filter(s=>s._cajaDib&&s._cajaDib.t===frameDibujo&&s.hp>0);
-  if(TIENDA._cajaDib&&TIENDA._cajaDib.t===frameDibujo)eds.push(TIENDA);
-  if(!eds.length)return;
+  if(!tapadores.length)return;   // edificios (de todos los bandos), minas y la tienda
   const grupos=[[soldiers,"jugador"],[workers,"jugador"],[enemies,"enemigo"],[aiWorkers,"enemigo"],[neutralUnits,"neutral"]];
   for(const [lista,bando] of grupos)for(const u of lista){
     const d=u._dib,c=u._caja;if(!d||d.t!==frameDibujo||!c||u.hidden||u.hp<=0)continue;
-    for(const s of eds){
-      const b=s._cajaDib;
-      if(u.x+u.y>=s.x+s.size/2+s.y+s.size/2)continue;            // la unidad está delante
+    for(const tp of tapadores){
+      const b=tp.caja;
+      if(u.x+u.y>=tp.prof)continue;                               // la unidad está delante
       if(c.x1<b.x0||c.x0>b.x1||c.y1<b.y0||c.y0>b.y1)continue;     // no se tocan
       contornoUnidad(d,CONTORNO_TAPADAS[bando],b);break;
     }
@@ -7995,7 +7993,7 @@ function drawStructureShape(c,str,fc){
   if(str.type==="base"){c.fillStyle=str.team==="enemy"?"#aa0000":"#ddaa00";c.fillRect(p.x-1,p.y-ky-h-22,3,22);c.fillRect(p.x+2,p.y-ky-h-22,12,8);}
   const orig=str._ref||str;   // (llega una copia con x,y corridos; los datos se guardan en el edificio de verdad)
   orig._arriba=p.y-ky-h;
-  if(c===ctx)orig._cajaDib={x0:p.x-kx,x1:p.x+kx,y0:p.y-ky-h,y1:p.y+ky,t:frameDibujo};
+  if(c===ctx){orig._cajaDib={x0:p.x-kx,x1:p.x+kx,y0:p.y-ky-h,y1:p.y+ky,t:frameDibujo};registrarTapador(orig._cajaDib,orig.x+orig.y+orig.size);}
 }
 
 // Etiqueta con el nombre (si está elegido) o solo una estrellita (si tiene apodo).
@@ -8146,8 +8144,11 @@ function getVisibleWorldBounds(){
 }
 
 let frameDibujo=0;
+// lo que puede tapar a una unidad en este cuadro: {caja (en pantalla), prof (profundidad)}
+let tapadores=[];
+function registrarTapador(caja,prof){tapadores.push({caja,prof});}
 function draw(){
-  frameDibujo++;
+  frameDibujo++;tapadores=[];
   const dpr=dprActual();
   ESCALA_RES=zoomLevel*dpr;
   camX=Math.round(mapWrapper.scrollLeft*dpr);camY=Math.round(mapWrapper.scrollTop*dpr);
@@ -8179,7 +8180,12 @@ function draw(){
       ctx.fillStyle=frame?"rgba(0,0,0,0.22)":"rgba(200,168,0,0.38)";
       ctx.beginPath();ctx.moveTo(c4[0].x,c4[0].y);for(let k=1;k<4;k++)ctx.lineTo(c4[k].x,c4[k].y);ctx.closePath();ctx.fill();
       if(!frame){ctx.strokeStyle="#a08000";ctx.lineWidth=2;ctx.stroke();}
-      if(frame){drawAnimFrame(frame,p.x,p.y+(frame.offY||MINE_SPRITE.offY||0),frame.drawW||MINE_SPRITE.width,MINE_SPRITE.anchorY);}
+      if(frame){
+        const W=frame.drawW||MINE_SPRITE.width,y=p.y+(frame.offY||MINE_SPRITE.offY||0),aY=MINE_SPRITE.anchorY==null?0.5:MINE_SPRITE.anchorY;
+        drawAnimFrame(frame,p.x,y,W,MINE_SPRITE.anchorY);
+        const H=W*frame.sh/frame.sw,top=y-H*aY,izq=p.x+(frame.offX||0)*(frame.flip?-1:1)-W/2,k=W/frame.sw,li=frame.clip&&limitesClip(frame.clip,frame.img);
+        registrarTapador(li?{x0:izq+li.izq*k,x1:izq+li.der*k,y0:top+li.arriba*k,y1:top+li.pies*k}:{x0:izq,x1:izq+W,y0:top,y1:top+H},m.x+m.y);
+      }
       else{
         ctx.fillStyle="#ffd700";ctx.beginPath();ctx.arc(p.x,p.y-6,16,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#fff8";ctx.font="bold 14px Cinzel,serif";ctx.textAlign="center";ctx.fillText("⛏",p.x,p.y-1);
