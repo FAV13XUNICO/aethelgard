@@ -340,6 +340,31 @@ canvas{display:block;}
 .res-item{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--gold-bright);text-shadow:0 0 6px rgba(200,168,75,.5),1px 1px 2px #000;letter-spacing:.4px;}
 .res-sep{width:1px;height:16px;background:linear-gradient(180deg,transparent,var(--border-outer),transparent);}
 #game-timer{font-size:11px;color:var(--text-dim);letter-spacing:1px;}
+/* ── barra de arriba DIBUJADA (hud_arriba.png, 833x129): cada número va en su hueco, en píxeles del PNG ── */
+#top-bar.con-arte{display:block!important;width:833px;height:129px;padding:0!important;border:none!important;
+  background:var(--barra-arriba) no-repeat 0 0/100% 100%!important;image-rendering:pixelated;
+  transform:translateX(-50%) scale(var(--kt,1.4));transform-origin:50% 0;pointer-events:none;box-shadow:none!important;}
+#top-bar.con-arte>#tb-izq,#top-bar.con-arte>#tb-der,#top-bar.con-arte>#tb-centro{display:contents!important;}
+#top-bar.con-arte .res-sep,#top-bar.con-arte .ico-mineral,#top-bar.con-arte .ico-metal,#top-bar.con-arte #res-pob>span:first-child,#top-bar.con-arte .emoji-barra,#top-bar.con-arte #game-timer .ico{display:none!important;}
+#top-bar.con-arte .res-item,#top-bar.con-arte #game-timer,#top-bar.con-arte #ai-phase-bar,#top-bar.con-arte button{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.3px;line-height:1.05;text-align:center;
+  text-shadow:1px 0 0 #1c2636,-1px 0 0 #1c2636,0 1px 0 #1c2636,0 -1px 0 #1c2636,1px 1px 0 #1c2636;}
+#top-bar.con-arte #res-oro  {left:56px; top:6px;width:70px; height:34px;font-size:15px;}
+#top-bar.con-arte #res-metal{left:178px;top:8px;width:86px; height:34px;font-size:15px;}
+#top-bar.con-arte #res-pob  {left:300px;top:8px;width:96px; height:34px;font-size:15px;gap:0;}
+#top-bar.con-arte #age-indicator{left:444px;top:4px;width:118px;height:34px;font-size:9.5px;}
+#top-bar.con-arte #age-indicator #age-val{white-space:normal;}
+#top-bar.con-arte #mant-indicador{left:568px;top:4px;width:106px;height:40px;}
+#top-bar.con-arte #mant-indicador #mant-val{font-size:9px;white-space:normal;text-shadow:inherit;}
+#top-bar.con-arte #game-timer{left:679px;top:4px;width:86px;height:20px;font-size:11px;}
+#top-bar.con-arte #ai-phase-bar{left:679px;top:23px;width:86px;height:22px;font-size:7.5px;color:#ffb0a0;gap:3px;}
+#top-bar.con-arte button{top:10px;width:26px;height:28px;padding:0!important;font-size:13px!important;background:rgba(28,38,54,.55)!important;border:1px solid #1c2636!important;border-radius:3px;}
+#top-bar.con-arte #btn-arbol{left:772px;} #top-bar.con-arte #btn-opciones{left:801px;}
+#top-bar.con-arte button:hover{background:rgba(28,38,54,.85)!important;}
+#top-bar.con-arte #reloj-dia{left:337px;top:40px;width:158px;height:64px;transform:none;filter:none;pointer-events:auto;}
+/* con la barra dibujada, el héroe y los avisos bajan para no quedar debajo de ella */
+body.barra-dibujada #hero-icon{top:calc(var(--kt,1.4) * 52px);}
+body.barra-dibujada #alert-box{top:calc(var(--kt,1.4) * 52px + 70px);}
 #ai-phase-bar{font-size:9px;color:#e08080;letter-spacing:.3px;text-shadow:0 0 6px rgba(200,64,64,.4);}
 
 /* ALERTS */
@@ -755,13 +780,13 @@ body.sin-teclas .btn-hotkey{display:none!important;}
 <!-- TOP BAR -->
 <div id="top-bar">
  <div id="tb-izq">
-  <div class="res-item"><span class="ico ico-mineral" title="Mineral"></span><span id="gold-val">600</span></div>
+  <div class="res-item" id="res-oro" title="Cristal"><span class="ico ico-mineral" title="Mineral"></span><span id="gold-val">600</span></div>
   <div class="res-sep"></div>
-  <div class="res-item"><span class="ico ico-metal" title="Metal"></span><span id="lumber-val">100</span></div>
+  <div class="res-item" id="res-metal" title="Metal"><span class="ico ico-metal" title="Metal"></span><span id="lumber-val">100</span></div>
   <div class="res-sep"></div>
-  <div class="res-item"><span>👥</span><span id="pop-val">4</span>/<span id="max-pop-val">10</span></div>
+  <div class="res-item" id="res-pob" title="Población"><span>👥</span><span id="pop-val">4</span>/<span id="max-pop-val">10</span></div>
   <div class="res-sep"></div>
-  <div class="res-item" id="age-indicator" title="Edad actual"><span>🏛️</span><span id="age-val">Edad Oscura</span></div>
+  <div class="res-item" id="age-indicator" title="Edad actual"><span class="emoji-barra">🏛️</span><span id="age-val">Edad Oscura</span></div>
  </div>
  <!-- RELOJ DE DÍA Y NOCHE: en el medio de la barra, como el velocímetro de un auto -->
  <div id="tb-centro"><div id="reloj-dia" title=""><canvas id="reloj-canvas" width="176" height="96"></canvas></div></div>
@@ -770,10 +795,10 @@ body.sin-teclas .btn-hotkey{display:none!important;}
   <div class="res-sep"></div>
   <div id="game-timer"><span class="ico ico-reloj"></span> <span id="timer-val">0:00</span></div>
   <div class="res-sep"></div>
-  <div id="ai-phase-bar">☠️ IA: <span id="ai-phase-label">Inicio</span></div>
+  <div id="ai-phase-bar"><span class="emoji-barra">☠️ </span>IA: <span id="ai-phase-label">Inicio</span></div>
   <div class="res-sep"></div>
-  <button onclick="toggleTechTree()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;">🌳</button>
-  <button onclick="toggleIngameOptions()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;" title="Opciones (F10)"><span class="ico ico-ajustes" style="width:16px;height:16px;vertical-align:middle;"></span></button>
+  <button id="btn-arbol" title="Árbol tecnológico" onclick="toggleTechTree()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;">🌳</button>
+  <button id="btn-opciones" onclick="toggleIngameOptions()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;" title="Opciones (F10)"><span class="ico ico-ajustes" style="width:16px;height:16px;vertical-align:middle;"></span></button>
  </div>
 </div>
 
@@ -1180,7 +1205,7 @@ const ARTE_CURSORES={
 const ARTE_HUD={
   reloj_disco:   "",   // disco del reloj de día/noche (PNG CUADRADO que gira: mitad de arriba = DÍA con el sol, mitad de abajo = NOCHE con la luna)
   reloj_marco:   "",   // marco del reloj (PNG de 176x96 que va encima: borde, rayitas y aguja). Si lo pones, no se dibuja la aguja de reemplazo
-  barra_arriba:  "",   // barra de recursos de arriba (cristal, componentes, población...)
+  barra_arriba:  "hud_arriba.png",   // barra de arriba dibujada (833x129): ver BARRA_ZONAS para dónde va cada número
   panel_abajo:   "hud_base2-1.png",   // panel de abajo completo (ver HUD_ZONAS: dónde va cada cosa)
   fondo_boton:   "",   // fondo de cada botón del panel de comandos (cuadrado, ej. 64x64)
   fondo_casilla: "",   // fondo de cada casilla del inventario (cuadrado, ej. 64x64)
@@ -2690,6 +2715,7 @@ function dibujarReloj(){
   const cont=document.getElementById("reloj-dia");if(!cont)return;
   if(cont.style.display!=="block")cont.style.display="block";
   const cv=document.getElementById("reloj-canvas"),g=cv.getContext("2d");
+  if(document.getElementById("top-bar").classList.contains("con-arte")){relojSobreCupula(cont,cv,g);return;}
   const W=cv.width,H=cv.height,cx=W/2,cy=H-6,R=H-12;
   const h=horaDelDia(gameTime),n=nocheFactor(gameTime);
   g.clearRect(0,0,W,H);
@@ -2737,6 +2763,26 @@ function dibujarReloj(){
     g.beginPath();g.moveTo(cx,cy-R*0.86);g.lineTo(cx-7,cy);g.lineTo(cx+7,cy);g.closePath();g.fill();g.stroke();
     g.fillStyle="#c8a84b";g.beginPath();g.arc(cx,cy,4,0,Math.PI*2);g.fill();g.stroke();
   }
+  const hh=Math.floor(h),mm=Math.floor((h-hh)*60/15)*15;
+  cont.title=`${n>0.5?"🌙 Noche":"☀️ Día"} · ${hh}:${String(mm).padStart(2,"0")}\n`+(n>0.5?"Se ve menos y los campamentos neutrales duermen (no atacan si no los golpeas).":"Visión normal. Los campamentos neutrales están despiertos.");
+}
+
+// Tu cúpula dibujada tiene el DÍA a la izquierda y la NOCHE a la derecha: la aguja barre
+// de izquierda a derecha durante el día y vuelve por la noche (como un velocímetro).
+function relojSobreCupula(cont,cv,g){
+  const S=4; // el canvas va 4 veces más fino que el dibujo para que la aguja no se vea borrosa
+  if(cv.width!==158*S){cv.width=158*S;cv.height=64*S;}
+  const W=cv.width,H=cv.height,cx=79*S,cy=61*S,R=54*S;
+  const h=horaDelDia(gameTime),n=nocheFactor(gameTime);
+  // horaDelDia: de 6 a 18 es de día (mitad izquierda), de 18 a 6 es de noche (mitad derecha)
+  const t=((h-6+24)%24)/24; // 0 = amanecer (izquierda), 0.5 = anochecer (arriba), 1 = otra vez amanecer (derecha)
+  const a=Math.PI+t*Math.PI;
+  g.clearRect(0,0,W,H);
+  g.save();g.translate(cx,cy);g.rotate(a);
+  g.fillStyle="#fff4c8";g.strokeStyle="#1c2636";g.lineWidth=2.2*S/2;
+  g.beginPath();g.moveTo(R*0.92,0);g.lineTo(0,-3.2*S);g.lineTo(-6*S,0);g.lineTo(0,3.2*S);g.closePath();g.fill();g.stroke();
+  g.restore();
+  g.fillStyle="#f6b22a";g.strokeStyle="#1c2636";g.lineWidth=S;g.beginPath();g.arc(cx,cy,4.5*S,0,Math.PI*2);g.fill();g.stroke();
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60/15)*15;
   cont.title=`${n>0.5?"🌙 Noche":"☀️ Día"} · ${hh}:${String(mm).padStart(2,"0")}\n`+(n>0.5?"Se ve menos y los campamentos neutrales duermen (no atacan si no los golpeas).":"Visión normal. Los campamentos neutrales están despiertos.");
 }
@@ -3729,7 +3775,13 @@ applyStaticButtonIcons();
 (function aplicarArteHUD(){
   let css="";
   const bg=src=>`background-image:url("${rutaArte(src)}")!important;background-size:100% 100%!important;background-repeat:no-repeat!important;`;
-  if(ARTE_HUD.barra_arriba)css+=`#top-bar{${bg(ARTE_HUD.barra_arriba)}}`;
+  if(ARTE_HUD.barra_arriba){
+    document.documentElement.style.setProperty("--barra-arriba",`url('${rutaArte(ARTE_HUD.barra_arriba)}')`);
+    const tb=document.getElementById("top-bar");
+    const img=new Image();img.onload=()=>{tb.classList.add("con-arte");document.body.classList.add("barra-dibujada");};img.src=rutaArte(ARTE_HUD.barra_arriba);
+    const escala=()=>document.documentElement.style.setProperty("--kt",(window.innerWidth/960).toFixed(4)); // misma escala que el panel de abajo
+    escala();window.addEventListener("resize",escala);
+  }
   if(ARTE_HUD.panel_abajo&&typeof HUD_ZONAS==="undefined"){
     css+=`#hud{${bg(ARTE_HUD.panel_abajo)}}#hud::before{display:none!important;}`;
     // los paneles de adentro quedan transparentes para que se vea tu dibujo
