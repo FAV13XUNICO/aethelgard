@@ -616,8 +616,8 @@ body.sin-teclas .btn-hotkey{display:none!important;}
 .spell-btn:hover:not(:disabled):not(.no-disp){background:linear-gradient(180deg,#1e3a60,#102040 60%,#081428);border-color:#6aacff;color:#d0e8ff;box-shadow:0 0 8px rgba(100,172,255,.35);}
 .build-btn{background:linear-gradient(180deg,#122010,#0c160a 60%,#081006);border-color:#1e4018;border-top-color:#2e6028;color:#90c870;}
 .build-btn:hover:not(:disabled):not(.no-disp){background:linear-gradient(180deg,#224020,#183018 60%,#102010);border-color:#60d040;color:#c0ff90;box-shadow:0 0 8px rgba(96,208,64,.25);}
-#cmd-b-cancel{background:linear-gradient(180deg,#300e0e,#200808 60%,#180404);border-color:#5a1010;border-top-color:#8a2020;color:#e08080;}
-#cmd-b-cancel:hover{border-color:#ff4040;color:#ffaaaa;}
+#cmd-b-cancel,#cmd-cancelar-obra{background:linear-gradient(180deg,#300e0e,#200808 60%,#180404);border-color:#5a1010;border-top-color:#8a2020;color:#e08080;}
+#cmd-b-cancel:hover,#cmd-cancelar-obra:hover{border-color:#ff4040;color:#ffaaaa;}
 .hud-corner{position:absolute;top:-7px;width:14px;height:14px;background:var(--gold);clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);z-index:11;box-shadow:0 0 6px rgba(200,168,75,.4);}
 </style>
 </head>
@@ -861,8 +861,8 @@ body.sin-teclas .btn-hotkey{display:none!important;}
     <button class="command-btn" id="cmd-resurrect" style="grid-column:1;grid-row:3;"><span class="btn-icon">✨</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Revivir Héroe</strong><br>Resucita a Aeon Thraze · 150 🪙</span></button>
 
     <!-- Mejoras herrería (fila 1) -->
-    <button class="command-btn spell-btn" id="cmd-up-melee" style="grid-column:1;grid-row:1;"><span class="btn-icon">⚔️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Aleación +4</strong><br>Mejora armas c/c · 150 🪙</span></button>
-    <button class="command-btn spell-btn" id="cmd-up-range" style="grid-column:2;grid-row:1;"><span class="btn-icon">💥</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Munición de Plasma +5</strong><br>Mejora armas distancia · 150 🪙</span></button>
+    <button class="command-btn spell-btn" id="cmd-up-melee" style="grid-column:1;grid-row:1;"><span class="btn-icon">⚔️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Aleación +4</strong><br>Mejora armas c/c · 3 niveles · 150 / 225 / 300 🪙</span></button>
+    <button class="command-btn spell-btn" id="cmd-up-range" style="grid-column:2;grid-row:1;"><span class="btn-icon">💥</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Munición de Plasma +5</strong><br>Mejora armas distancia · 3 niveles · 150 / 225 / 300 🪙</span></button>
 
     <!-- Mejoras serrería (fila 2) -->
     <button class="command-btn spell-btn" id="cmd-up-lumber" style="grid-column:1;grid-row:2;"><span class="btn-icon">⛏️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Compresión de Carga</strong><br>Los obreros cargan 20 de metal por viaje (antes 10) · 100 🪙 · 50 🔩</span></button>
@@ -883,6 +883,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
     <button class="command-btn build-btn" id="cmd-b-tower"    style="grid-column:3;grid-row:3;"><span class="btn-icon">🗼</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Torreta de Plasma</strong><br>Ataca enemigos · 100 🪙</span></button>
     <button class="command-btn build-btn" id="cmd-b-farm"     style="grid-column:2;grid-row:1;"><span class="btn-icon">🌾</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Generador de Soporte Vital</strong><br>+Población · 150 🪙 · 50 🔩</span></button>
     <button class="command-btn build-btn" id="cmd-b-sanctuary" style="grid-column:3;grid-row:2;"><span class="btn-icon">🔮</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Portal Dimensional</strong><br>Entrena unidades de magia<br>350 🪙 · 60 🔩</span></button>
+    <button class="command-btn" id="cmd-cancelar-obra" style="grid-column:4;grid-row:3;"><span class="btn-icon">✖️</span><span class="btn-hotkey">Esc</span><span class="btn-tooltip"><span class="tip-titulo">Cancelar obra [Esc]</span><div>Deshace el edificio que se está construyendo y te devuelve el 75% de lo que costó.</div></span></button>
     <button class="command-btn" id="cmd-b-cancel"             style="grid-column:4;grid-row:3;"><span class="btn-icon">↩️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Cancelar</strong><br>Volver al menú anterior</span></button>
 
   </div>
@@ -1093,7 +1094,7 @@ const ARTE_BOTONES={
   "cmd-b-forge":"boton_edificio_escalera.png",       // Laboratorio de Armamento  (medio)
   "cmd-b-sanctuary":"",                              // Portal Dimensional        (medio derecha) — emoji por ahora
   "cmd-b-tower":"boton_silueta.png",                 // Torreta de Plasma         (abajo, 3.ª)
-  "cmd-b-cancel":"boton_x_rojo.png",
+  "cmd-b-cancel":"boton_x_rojo.png", "cmd-cancelar-obra":"boton_x_rojo.png",
   // sin usar todavía: boton_vacio.png (botón liso, sin dibujo), boton_edificio_antena.png
 };
 
@@ -3223,7 +3224,7 @@ atajosAyuda.innerHTML=`<div class="aa-caja"><div class="aa-cab">⌨️ Atajos de
 <p><b>Clic derecho</b> sobre un enemigo: atacarlo</p>
 <p><kbd>Shift</kbd> (mantener) + órdenes: se ponen en cola y se hacen una tras otra: mover, atacar, atacar-moviendo, construir varios edificios, reparar, minar o picar. Los puntos numerados muestran el orden.</p>
 <p><kbd>Q</kbd> <kbd>W</kbd> <kbd>R</kbd> habilidades del héroe (la <kbd>E</kbd> es un aura pasiva, siempre activa)</p>
-<p><kbd>Esc</kbd> cancelar la orden o el menú</p>
+<p><kbd>Esc</kbd> cancelar la orden o el menú · con un edificio en obra elegido: cancelar la obra (vuelve el 75%)</p>
 <b>Edificios y obrero</b>
 <p>Núcleo: <kbd>P</kbd> dron · <kbd>U</kbd> mejorar · <kbd>C</kbd> caballería</p>
 <p>Forja: <kbd>F</kbd> Centinela · <kbd>R</kbd> Emisor · <kbd>K</kbd> Coloso</p>
@@ -3232,7 +3233,7 @@ atajosAyuda.innerHTML=`<div class="aa-caja"><div class="aa-cab">⌨️ Atajos de
 <p>Cámara de Reconstrucción: <kbd>R</kbd> revivir al héroe</p>
 <p>Obrero: <kbd>B</kbd> construir → <kbd>H</kbd> Núcleo · <kbd>B</kbd> Forja · <kbd>A</kbd> Cámara · <kbd>L</kbd> Extractor · <kbd>S</kbd> Laboratorio · <kbd>T</kbd> Torreta · <kbd>F</kbd> Generador · <kbd>R</kbd> Portal</p>
 <b>Objetos y menú</b>
-<p>Teclado numérico <kbd>7</kbd><kbd>8</kbd> <kbd>4</kbd><kbd>5</kbd> <kbd>1</kbd><kbd>2</kbd>: usar los objetos del héroe</p>
+<p>Teclado numérico <kbd>7</kbd><kbd>8</kbd> <kbd>4</kbd><kbd>5</kbd> <kbd>1</kbd><kbd>2</kbd>: usar los objetos del héroe (dos veces la misma tecla: usarlo en el héroe)</p>
 <p><b>Clic</b> en un objeto del héroe y luego <b>clic</b> en una unidad aliada (o en el mapa, la granada) · clic derecho o <kbd>Esc</kbd> cancela</p>
 <p>Tienda elegida: <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> <kbd>Z</kbd> comprar</p>
 <p><kbd>F9</kbd> esta lista · <kbd>F10</kbd> opciones · <kbd>F11</kbd> pantalla completa · <kbd>Pausa</kbd> pausar</p>
@@ -3253,6 +3254,7 @@ window.addEventListener("keydown",e=>{
     if(document.getElementById("ingame-options").style.display==="flex"){opcionesAtras();return;}
     if(cancelarModos())return;
     if(selected===TIENDA){selected=null;updateBottomUI();}
+    else if(selectedUnits.length===0&&selected&&selected.isUnderConstruction)cancelarObra(selected);
     return;
   }
   if(juegoPausado()){e.stopImmediatePropagation();return;}
@@ -3808,6 +3810,19 @@ const cmdPriest=document.getElementById("cmd-priest");
 const cmdSorceress=document.getElementById("cmd-sorceress");
 const cmdSpellbreaker=document.getElementById("cmd-spellbreaker");
 const cmdBCancel=document.getElementById("cmd-b-cancel");
+const cmdCancelarObra=document.getElementById("cmd-cancelar-obra");
+// Cancelar un edificio a medio construir (como en Warcraft 3): vuelve el 75% de lo pagado
+function cancelarObra(st){
+  if(!st||st.team!=="player"||!st.isUnderConstruction||!structures.includes(st))return false;
+  const oro=Math.floor((st.cost||0)*0.75),met=Math.floor((st.lumberCost||0)*0.75);
+  gold+=oro;lumber+=met;
+  for(const w of workers){if(w.targetBuild===st){if(w._enObra===st)salirDeObra(w);w.targetBuild=null;w.state="idle";detener(w);}if(w.orderQueue)w.orderQueue=w.orderQueue.filter(o=>o.structure!==st);}
+  structures.splice(structures.indexOf(st),1);collisionGridDirty=true;
+  if(selected===st)selected=null;
+  triggerAlert(`✖️ Obra cancelada: +${oro} 🪙${met?` +${met} 🔩`:""}`,"#ffaa66",200);
+  updateBottomUI();return true;
+}
+cmdCancelarObra.onclick=()=>cancelarObra(selected);
 const spellQ=document.getElementById("spell-q");
 const spellW=document.getElementById("spell-w");
 const spellE=document.getElementById("spell-e");
@@ -4836,6 +4851,23 @@ function puntoDeLlegada(u,t){
     const dl=x-(t.x-M),dr=t.x+t.size+M-x,dt=y-(t.y-M),db=t.y+t.size+M-y,m=Math.min(dl,dr,dt,db);
     if(m===dl)px=t.x-M;else if(m===dr)px=t.x+t.size+M;else if(m===dt)py=t.y-M;else py=t.y+t.size+M;
   }
+  // ¿se puede llegar a ese punto? Si otro edificio tapa ese lado (base compacta), busca
+  // otro lugar libre alrededor del edificio al que la unidad sí pueda llegar caminando.
+  if(collisionGridDirty)rebuildCollisionGrid();
+  const reg=(u._vx!==undefined&&!u.hidden)?region[u._vy*PW+u._vx]:0;
+  const sirve=(x,y)=>{const vx=Math.round(x/PC),vy=Math.round(y/PC);return vLibreEst(vx,vy)&&(!reg||region[vy*PW+vx]===reg);};
+  if(!sirve(px,py)){
+    let best=null,bd=Infinity;
+    for(const m of [M,M+16]){
+      const x0=t.x-m,y0=t.y-m,L=t.size+2*m;
+      for(let d=0;d<=L;d+=PC/2)for(const [x,y] of [[x0+d,y0],[x0+d,y0+L],[x0,y0+d],[x0+L,y0+d]]){
+        if(!sirve(x,y))continue;const dd=(x-u.x)**2+(y-u.y)**2;if(dd<bd){bd=dd;best=[x,y];}
+      }
+      if(best)break;
+    }
+    if(best){px=best[0];py=best[1];}
+    else return u._llegada={t,f:frameMov,x:px,y:py,sinLlegada:true};   // encerrado: no hay por dónde llegar
+  }
   return u._llegada={t,f:frameMov,x:px,y:py};
 }
 function irAlEdificio(u,t,vel){const p=puntoDeLlegada(u,t);return irHacia(u,p.x,p.y,vel);}
@@ -5122,9 +5154,10 @@ function usarObjeto(slot){
   if(!soldiers.includes(hero)){triggerAlert("💀 El héroe está muerto","#ff6666",200);return;}
   if(o.tipo!=="consumible"){triggerAlert(`${o.icono} ${o.nombre}: pasivo, ya está activo`,"#c8a84b",300);return;}
   if(o.objetivo){
+    if(o.objetivo==="aliado"&&objetoPendiente&&objetoPendiente.id===id){objetoPendiente=null;aplicarObjeto(id,hero);updateBottomUI();return;} // dos veces la misma tecla: en el héroe
     attackPending=false;patrolPending=false;movePending=false;currentBuildStructure=null;
     objetoPendiente={id};
-    skillDesc.textContent=o.objetivo==="aliado"?`${o.icono} ${o.nombre}: clic en la unidad aliada que lo recibe (clic derecho cancela)`:`${o.icono} ${o.nombre}: clic donde lanzarla (clic derecho cancela)`;
+    skillDesc.textContent=o.objetivo==="aliado"?`${o.icono} ${o.nombre}: clic en la unidad aliada que lo recibe · otra vez la tecla = en el héroe (clic derecho cancela)`:`${o.icono} ${o.nombre}: clic donde lanzarla (clic derecho cancela)`;
     playTone(660,0.06,'sine',0.04);return;
   }
   aplicarObjeto(id,null);
@@ -5403,8 +5436,8 @@ const REQUISITOS_BOTONES={
   "cmd-spellbreaker":()=>[...faltaCola(),...faltaCosto(130,20),...faltaPob()],
   "cmd-resurrect":()=>[...faltaCola(),...faltaCosto(150)],
   "cmd-up-lumber":()=>cargaMetal>=METAL_CARGA_MEJORADA?["Ya investigada ✅"]:[...faltaCola(),...faltaCosto(100,50)],
-  "cmd-up-melee":()=>[...faltaCola(),...faltaCosto(150)],
-  "cmd-up-range":()=>[...faltaCola(),...faltaCosto(150)],
+  "cmd-up-melee":()=>nivelArmas("melee")>=ARMAS_NIVEL_MAX?["Ya está al máximo ✅"]:[...faltaCola(),...faltaCosto(costoArmas("melee"))],
+  "cmd-up-range":()=>nivelArmas("range")>=ARMAS_NIVEL_MAX?["Ya está al máximo ✅"]:[...faltaCola(),...faltaCosto(costoArmas("range"))],
   "cmd-up-tower-dmg":()=>techTowerDmg>0?["Ya investigada ✅"]:[...faltaCola(),...faltaCosto(100,50)],
   "cmd-up-tower-hp":()=>techTowerHp>0?["Ya investigada ✅"]:[...faltaCola(),...faltaCosto(100,100)],
   "spell-e":()=>hero&&hero.level>=3?["Pasiva: siempre activa ✅"]:[],
@@ -5421,8 +5454,8 @@ const DESCRIPCION_BOTONES={
   "cmd-resurrect":   ["Héroe","Revive a Aeon Thraze con su nivel y sus objetos."],
   "cmd-up-base-tier":["Mejora","Sube el Núcleo Central de nivel: más vida y desbloquea nuevos edificios y unidades."],
   "cmd-up-cavalry":  ["Investigación","Permite entrenar el Coloso Blindado en la Forja de Autómatas."],
-  "cmd-up-melee":    ["Investigación","Tus tropas cuerpo a cuerpo hacen +4 de daño. Se puede investigar varias veces."],
-  "cmd-up-range":    ["Investigación","Tus tropas a distancia hacen +5 de daño. Se puede investigar varias veces."],
+  "cmd-up-melee":    ["Investigación","Tus tropas cuerpo a cuerpo hacen +4 de daño. Hasta 3 niveles; cada uno cuesta más."],
+  "cmd-up-range":    ["Investigación","Tus tropas a distancia hacen +5 de daño. Hasta 3 niveles; cada uno cuesta más."],
   "cmd-up-lumber":   ["Investigación","Tus obreros traen el doble de metal en cada viaje."],
   "cmd-up-tower-dmg":["Investigación","Tus torretas hacen más daño."],
   "cmd-up-tower-hp": ["Investigación","Tus torretas tienen más vida."],
@@ -5800,6 +5833,8 @@ function updateBottomUIPanel(){
     else if(cur.name==="Disruptor de Escudos")skillDesc.textContent="🌀 Resiste magia y castiga lanzadores, automático · [Q] fuerza Robar Hechizos ya";
     return;
   }
+  if(structures.includes(cur))uiStats.textContent=""; // que no quede el texto del edificio anterior
+  if(cur.team==="player"&&cur.isUnderConstruction&&structures.includes(cur)){cmdCancelarObra.style.display="flex";uiStats.textContent=`En construcción... ${Math.floor(cur.progress||0)}%`;skillDesc.textContent="Esc o ✖️ = cancelar la obra (vuelve el 75%)";return;}
   if(cur.type==="base"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}const tier=cur.tier||1;uiStats.textContent=`🏛️ ${BASE_TIER_NAMES[tier]} · Caballería: ${techCavalry?"✅ Desbloqueada":"❌ No disponible"}`;cmdWorker.style.display="flex";cmdWorker.disabled=cur.queue.length>=5||gold<50||population>=maxPopulation;cmdUpCavalry.style.display="flex";cmdUpCavalry.disabled=techCavalry||cur.queue.length>=5||gold<300||lumber<150;cmdUpCavalry.innerHTML=techCavalry?`${btnIconHTML('cmd-up-cavalry','🐴')}Caballería<br><small>✅ Lista</small>`:`${btnIconHTML('cmd-up-cavalry','🐴')}Caballería<br><small>300🪙 150🔩</small>`;
     if(tier>=3){cmdUpAge.style.display="none";}
     else{
@@ -5816,7 +5851,7 @@ function updateBottomUIPanel(){
     skillDesc.textContent="Portal Dimensional · Clic derecho = punto de reunión";return;}
   if(cur.type==="altar"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}if(!soldiers.includes(hero)){cmdResurrect.style.display="flex";cmdResurrect.disabled=cur.queue.length>=5||gold<150;}skillDesc.textContent=soldiers.includes(hero)?"Héroe vivo · Clic derecho = punto reunión":"Héroe caído — revívelo aquí";return;}
   if(cur.type==="sawmill"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}cmdUpLumber.style.display="flex";cmdUpLumber.disabled=cur.queue.length>=5||gold<100||lumber<50||cargaMetal>=METAL_CARGA_MEJORADA;cmdUpLumber.innerHTML=cargaMetal>=METAL_CARGA_MEJORADA?`${btnIconHTML('cmd-up-lumber','🪓')}Carga×2<br><small>✅ Listo</small>`:`${btnIconHTML('cmd-up-lumber','🪓')}Carga×2<br><small>100🪙 50🔩</small>`;skillDesc.textContent="Extractor de Energía — mejora recolección";return;}
-  if(cur.type==="forge"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}cmdUpMelee.style.display="flex";cmdUpMelee.disabled=cur.queue.length>=5||gold<150;cmdUpMelee.innerHTML=`${btnIconHTML('cmd-up-melee','⚔️')}Aleación +4<br><small>Nv${techMeleeLevel/4+1}</small>`;cmdUpRange.style.display="flex";cmdUpRange.disabled=cur.queue.length>=5||gold<150;cmdUpRange.innerHTML=`${btnIconHTML('cmd-up-range','💥')}Plasma+5<br><small>Nv${techRangeLevel/5+1}</small>`;skillDesc.textContent="Laboratorio de Armamento — mejora armas";return;}
+  if(cur.type==="forge"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}uiStats.textContent=`⚔️ Cuerpo a cuerpo Nv ${techMeleeLevel/4}/${ARMAS_NIVEL_MAX} · 💥 Distancia Nv ${techRangeLevel/5}/${ARMAS_NIVEL_MAX}`;for(const [b,t,ic,nom] of [[cmdUpMelee,"melee","⚔️","Aleación +4"],[cmdUpRange,"range","💥","Plasma+5"]]){const nv=nivelArmas(t),tope=nv>=ARMAS_NIVEL_MAX;b.style.display="flex";b.disabled=tope||cur.queue.length>=5||gold<costoArmas(t);b.innerHTML=`${btnIconHTML(b.id,ic)}${nom}<br><small>${tope?`✅ Nv ${ARMAS_NIVEL_MAX}/${ARMAS_NIVEL_MAX}`:`Nv ${nv+1}/${ARMAS_NIVEL_MAX} · ${costoArmas(t)}🪙`}</small>`;}skillDesc.textContent="Laboratorio de Armamento — mejora armas";return;}
   if(cur.type==="tower"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}uiStats.textContent=`Torre · Daño base 0.25/f · Extra: ${techTowerDmg>0?"✅":"—"}`;cmdUpTowerDmg.style.display="flex";cmdUpTowerDmg.disabled=cur.queue.length>=5||gold<100||lumber<50||techTowerDmg>0;cmdUpTowerDmg.innerHTML=techTowerDmg>0?`${btnIconHTML('cmd-up-tower-dmg','🔥')}F.Fuego<br><small>✅ Listo</small>`:`${btnIconHTML('cmd-up-tower-dmg','🔥')}F.Fuego<br><small>100🪙 50🔩</small>`;cmdUpTowerHp.style.display="flex";cmdUpTowerHp.disabled=cur.queue.length>=5||gold<100||lumber<100||techTowerHp>0;cmdUpTowerHp.innerHTML=techTowerHp>0?`${btnIconHTML('cmd-up-tower-hp','🧱')}Reforzar<br><small>✅ Listo</small>`:`${btnIconHTML('cmd-up-tower-hp','🧱')}Reforzar<br><small>100🪙 100🔩</small>`;return;}
 }
 
@@ -5842,8 +5877,21 @@ cmdUpAge.onclick=()=>{
   selected.queue.push({name:`Mejorar a ${BASE_TIER_NAMES[tier+1]}`,type:"tech",techType:"base_tier",goldCost:tc.gold,lumberCost:tc.lumber});
   updateBottomUI();
 };
-cmdUpMelee.onclick=()=>{if(gold>=150&&selected&&selected.type==="forge"&&selected.queue.length<5){gold-=150;selected.queue.push({name:"Aleación +4",type:"tech",techType:"melee",goldCost:150,lumberCost:0});updateBottomUI();}};
-cmdUpRange.onclick=()=>{if(gold>=150&&selected&&selected.type==="forge"&&selected.queue.length<5){gold-=150;selected.queue.push({name:"Munición de Plasma +5",type:"tech",techType:"range",goldCost:150,lumberCost:0});updateBottomUI();}};
+// Cada mejora de armas se investiga hasta 3 veces y cada nivel cuesta más (antes no tenía tope: daño infinito)
+const ARMAS_NIVEL_MAX=3;
+function nivelArmas(tipo){ // niveles hechos + los que ya están en la cola de algún laboratorio
+  const hechos=tipo==="melee"?techMeleeLevel/4:techRangeLevel/5;
+  let enCola=0;for(const st of structures)if(st.team==="player"&&st.queue)for(const q of st.queue)if(q.techType===tipo)enCola++;
+  return hechos+enCola;
+}
+const costoArmas=tipo=>150+75*nivelArmas(tipo);
+function investigarArmas(tipo){
+  if(!selected||selected.type!=="forge"||selected.queue.length>=5||nivelArmas(tipo)>=ARMAS_NIVEL_MAX)return;
+  const c=costoArmas(tipo);if(gold<c)return;
+  gold-=c;selected.queue.push({name:tipo==="melee"?"Aleación +4":"Munición de Plasma +5",type:"tech",techType:tipo,goldCost:c,lumberCost:0});updateBottomUI();
+}
+cmdUpMelee.onclick=()=>investigarArmas("melee");
+cmdUpRange.onclick=()=>investigarArmas("range");
 cmdUpLumber.onclick=()=>{if(gold>=100&&lumber>=50&&selected&&selected.type==="sawmill"&&selected.queue.length<5&&cargaMetal<METAL_CARGA_MEJORADA&&!selected.queue.some(q=>q.techType==="lumber")){gold-=100;lumber-=50;selected.queue.push({name:"Compresión de Carga",type:"tech",techType:"lumber",goldCost:100,lumberCost:50});updateBottomUI();}};
 cmdUpTowerDmg.onclick=()=>{if(gold>=100&&lumber>=50&&selected&&selected.type==="tower"&&selected.queue.length<5&&techTowerDmg===0){gold-=100;lumber-=50;selected.queue.push({name:"Flechas Fuego",type:"tech",techType:"tower_dmg",goldCost:100,lumberCost:50});updateBottomUI();}};
 cmdUpTowerHp.onclick=()=>{if(gold>=100&&lumber>=100&&selected&&selected.type==="tower"&&selected.queue.length<5&&techTowerHp===0){gold-=100;lumber-=100;selected.queue.push({name:"Torreta de Plasma Reforzada",type:"tech",techType:"tower_hp",goldCost:100,lumberCost:100});updateBottomUI();}};
@@ -6032,7 +6080,7 @@ canvas.addEventListener("mouseup",e=>{
       let aw=(selected&&selected.type==="worker")?selected:selectedUnits.find(u=>u.type==="worker");
       if(aw&&gold>=currentBuildStructure.cost&&lumber>=(currentBuildStructure.lumberCost||0)){
         gold-=currentBuildStructure.cost;lumber-=(currentBuildStructure.lumberCost||0);
-        let ns={type:currentBuildStructure.type,name:currentBuildStructure.name,cost:currentBuildStructure.cost,x:sp.x,y:sp.y,size:currentBuildStructure.size,hp:1,maxHp:currentBuildStructure.hp,isUnderConstruction:true,progress:0,_sinEmpezar:true,trainingProgress:0,queue:[],team:"player",tier:currentBuildStructure.type==="base"?1:undefined};
+        let ns={type:currentBuildStructure.type,name:currentBuildStructure.name,cost:currentBuildStructure.cost,x:sp.x,y:sp.y,size:currentBuildStructure.size,hp:1,maxHp:currentBuildStructure.hp,isUnderConstruction:true,progress:0,_sinEmpezar:true,trainingProgress:0,queue:[],team:"player",lumberCost:currentBuildStructure.lumberCost||0,tier:currentBuildStructure.type==="base"?1:undefined};
         if(ns.type==="base"||ns.type==="barracks"||ns.type==="altar"||ns.type==="sanctuary"){ns.rallyX=ns.x+ns.size/2;ns.rallyY=ns.y+ns.size+40;}
         structures.push(ns);scoreBuildingsBuilt++;
         commandUnit(aw,{type:"build",structure:ns},e.shiftKey);
@@ -7491,7 +7539,7 @@ function update(dt){
         if(frameMov%20===0){const ps=worldToIso(t.x+t.size/2,t.y+t.size/2);if(enVistaIso(ps.x,ps.y,80))sonarEfecto("reparar",1,1700);}
       }
     }
-    else if(w.state==="goto_build"){let t=w.targetBuild;if(!t||!structures.includes(t)||!t.isUnderConstruction){advanceQueue(w);continue;}if(distA(w,t)>ALCANCE_ENTREGA)irAlEdificio(w,t,2);else{w.state="building";detener(w);entrarEnObra(w,t);}}
+    else if(w.state==="goto_build"){let t=w.targetBuild;if(!t||!structures.includes(t)||!t.isUnderConstruction){advanceQueue(w);continue;}if(distA(w,t)>ALCANCE_ENTREGA){irAlEdificio(w,t,2);if(w._llegada&&w._llegada.sinLlegada){triggerAlert(`🚫 El obrero no puede llegar a la obra de ${t.name}: hay edificios tapando el paso`,"#ff6666",200);w.targetBuild=null;w.state="idle";detener(w);advanceQueue(w);}}else{w.state="building";detener(w);entrarEnObra(w,t);}}
     else if(w.state==="building"){let t=w.targetBuild;if(!t||!structures.includes(t)||!t.isUnderConstruction){advanceQueue(w);continue;}t.progress+=100/((OBRA_SEGUNDOS[t.type]||20)*60)*(w.apodo==="arquitecto"?1.5:1);t.hp=Math.min(t.maxHp,(t.progress/100)*t.maxHp);if(t.progress>=100){t.isUnderConstruction=false;t.hp=t.maxHp;t.trainingProgress=0;w.targetBuild=null;w.obras=(w.obras||0)+1;revisarApodos(w);collisionGridDirty=true;if(t.type==="farm"){maxPopulation+=8;triggerAlert("🌾 Generador de Soporte Vital: +8 Pop","#00a2ff",440);pingMapa(t.x+t.size/2,t.y+t.size/2,"mejora",t);}else triggerAlert(`🏗️ ${t.name} completa`,"#00a2ff",440);pingMapa(t.x+t.size/2,t.y+t.size/2,"mejora",t);advanceQueue(w);updateBottomUI();}}
     else {
       // mine states
