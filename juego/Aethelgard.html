@@ -920,8 +920,8 @@ const ARTE_UNIDADES={
                   habilidad:{sheet:"manipuladora_cuantica-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:9,drawW:75,offY:14,offX:3}}, // Manipuladora Cuántica (filas: quieta · caminando · haciendo magia)
   rompehechizos: {idle:     {sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,cuadros:[0],drawW:74,offX:-4},
                   walk:     {sheet:"disruptor_escudos-sheet.png",fila:1,count:8,frameW:100,frameH:100,fps:12,drawW:74,offX:-1},
-                  attack:   {sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:10,disparoEn:2,drawW:74,offX:-4},
-                  habilidad:{sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:7,drawW:74,offX:-4}},   // Disruptor de Escudos, el Burbujeante (filas: chupando magia · caminando; habilidad = Robar Hechizos)
+                  attack:   {sheet:"disruptor_escudos-sheet.png",fila:2,count:7,frameW:100,frameH:100,fps:12,disparoEn:4,drawW:74,offX:-4},
+                  habilidad:{sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:7,drawW:74,offX:-4}},   // Disruptor de Escudos, el Burbujeante (filas: chupando magia · caminando · pegando; habilidad = Robar Hechizos)
   // — Coalición Terrestre (IA) —
   heroe_enemigo:     {idle:  {sheet:"general_voss-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:7,drawW:96,offY:16,offX:6},
                       walk:  {sheet:"general_voss-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:10,drawW:96,offY:16,offX:6}},   // General Voss (filas: quieto · caminando) — falta su dibujo atacando
@@ -958,7 +958,7 @@ const ARTE_UNIDADES={
               walk:  {sheet:"slime_blindado-sheet.png",fila:1,count:4,frameW:100,frameH:100,fps:8,drawW:90,offY:10,offX:-5},
               attack:{sheet:"slime_blindado-sheet.png",fila:2,count:6,frameW:100,frameH:100,fps:12,disparoEn:3,drawW:90,offY:10,offX:-2}},   // Slime Blindado (filas: quieto · caminando · atacando)
   ogro_jefe: {idle:{sheet:"titan_de_la_jungla-sheet.png",fila:0,count:4,frameW:120,frameH:120,fps:5,drawW:150,offY:30,offX:-1},
-              walk:{sheet:"titan_de_la_jungla-sheet.png",fila:1,count:5,frameW:120,frameH:120,fps:8,drawW:150,offY:30,offX:8}},   // Titán Obeso (jefe neutral; cuadros de 120×120; filas: quieto · caminando)
+              walk:{sheet:"titan_de_la_jungla-sheet.png",fila:1,count:5,frameW:120,frameH:120,fps:8,drawW:150,offY:30,offX:8},sombra:"grande"},   // Titán Obeso (jefe neutral; cuadros de 120×120; filas: quieto · caminando)
 };
 
 // Edificios: se apoyan sobre su huella. drawW por defecto = ancho de la huella.
@@ -5126,7 +5126,7 @@ function distHeroTienda(){return soldiers.includes(hero)?distRect(hero,TIENDA.x,
 function dibujarTienda(){
   const p=worldToIso(TIENDA.x+TIENDA.size/2,TIENDA.y+TIENDA.size/2);
   const fr=sceneryFrame(ARTE_ESTRUCTURAS_NEUTRALES.tienda);
-  ctx.fillStyle="rgba(0,0,0,0.25)";ctx.beginPath();ctx.ellipse(p.x,p.y+TIENDA.size*0.4,TIENDA.size*0.75,TIENDA.size*0.3,0,0,Math.PI*2);ctx.fill();
+  dibujarSombra(p.x,p.y+TIENDA.size*ISO_KY*0.15,TIENDA.size*2*ISO_KX*1.15,TIENDA.size*2*ISO_KY*1.15,"grande");
   if(selected===TIENDA){ctx.strokeStyle="#ffd700";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+TIENDA.size*0.4,TIENDA.size*0.8,TIENDA.size*0.33,0,0,Math.PI*2);ctx.stroke();}
   if(fr){drawAnimFrame(fr,p.x,p.y+TIENDA.size*ISO_KY+(fr.offY||0),fr.drawW||TIENDA.size*1.45,1);}
   else{
@@ -7733,6 +7733,8 @@ function drawStructureSprite(str,p){
   if(!fr)return false;
   const L=colocarEstructura(str,p,fr);
   drawAnimFrame(fr,p.x,L.base,L.W,1);
+  const ref=fr.ref||fr.clip,lim=ref&&limitesClip(ref,fr.img);
+  str._arriba=L.base-(lim?(fr.sh-lim.arriba):fr.sh)*(L.W/fr.sw);   // el borde de arriba del dibujo (para la barra de vida)
   return true;
 }
 // ── Edificios con estados ── {quieto, entrenando, abriendo, abierta}
@@ -7912,12 +7914,33 @@ function dibujarAndamio(str,p){
   for(let f=0.33;f<=1;f+=0.33){ctx.beginPath();ctx.moveTo(esq[0].x,esq[0].y-h*f);ctx.lineTo(esq[1].x,esq[1].y-h*f);ctx.lineTo(esq[2].x,esq[2].y-h*f);ctx.stroke();}
   ctx.beginPath();ctx.moveTo(esq[0].x,esq[0].y);ctx.lineTo(esq[1].x,esq[1].y-h);ctx.moveTo(esq[1].x,esq[1].y);ctx.lineTo(esq[2].x,esq[2].y-h);ctx.stroke();
 }
+// ── SOMBRAS ── dibujos de sombra (negro sobre transparente; el juego les pone la transparencia)
+// chica: debajo de cada unidad · grande: debajo de los edificios y de las unidades grandes (sombra:"grande")
+const SOMBRAS={chica:"sombra_chica.png",grande:"sombra_grande.png",opacidad:0.3};
+function dibujarSombra(cx,cy,w,h,tipo){
+  const img=getAnimImg(SOMBRAS[tipo]||SOMBRAS.chica);
+  ctx.save();
+  if(imgLista(img)){ctx.globalAlpha*=SOMBRAS.opacidad;ctx.drawImage(img,cx-w/2,cy-h/2,w,h);}
+  else{ctx.fillStyle="rgba(0,0,0,"+SOMBRAS.opacidad+")";ctx.beginPath();ctx.ellipse(cx,cy,w/2,h/2,0,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+}
+// el rombo de la huella de un edificio (en pantalla)
+function rumboHuella(c,p,size,m=0){
+  const kx=(size+2*m)*ISO_KX,ky=(size+2*m)*ISO_KY;
+  c.beginPath();c.moveTo(p.x,p.y-ky);c.lineTo(p.x+kx,p.y);c.lineTo(p.x,p.y+ky);c.lineTo(p.x-kx,p.y);c.closePath();
+}
+// Edificio SIN dibujo: un bloque isométrico apoyado sobre su huella (antes era un cuadrado plano)
 function drawStructureShape(c,str,fc){
-  c.fillStyle=fc;
-  if(str.type==="tower"){c.fillRect(str.x,str.y,str.size,str.size);c.fillRect(str.x-4,str.y-8,12,8);c.fillRect(str.x+str.size-8,str.y-8,12,8);c.fillRect(str.x+str.size/2-6,str.y-8,12,8);}
-  else if(str.type==="farm"){c.fillRect(str.x,str.y,str.size,str.size);c.strokeStyle="rgba(0,0,0,0.3)";c.lineWidth=1;for(let i=1;i<4;i++){c.beginPath();c.moveTo(str.x+i*10,str.y);c.lineTo(str.x+i*10,str.y+str.size);c.stroke();}}
-  else if(str.type==="base"){c.fillRect(str.x+4,str.y,str.size-8,str.size);c.fillRect(str.x,str.y+4,str.size,str.size-8);c.fillStyle=str.team==="enemy"?"#aa0000":"#ddaa00";c.fillRect(str.x+str.size/2-2,str.y-14,3,14);c.beginPath();c.moveTo(str.x+str.size/2+1,str.y-14);c.lineTo(str.x+str.size/2+12,str.y-10);c.lineTo(str.x+str.size/2+1,str.y-6);c.fill();}
-  else c.fillRect(str.x,str.y,str.size,str.size);
+  const p={x:str.x+str.size/2,y:str.y+str.size/2},kx=str.size*ISO_KX,ky=str.size*ISO_KY;
+  const h=str.size*(str.type==="tower"?1.1:str.type==="base"?0.75:0.55);
+  const top=(x,y)=>[x,y-h];
+  const L=[p.x-kx,p.y],B=[p.x,p.y+ky],R=[p.x+kx,p.y],T=[p.x,p.y-ky];
+  const poli=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))c.lineTo(q[0],q[1]);c.closePath();c.fill();c.strokeStyle="rgba(0,0,0,0.45)";c.lineWidth=1;c.stroke();};
+  poli([L,B,top(...B),top(...L)],adjustColor(fc,-25));   // cara izquierda
+  poli([B,R,top(...R),top(...B)],adjustColor(fc,-45));   // cara derecha
+  poli([top(...L),top(...B),top(...R),top(...T)],fc);    // techo
+  if(str.type==="base"){c.fillStyle=str.team==="enemy"?"#aa0000":"#ddaa00";c.fillRect(p.x-1,p.y-ky-h-22,3,22);c.fillRect(p.x+2,p.y-ky-h-22,12,8);}
+  str._arriba=p.y-ky-h;
 }
 
 // Etiqueta con el nombre (si está elegido) o solo una estrellita (si tiene apodo).
@@ -7942,11 +7965,17 @@ function drawUnit(u,isSel,fillColor,strokeColor,shape,iconTxt,spriteKey){
   if(u.hitFlash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,0.4)';ctx.beginPath();ctx.arc(ux,uy,(u.radius||12)+2,0,Math.PI*2);ctx.fill();ctx.restore();}
   {const rA=(u.radius||12)+8;dibujarAvisoEnVista(u,ux,uy,rA,rA*(ISO_KY/ISO_KX));}
   if(isSel){ctx.strokeStyle="rgba(0,255,0,0.8)";ctx.lineWidth=2;const rSel=(u.radius||12)+4;ctx.beginPath();ctx.ellipse(ux,uy,rSel,rSel*(ISO_KY/ISO_KX),0,0,Math.PI*2);ctx.stroke();}
-  // sombra elíptica en el piso — da sensación de volumen sin necesitar arte nuevo
-  ctx.fillStyle="rgba(0,0,0,0.35)";ctx.beginPath();ctx.ellipse(ux,uy+(u.radius||12)*0.35,(u.radius||12)*0.9,(u.radius||12)*0.4,0,0,Math.PI*2);ctx.fill();
   // ── ¿Tiene PNG en ARTE_UNIDADES? (fijo o sheet) ──
   if(spriteKey)u.animKey=spriteKey;
   const spr=getAnimFrame(u);
+  // sombra en el piso, bajo los pies: del ancho del cuerpo (los grandes, como el Titán, usan la sombra grande)
+  {
+    const r0=u.radius||12,ent=ARTE_UNIDADES[u.animKey||spriteKey];
+    let ancho=r0*1.9;
+    if(spr){const lim=spr.clip&&limitesClip(spr.clip,spr.img);if(lim){const esc=(spr.drawW||r0*2.8)/spr.sw;ancho=Math.max(ancho,(lim.der-lim.izq)*esc*0.72);}}
+    const grande=(ent&&ent.sombra==="grande")||u.isBoss;
+    dibujarSombra(ux,uy+r0*(spr?0.48:0.35),ancho,ancho*(grande?0.46:0.4),grande?"grande":"chica");
+  }
   if(!spr){ // sin dibujo: la forma de color de siempre
     ctx.fillStyle=fillColor;
     if(shape==='circle'){ctx.beginPath();ctx.arc(ux,uy,u.radius,0,Math.PI*2);ctx.fill();}
@@ -8113,8 +8142,9 @@ function draw(){
       if(str.isUnderConstruction)fc="rgba(218,165,32,0.35)";
       else{let pal=STRUCT_COLORS[str.team]||STRUCT_COLORS.player;fc=pal[str.type]||(str.team==="enemy"?"#2a0d2d":"#555");}
       if(isSel)fc=adjustColor(fc,40);
-      ctx.fillStyle="rgba(0,0,0,0.3)";ctx.beginPath();ctx.ellipse(p.x,p.y+str.size*0.4,str.size*0.75,str.size*0.3,0,0,Math.PI*2);ctx.fill();
-      if(isSel){ctx.strokeStyle="rgba(255,215,0,0.7)";ctx.lineWidth=3;ctx.strokeRect(ox-3,oy-3,str.size+6,str.size+6);}
+      // sombra sobre la huella del edificio y, si está elegido, el rombo dorado de su huella
+      dibujarSombra(p.x,p.y+str.size*ISO_KY*0.15,str.size*2*ISO_KX*1.15,str.size*2*ISO_KY*1.15,"grande");
+      if(isSel){ctx.save();ctx.strokeStyle="rgba(255,215,0,0.85)";ctx.lineWidth=2;rumboHuella(ctx,p,str.size,4);ctx.stroke();ctx.restore();}
       dibujarAvisoEnVista(str,p.x,p.y+str.size*0.4,str.size*0.85,str.size*0.36);
       if(str._sinEmpezar){ // todavía no llegó el obrero: el edificio entero, transparente, sin animación ni %
         ctx.save();ctx.globalAlpha=0.35;
@@ -8138,10 +8168,10 @@ function draw(){
         hasSpr=drawStructureSprite(str,p);
         if(!hasSpr)drawStructureShape(ctx,{...str,x:ox,y:oy},fc);
       }
-      ctx.fillStyle="rgba(255,255,255,0.8)";ctx.font="bold 8px Cinzel,serif";ctx.textAlign="center";ctx.fillText(str.name,p.x,hasSpr?p.y+str.size*ISO_KY+32:oy+str.size+10); // con PNG, el nombre va debajo del dibujo // nombre completo (antes se cortaba: "Núcleo Ce")
-      if(!hasSpr){ctx.strokeStyle=str.team==="enemy"?"#9a3ab0":"rgba(0,0,0,0.5)";ctx.lineWidth=1;ctx.strokeRect(ox,oy,str.size,str.size);}
+      ctx.fillStyle="rgba(255,255,255,0.8)";ctx.font="bold 8px Cinzel,serif";ctx.textAlign="center";ctx.fillText(str.name,p.x,p.y+str.size*ISO_KY+(hasSpr?32:14)); // con PNG, el nombre va debajo del dibujo // nombre completo (antes se cortaba: "Núcleo Ce")
       if(str.isUnderConstruction){ctx.fillStyle="rgba(255,200,0,0.8)";ctx.font="10px sans-serif";ctx.textAlign="center";ctx.fillText(`${Math.floor(str.progress)}%`,p.x,p.y+4);}
-      if(verBarras&&str.hp<str.maxHp){ctx.fillStyle="#600";ctx.fillRect(ox,oy-10,str.size,5);ctx.fillStyle=str.isUnderConstruction?"#00a2ff":"#3c0";ctx.fillRect(ox,oy-10,(str.hp/str.maxHp)*str.size,5);}
+      // barra de vida encima del dibujo (no en el medio)
+      if(verBarras&&str.hp<str.maxHp){const by=Math.min(oy,(str._arriba!=null?str._arriba:oy))-10,bx=p.x-str.size/2;ctx.fillStyle="#600";ctx.fillRect(bx,by,str.size,5);ctx.fillStyle=str.isUnderConstruction?"#00a2ff":"#3c0";ctx.fillRect(bx,by,(str.hp/str.maxHp)*str.size,5);}
     }});
   }
 
@@ -8250,7 +8280,8 @@ function draw(){
       if(isSel){ctx.strokeStyle="rgba(255,180,0,0.8)";ctx.lineWidth=2;const r=n.radius+4;ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*(ISO_KY/ISO_KX),0,0,Math.PI*2);ctx.stroke();}
       const fillC=n.isBoss?"#5a0a0a":"#5a3a10",strokeC=n.isBoss?"#ff8800":"#cc9944";
       drawUnit(n,false,fillC,strokeC,n.shape||'hex',n.icon||"🐗",n.spriteKey||"jabali");
-      if(n.isBoss){ctx.strokeStyle="rgba(255,136,0,0.55)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,n.radius+7,0,Math.PI*2);ctx.stroke();}
+      // jefe: un anillo naranja acostado en el piso, alrededor de su sombra (antes era un círculo parado)
+      if(n.isBoss){const rx=Math.max(n.radius*1.9,(n._caja?(n._caja.x1-n._caja.x0)*0.72:0))/2+8;ctx.strokeStyle="rgba(255,136,0,0.55)";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+n.radius*0.48,rx,rx*0.46,0,0,Math.PI*2);ctx.stroke();}
       if(verBarras)ctx.fillStyle="#600",ctx.fillRect(p.x-n.radius,p.y-n.radius-8,n.radius*2,3),ctx.fillStyle=n.isBoss?"#ff8800":"#e90",ctx.fillRect(p.x-n.radius,p.y-n.radius-8,(n.hp/n.maxHp)*n.radius*2,3);
     }});
   }
