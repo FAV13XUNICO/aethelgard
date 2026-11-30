@@ -555,6 +555,16 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 .training-bar-fill{background:linear-gradient(90deg,#0060c0,#00b4ff 50%,#00ffe0);height:100%;width:0%;transition:width .1s;}
 .queue-container{display:flex;gap:3px;flex-wrap:wrap;}
 .queue-slot{background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--text-main);font-size:8px;padding:1px 5px;cursor:pointer;font-family:'Cinzel',serif;text-transform:uppercase;}
+/* la cola: cuadraditos con el ícono, en una sola fila; sin el texto "Creando: ..." */
+.queue-slot.queue-ico{width:30px;height:30px;padding:0!important;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35)!important;border:1px solid #4a6a9a!important;border-radius:4px;font-size:16px!important;overflow:hidden;}
+.queue-slot.queue-ico.primero{border-color:#9fd0ff!important;box-shadow:0 0 4px rgba(120,190,255,.7);}
+.queue-slot.queue-ico img{width:24px;height:24px;image-rendering:pixelated;}
+.queue-slot.queue-ico:hover{border-color:#ff8a7a!important;}
+.queue-container{flex-wrap:nowrap!important;}
+#training-panel #training-text{display:none!important;}
+/* mientras el edificio tiene algo en cola, en la pantalla solo se ven los íconos (sin el texto de info) */
+#hud-dibujo .hd-texto #unit-info:has(#training-panel[style*="flex"],#training-panel[style*="block"]) :is(#ui-stats,#ui-subname,#skill-desc){display:none!important;}
+#training-panel{background:transparent!important;border:none!important;padding:2px 0!important;}
 .queue-slot:hover{background:linear-gradient(180deg,#5a0000,#3a0000);border-color:#8c0000;color:#ffaaaa;}
 .gi-card{background:linear-gradient(180deg,#2a2010,#181208);border:1px solid #4a3820;padding:3px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-width:40px;transition:border-color .1s;}
 .gi-card:hover{border-color:var(--gold);background:linear-gradient(180deg,#3a3020,#282010);}
@@ -1092,10 +1102,9 @@ const ARTE_UNIDADES={
   hechicera:     {idle:{sheet:"manipuladora_cuantica-sheet.png",fila:0,count:5,frameW:100,frameH:100,fps:5,drawW:75,offY:13,offX:3},
                   walk:{sheet:"manipuladora_cuantica-sheet.png",fila:1,count:7,frameW:100,frameH:100,fps:9,drawW:75,offY:13,offX:7},
                   habilidad:{sheet:"manipuladora_cuantica-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:9,drawW:75,offY:14,offX:3}}, // Manipuladora Cuántica (filas: quieta · caminando · haciendo magia)
-  rompehechizos: {idle:     {sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,cuadros:[0],drawW:74,offX:-4},
+  rompehechizos: {idle:     {sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:7,drawW:74,offX:-4},   // quieto: la animación que antes era su "habilidad"
                   walk:     {sheet:"disruptor_escudos-sheet.png",fila:1,count:8,frameW:100,frameH:100,fps:12,drawW:74,offX:-1},
-                  attack:   {sheet:"disruptor_escudos-sheet.png",fila:2,count:7,frameW:100,frameH:100,fps:12,disparoEn:4,drawW:74,offX:-4},
-                  habilidad:{sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:7,drawW:74,offX:-4}},   // Disruptor de Escudos, el Burbujeante (filas: chupando magia · caminando · pegando; habilidad = Robar Hechizos)
+                  attack:   {sheet:"disruptor_escudos-sheet.png",fila:2,count:7,frameW:100,frameH:100,fps:12,disparoEn:4,drawW:74,offX:-4}},   // Disruptor de Escudos, el Burbujeante (filas: chupando magia · caminando · pegando; habilidad = Robar Hechizos)
   // — Coalición Terrestre (IA) —
   heroe_enemigo:     {idle:  {sheet:"general_voss-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:7,drawW:96,offY:16,offX:6},
                       walk:  {sheet:"general_voss-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:10,drawW:96,offY:16,offX:6},
@@ -3859,7 +3868,11 @@ function limitesClip(clip,img){
     const pies=abajo.filter(v=>v>=0).sort((a,b)=>a-b);
     if(!pies.length)return null;
     // la mediana: un cuadro con un efecto que cuelga más abajo no levanta a todos
-    clip._lim={pies:pies[(pies.length-1)>>1]+1,arriba,izq,der:der+1,fw,fh};
+    const P=pies[(pies.length-1)>>1]+1;
+    // dónde están los pies a lo ancho (promedio de lo que hay en la franja de abajo): ahí va la sombra
+    let sx=0,sn=0;const y0=Math.max(0,P-Math.max(4,Math.round(fh*0.1)));
+    for(let y=y0;y<P&&y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){sx+=x%fw;sn++;}
+    clip._lim={pies:P,arriba,izq,der:der+1,fw,fh,piesX:sn?sx/sn:fw/2};
   }catch(e){clip._lim=null;}
   return clip._lim;
 }
@@ -5981,7 +5994,14 @@ function snapBuildPos(centerX,centerY,size){
 // ═══════════════ UI FUNCTIONS ═══════════════
 const PORTRAITS={"Aeon Thraze":"👑","Dron Constructor":"⛏️","Centinela de Plasma":"⚡","Emisor de Pulso":"🔫","Coloso Blindado":"🛡️","Núcleo Central":"🏰","Forja de Autómatas":"⚔️","Cámara de Reconstrucción":"🌟","Extractor de Energía":"🔩","Laboratorio de Armamento":"🔨","Torreta de Plasma":"🗼","Generador de Soporte Vital":"🌾","Base de Aterrizaje":"💀","Cuartel General":"☠️","Torreta de Defensa":"🗼","Depósito de Suministros":"🌾","Fábrica de Armamento":"🔨","Hogar Mágico":"🏡","Unidad de Nanoreparación":"🔧","Manipuladora Cuántica":"⚛️","Disruptor de Escudos":"🌀","General Voss":"⚔️","Reptante Infectado":"🐗","Gatoide Infectado":"🐺","Slime Blindado":"🐻","Titán Obeso":"👹","Puesto del Mercader Errante":"🛒"};
 
-function renderQueue(str){queueBox.innerHTML="";if(!str.queue||str.queue.length===0)return;str.queue.forEach((item,i)=>{let sl=document.createElement("div");sl.className="queue-slot";sl.textContent=item.name;sl.onclick=ev=>{ev.stopPropagation();cancelQueueItem(str,i);};queueBox.appendChild(sl);});}
+// La cola de un edificio: solo el ícono de cada cosa (el nombre sale al pasar el mouse). Clic = cancelar.
+const COLA_BOTON_TEC={melee:"cmd-up-melee",range:"cmd-up-range",cavalry:"cmd-up-cavalry",base_tier:"cmd-up-base-tier",lumber:"cmd-up-lumber",tower_dmg:"cmd-up-tower-dmg",tower_hp:"cmd-up-tower-hp"};
+function iconoDeCola(item){
+  const id=item.techType?COLA_BOTON_TEC[item.techType]:(item.name==="Héroe"?"cmd-resurrect":ENC_EDIF_BOTON[item.name]);
+  const b=id&&document.getElementById(id),ic=b&&b.querySelector(".btn-icon");
+  return ic?ic.innerHTML:(PORTRAITS[item.name]||"⚙️");
+}
+function renderQueue(str){queueBox.innerHTML="";if(!str.queue||str.queue.length===0)return;str.queue.forEach((item,i)=>{let sl=document.createElement("div");sl.className="queue-slot queue-ico"+(i===0?" primero":"");sl.innerHTML=iconoDeCola(item);sl.dataset.tip=`${item.name} · clic = cancelar`;sl.onclick=ev=>{ev.stopPropagation();cancelQueueItem(str,i);};queueBox.appendChild(sl);});}
 function cancelQueueItem(str,i){let c=str.queue.splice(i,1)[0];gold+=c.goldCost||0;lumber+=c.lumberCost||0;if(i===0)str.trainingProgress=0;updateBottomUI();}
 
 // ── Cristal y metal como el plástico de Army Men RTS: cuando entra, el número sube rodando
@@ -8559,7 +8579,10 @@ function drawUnit(u,isSel,fillColor,strokeColor,shape,iconTxt,spriteKey){
     let ancho=r0*1.9;
     if(spr){const lim=spr.clip&&limitesClip(spr.clip,spr.img);if(lim){const esc=(spr.drawW||r0*2.8)/spr.sw;ancho=Math.max(ancho,(lim.der-lim.izq)*esc*0.72);}}
     const grande=(ent&&ent.sombra==="grande")||u.isBoss;
-    dibujarSombra(ux,uy+r0*(spr?0.48:0.35),ancho,ancho*(grande?0.46:0.4),grande?"grande":"chica");
+    // la sombra va justo debajo de los pies del dibujo (no del centro del cuadro)
+    let sx=ux;
+    if(spr){const li=spr.clip&&limitesClip(spr.clip,spr.img);if(li&&li.piesX!=null){const an=spr.drawW||r0*2.8,e=an/spr.sw,cx=ux+(spr.offX||0)*(spr.flip?-1:1);sx=spr.flip?cx+an/2-li.piesX*e:cx-an/2+li.piesX*e;}}
+    dibujarSombra(sx,uy+r0*(spr?0.48:0.35)+(spr&&spr.clip&&spr.clip.ajusteY||0),ancho,ancho*(grande?0.46:0.4),grande?"grande":"chica");
   }
   if(!spr){ // sin dibujo: la forma de color de siempre
     ctx.fillStyle=fillColor;
