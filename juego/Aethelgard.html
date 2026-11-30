@@ -1078,8 +1078,9 @@ const ARTE_UNIDADES={
                   walk_carga:{sheet:"dron_constructor-sheet.png",fila:4,count:5,frameW:100,frameH:100,fps:10,drawW:84,offY:23,offX:-2},
                   work_carga:{sheet:"dron_constructor-sheet.png",fila:5,count:10,frameW:100,frameH:100,fps:12,drawW:84,offY:21,offX:-1}},   // Dron Constructor (filas: quieto · trabajando · caminando · y las 3 con la bolsa)
   // un PNG por unidad: cada FILA es una animación (fila:0 = la de arriba). frameW/frameH = tamaño de un cuadro.
-  soldado:       {idle:  {sheet:"centinela_plasma-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:8,drawW:70,offY:3,offX:-4},
-                  attack:{sheet:"centinela_plasma-sheet.png",fila:1,count:6,frameW:100,frameH:100,fps:14,disparoEn:2,drawW:70,offY:6,offX:-7}},   // Centinela de Plasma (fila 0 quieto, fila 1 espadazo)
+  soldado:       {idle:  {sheet:"centinela_plasma-sheet.png",fila:1,count:6,frameW:100,frameH:100,fps:8,drawW:70,offY:6,offX:-7},
+                  walk:  {sheet:"centinela_plasma-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:10,drawW:70,offY:3,offX:-4},
+                  attack:{sheet:"centinela_plasma-sheet.png",fila:2,count:9,frameW:100,frameH:100,fps:15,disparoEn:4,drawW:70,offY:6,offX:-4}},   // Centinela de Plasma (filas: caminando · quieto · atacando)
   fusilero:      {idle:  {sheet:"arquero_disparador-sheet.png",fila:0,count:5,frameW:100,frameH:100,fps:10,drawW:90,offY:19,offX:4},
                   attack:{sheet:"arquero_disparador-sheet.png",fila:1,count:9,frameW:100,frameH:100,fps:14,disparoEn:5,drawW:90,offY:19,offX:4}},   // Emisor de Pulso (filas: quieto · disparando)
   caballero:     {idle:{sheet:"coloso_blindado-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:6,drawW:76,offY:12,offX:-3},
