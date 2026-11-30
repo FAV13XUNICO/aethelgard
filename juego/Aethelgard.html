@@ -230,6 +230,18 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 .ig-rend.elegida,.ig-diff.active,.aj-rend-op.elegida,.diff-btn.active{background-image:var(--boton-verde)!important;}
 #ig-pantalla:not(.elegida){background-image:var(--boton-rojo)!important;}
 .po-btn .ico,.ig-diff .ico{width:2em;height:2em;vertical-align:-0.6em;margin-right:6px;}
+#ingame-options .po-caja{width:min(400px,88vw)!important;padding:10px 14px!important;}
+#ingame-options .po-lista{gap:14px;}
+#ingame-options .po-lista>.po-btn{width:100%;height:64px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px!important;}
+body.fuente-dibujada #ingame-options .po-lista>.po-btn{font-family:"Aethelgard Titulos","Aethelgard Letras",sans-serif!important;font-size:19.643px!important;letter-spacing:1px!important;}
+#ingame-options .po-lista>.po-btn .ico{width:38px;height:38px;margin:0;vertical-align:middle;}
+body.fuente-dibujada #ingame-options .po-titulo{font-size:39.286px!important;margin-bottom:16px;letter-spacing:2px!important;display:flex;align-items:center;justify-content:center;gap:10px;}
+#ingame-options .po-titulo .ico{width:44px;height:44px;margin:0;vertical-align:middle;}
+/* lo de adentro de Ajustes también más grande, para que el cuadro no se vea vacío */
+body.fuente-dibujada #ingame-options .po-etiqueta,body.fuente-dibujada #ingame-options .po-texto{font-size:14.2857px!important;}
+body.fuente-dibujada #ingame-options .po-volver{font-size:14.2857px!important;margin-top:16px;}
+body.fuente-dibujada #ingame-options :is(.ig-rend,.ig-diff,#ig-pantalla){font-size:14.2857px!important;min-height:46px;}
+body.fuente-dibujada #ingame-options .po-fila .po-btn{font-size:14.2857px!important;min-height:52px;}
 .po-titulo .ico{width:2.2em;height:2.2em;vertical-align:-0.7em;margin-right:8px;}
 /* en los Ajustes dibujados: el SÍ elegido en verde y el NO elegido en rojo */
 .esc-zona.opc.elegida{box-shadow:0 0 0 3px #5fc02a,0 0 10px 2px rgba(95,192,42,.6)!important;background:rgba(95,192,42,.12)!important;}
@@ -2548,10 +2560,10 @@ function armarLogrosDibujado(){
   ponerImg(e,ARTE_PANTALLAS.atras,PL+70,PT+364,{alt:"Atrás",onclick:()=>mostrarVista("principal")});
   // BORRAR LOGROS con tu botón gris; pide confirmar (se pone rojo) para no borrarlos sin querer
   const b=document.createElement("div");b.className="esc-boton boton-borrar";
-  const normal=()=>{b._confirma=false;b.style.backgroundImage=`url('${rutaArte(ARTE_BOTONES_MENU.gris)}')`;b.innerHTML=textoDibujado("BORRAR LOGROS","c",0.78);};
-  b.style.cssText=`left:${PL+318}px;top:${PT+369}px;width:200px;height:40px;`;normal();
+  const normal=()=>{b._confirma=false;b.style.backgroundImage=`url('${rutaArte(ARTE_BOTONES_MENU.gris)}')`;b.innerHTML=textoDibujado("BORRAR LOGROS","g",0.8);};
+  b.style.cssText=`left:${PL+286}px;top:${PT+364}px;width:250px;height:52px;`;normal();
   b.onclick=()=>{
-    if(!b._confirma){b._confirma=true;b.style.backgroundImage=`url('${rutaArte(ARTE_BOTONES_MENU.rojo)}')`;b.innerHTML=textoDibujado("¿SEGURO? CLIC OTRA VEZ","c",0.62);
+    if(!b._confirma){b._confirma=true;b.style.backgroundImage=`url('${rutaArte(ARTE_BOTONES_MENU.rojo)}')`;b.innerHTML=textoDibujado("¿SEGURO? OTRO CLIC","g",0.72);
       clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected)normal();},3000);return;}
     clearTimeout(b._t);borrarLogros();armarLogrosDibujado();
   };
@@ -2846,6 +2858,12 @@ function relojSobreCupula(cont,cv,g){
     const dw=rx*2,dh=dw*disco.naturalHeight/disco.naturalWidth;
     g.translate(cx,cy);g.rotate(rot);g.drawImage(disco,-dw/2,-dh/2,dw,dh);g.restore();
   }
+  // la aguja (la de las versiones anteriores): fija hacia arriba, marca la hora sobre el disco que gira
+  g.save();g.translate(cx,cy);g.rotate(-Math.PI/2);
+  g.fillStyle="#fff4c8";g.strokeStyle="#1c2636";g.lineWidth=1.1*S;
+  g.beginPath();g.moveTo(ry*0.9,0);g.lineTo(0,-3.2*S);g.lineTo(-5*S,0);g.lineTo(0,3.2*S);g.closePath();g.fill();g.stroke();
+  g.restore();
+  g.fillStyle="#f6b22a";g.strokeStyle="#1c2636";g.lineWidth=S;g.beginPath();g.arc(cx,cy-1*S,4*S,0,Math.PI*2);g.fill();g.stroke();
   if(imgLista(marco))g.drawImage(marco,0,0,W,H);
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60/15)*15;
   cont.title=`${n>0.5?"🌙 Noche":"☀️ Día"} · ${hh}:${String(mm).padStart(2,"0")}\n`+(n>0.5?"Se ve menos y los campamentos neutrales duermen (no atacan si no los golpeas).":"Visión normal. Los campamentos neutrales están despiertos.");
@@ -5829,7 +5847,7 @@ function cuadroDe(cur){
 }
 function dibujarDiseno(cv,cur){
   const g=cv.getContext("2d"),W=cv.width,H=cv.height;
-  const fr0=cuadroDe(cur),clave=fr0&&imgLista(fr0.img)?fr0.img.src+"|"+fr0.sx+"|"+fr0.sy+"|"+(fr0.flip?1:0):"";
+  const fr0=cuadroDe(cur),clave=fr0&&imgLista(fr0.img)?fr0.img.src+"|"+fr0.sx+"|"+fr0.sy:"";
   if(clave===cv._clave)return;   // es el mismo cuadro de antes: no hace falta volver a pintarlo
   cv._clave=clave;
   g.clearRect(0,0,W,H);
@@ -5854,7 +5872,7 @@ function dibujarDiseno(cv,cur){
   }
   t.putImageData(d,0,0);
   g.imageSmoothingEnabled=false;
-  g.save();if(fr.flip){g.translate(W,0);g.scale(-1,1);}
+  g.save();   // siempre mirando para el mismo lado (como en el dibujo), aunque la unidad se dé vuelta
   g.drawImage(_cvDisTmp,Math.round((W-dw)/2),Math.round(H-dh-4));g.restore();
 }
 // ── la luz roja de la barra de arriba: parpadea cuando algo tuyo está bajo ataque ──
@@ -5920,7 +5938,6 @@ function contadorRodante(k,real){
   if(c.v<c.hasta){
     const q=Math.min(1,(ahora-c.t0)/c.dur);
     c.v=Math.floor(c.desde+(c.hasta-c.desde)*q);
-    if(ahora-c.ultTic>55){c.ultTic=ahora;playToneBase(k==="oro"?1320:980,0.02,'square',0.02*(typeof sfxVol==="number"?sfxVol:1));}   // tic-tic
     if(c.v>=c.hasta){c.v=c.hasta;saltoContador(k,c.suma);c.suma=0;}
   }
   return c.v;
