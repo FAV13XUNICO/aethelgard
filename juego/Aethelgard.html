@@ -481,7 +481,8 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hero-icon-mp-fill{height:100%;background:#f80000;width:100%;}
 
 /* el informante: tus dibujos agrandados --ki veces (1 en 1366, 1,5 en 1920) */
-#informante{display:none;position:fixed;z-index:1500;--ki:1;align-items:flex-end;gap:calc(var(--ki) * 3px);cursor:pointer;pointer-events:auto;transform-origin:50% 100%;}
+#informante{display:none;position:fixed;z-index:1500;--ki:1;align-items:flex-start;gap:calc(var(--ki) * 3px);cursor:pointer;pointer-events:auto;transform-origin:50% 0;}
+#inf-dialogo{margin-top:calc(var(--ki) * 14px);}   /* alineado con la pantalla de la tele (la antena sobresale arriba) */
 #informante.visible{display:flex;animation:inf-prende .28s steps(6) both;}
 #informante.apagando{animation:inf-apaga .3s steps(6) both;}
 @keyframes inf-prende{0%{transform:scaleY(.04) scaleX(1.05);filter:brightness(3);opacity:.6;}60%{transform:scaleY(1) scaleX(1);filter:brightness(1.6);}100%{transform:none;filter:none;opacity:1;}}
@@ -492,6 +493,15 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #inf-texto .inf-cursor{display:inline-block;width:calc(var(--ki) * 6px);height:calc(var(--ki) * 11px);background:#ffe94a;margin-left:2px;animation:inf-cursor .6s steps(1) infinite;}
 @keyframes inf-cursor{50%{opacity:0;}}
 #inf-retrato{width:calc(var(--ki) * 115px);height:calc(var(--ki) * 125px);background:var(--inf-retrato) 0 0/300% 100% no-repeat;image-rendering:pixelated;}
+/* tutorial: recuadro amarillo que parpadea alrededor de lo que se explica + flecha que salta */
+#tut-marco{display:none;position:fixed;z-index:2100;pointer-events:none;border:3px solid #ffd700;border-radius:6px;box-shadow:0 0 10px #ffd700,inset 0 0 8px rgba(255,215,0,.5);animation:tut-parpadeo .5s steps(1) infinite;}
+#tut-flecha{display:none;position:fixed;z-index:2101;pointer-events:none;width:33px;height:36px;animation:tut-salto .6s ease-in-out infinite alternate;}
+#tut-flecha svg{display:block;filter:drop-shadow(0 0 4px rgba(255,215,0,.8));}
+#tut-flecha.arriba svg{transform:rotate(180deg);}
+@keyframes tut-parpadeo{50%{opacity:0;}}
+@keyframes tut-salto{from{translate:0 0;}to{translate:0 8px;}}
+#tut-flecha.arriba{animation-name:tut-salto-arriba;}
+@keyframes tut-salto-arriba{from{translate:0 0;}to{translate:0 -8px;}}
 /* el ícono de obreros sin trabajo: tu botón del pico */
 #idle-worker-icon{background:none!important;border:none!important;box-shadow:none!important;width:36px!important;height:36px!important;animation:idlePulso 1.4s infinite!important;}
 #idle-worker-img{width:36px;height:36px;image-rendering:pixelated;display:block;}
@@ -858,7 +868,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
   <div class="res-sep"></div>
   <div id="ai-phase-bar"><span class="emoji-barra">☠️ </span><span class="ia-txt">IA: </span><span id="ai-phase-label">Inicio</span></div>
   <div class="res-sep"></div>
-  <button id="btn-arbol" title="Árbol tecnológico" onclick="toggleTechTree()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;"><span class="ico ico-arbol" style="width:18px;height:18px;vertical-align:middle;"></span></button>
+  <button id="btn-arbol" title="Árbol tecnológico" onclick="toggleTechTree()" style="display:none!important;background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;"><span class="ico ico-arbol" style="width:18px;height:18px;vertical-align:middle;"></span></button>
   <button id="btn-opciones" onclick="toggleIngameOptions()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;" title="Opciones (F10)"><span class="ico ico-ajustes" style="width:16px;height:16px;vertical-align:middle;"></span></button>
  </div>
 </div>
@@ -875,6 +885,10 @@ body.sin-teclas .btn-hotkey{display:none!important;}
   <div id="inf-dialogo"><div id="inf-texto"></div></div>
   <div id="inf-retrato"></div>
 </div>
+
+<!-- TUTORIAL: la flecha y el recuadro que señalan una parte de la pantalla -->
+<div id="tut-marco"></div>
+<div id="tut-flecha"><svg viewBox="0 0 11 12" width="33" height="36" shape-rendering="crispEdges"><path d="M3 0h5v6h3v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h3z" fill="#000"/><path d="M4 1h3v6h2v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h2z" fill="#ffd700"/><path d="M4 1h1v6h-1z" fill="#fff6a8"/></svg></div>
 
 <!-- ALERTS -->
 <div id="alert-box"></div>
@@ -3689,18 +3703,13 @@ function infInit(){
   addEventListener("resize",infUbicar);
   return true;
 }
-// arriba del alien del panel de abajo (zona alien_info), con la tele justo encima de él
+// arriba a la derecha, justo debajo de la barra de arriba
 function infUbicar(){
   const el=informante.el;if(!el||!el.classList.contains("visible"))return;
   const ki=innerWidth>=1700?1.5:1;el.style.setProperty("--ki",ki);
-  const W=(263+3+115)*ki,H=125*ki;
-  const z=HUD_ZONAS.alien_info,img=document.querySelector("#hud-dibujo .hd-imagen");
-  let cx,abajo;
-  const r=img&&img.getBoundingClientRect();
-  if(z&&r&&r.width){const k=r.width/HUD_ZONAS.ancho;cx=r.left+(z.x+z.w/2)*k;abajo=r.top+z.y*k-2;}
-  else{cx=innerWidth-70*ki;abajo=innerHeight-(typeof hudAltoPx==="number"?hudAltoPx:180)-8;}
-  let x=cx+115*ki/2-W;x=Math.max(8,Math.min(x,innerWidth-W-8));
-  el.style.left=Math.round(x)+"px";el.style.top=Math.round(abajo-H)+"px";
+  const W=(263+3+115)*ki,kt=innerWidth/1000;
+  const tb=document.getElementById("top-bar"),arriba=document.body.classList.contains("barra-dibujada")?kt*46+6:(tb?tb.getBoundingClientRect().bottom+6:60);
+  el.style.left=Math.round(innerWidth-W-10)+"px";el.style.top=Math.round(arriba)+"px";
 }
 // separa el texto en páginas que entren en el cuadro
 function infPaginar(texto){
@@ -3773,7 +3782,8 @@ const TUTORIAL={activo:false,iaLibre:true,paso:-1,ok:false,dijo:false,tAviso:0,d
 const TUT_RECORDAR=30;   // segundos sin hacerlo → el informante te lo recuerda
 const _soldadosNormales=()=>soldiers.filter(u=>u!==hero&&u.hp>0).length;
 const TUT_PASOS=[
-  {texto:["¡Hola, comandante! Soy tu informante del Dominio Kaelen y te voy a enseñar a jugar.",
+  {senal:(d,pag)=>pag>=1?{unidades:[getPlayerBase()]}:{},
+   texto:["¡Hola, comandante! Soy tu informante del Dominio Kaelen y te voy a enseñar a jugar.",
           "Aethelgard es un juego de estrategia en tiempo real (RTS): juntas recursos, levantas tu base, armas un ejército y destruyes al enemigo.",
           "Todo pasa al mismo tiempo y el reloj no se detiene, así que hay que pensar rápido. ¡Empecemos!"]},
   {texto:"Primero mira a tu alrededor: mueve la cámara con las flechas o llevando el mouse al borde de la pantalla. La rueda del mouse acerca y aleja.",
@@ -3782,43 +3792,55 @@ const TUT_PASOS=[
    recordar:"Mueve la cámara con las flechas o con el mouse en el borde de la pantalla."},
   {texto:"Esos amarillitos son tus Drones Constructores. Haz clic izquierdo sobre uno para elegirlo. Si arrastras un recuadro, eliges a varios a la vez.",
    entrar:()=>{const b=getPlayerBase();if(b)centerCameraOn(b.x+b.size/2,b.y+b.size/2);},
+   senal:()=>({unidades:workers}),
    hecho:()=>selectedUnits.some(u=>workers.includes(u)),
    recordar:"Haz clic izquierdo sobre un Dron Constructor para elegirlo."},
   {texto:["Sin recursos no hay nada. Con el dron elegido, haz clic derecho sobre la mina de cristal.",
           "El dron sacará cristal y lo llevará solo al Núcleo Central, el castillo."],
+   senal:()=>({unidades:selectedUnits.filter(u=>workers.includes(u)),mundo:[minaCercana()]}),
    hecho:()=>workers.some(w=>/^mine/.test(w.state)),
    recordar:"Elige un dron y haz clic derecho sobre la mina de cristal."},
   {texto:"También necesitas metal: elige otro dron y haz clic derecho sobre una roca para picarla. Arriba ves cuánto cristal y metal tienes.",
+   senal:(d,pag)=>({ui:"#res-metal",unidades:workers.filter(w=>w.state==="idle"),mundo:rocasCercanas(3)}),
    hecho:()=>workers.some(w=>w.state==="chop"),
    recordar:"Elige otro dron y haz clic derecho sobre una roca."},
-  {texto:"Un consejo: un dron sin trabajo es un desperdicio. Cuando haya uno quieto, aparece el botón del pico abajo a la izquierda (o pulsa F8) para ir a buscarlo."},
+  {texto:"Un consejo: un dron sin trabajo es un desperdicio. Cuando haya uno quieto, aparece el botón del pico abajo a la izquierda (o pulsa F8) para ir a buscarlo.",
+   senal:()=>({ui:"#idle-worker-icon",unidades:workers.filter(w=>w.state==="idle")})},
   {texto:"Más drones = más recursos. Elige el Núcleo Central y pulsa el botón del pico para fabricar un Dron Constructor.",
    entrar:d=>{d.n=workers.length;gold=Math.max(gold,300);},
+   senal:()=>{const b=getPlayerBase();return selectedUnits.includes(b)?{ui:"#cmd-worker"}:{unidades:[b]};},
    hecho:d=>workers.length>d.n||structures.some(s=>s.team==="player"&&(s.queue||[]).some(q=>q.name==="Dron Constructor")),
    recordar:"Elige el Núcleo Central (el castillo) y pulsa el botón del pico."},
   {texto:["Arriba ves tu población (la figurita azul): cada unidad ocupa lugar. Para tener más lugar, construye un Generador de Soporte Vital.",
           "Elige un dron, pulsa el martillo (B), elige el Generador y haz clic en un lugar libre del suelo."],
    entrar:()=>{gold=Math.max(gold,400);lumber=Math.max(lumber,200);},
+   senal:(d,pag)=>pag===0?{ui:"#res-pob"}:tutSenalConstruir("#cmd-b-farm"),
    hecho:()=>structures.some(s=>s.team==="player"&&s.type==="farm"),
    recordar:"Elige un dron, pulsa el martillo (B) y construye un Generador de Soporte Vital."},
   {texto:"¡Muy bien! Ahora levanta una Forja de Autómatas: es tu cuartel, ahí nacen tus tropas. Se construye igual, con el martillo.",
    entrar:()=>{gold=Math.max(gold,600);lumber=Math.max(lumber,250);},
+   senal:()=>tutSenalConstruir("#cmd-b-barracks"),
    hecho:()=>structures.some(s=>s.team==="player"&&s.type==="barracks"),
    recordar:"Con un dron: martillo (B) → Forja de Autómatas → clic en el suelo."},
   {texto:"Los edificios tardan en construirse y el dron se queda trabajando adentro. Mientras tanto, tus otros drones siguen juntando recursos. Espera a que la Forja esté lista.",
+   senal:()=>({unidades:structures.filter(s=>s.team==="player"&&s.type==="barracks")}),
    hecho:()=>structures.some(s=>s.team==="player"&&s.type==="barracks"&&!s.isUnderConstruction),
    recordar:"Espera a que la Forja de Autómatas termine de construirse."},
   {texto:"¡La Forja está lista! Elígela y entrena un Centinela de Plasma, tu soldado básico.",
    entrar:()=>{gold=Math.max(gold,250);},
+   senal:()=>{const f=structures.filter(s=>s.team==="player"&&s.type==="barracks");return f.some(x=>selectedUnits.includes(x))?{ui:"#cmd-soldier"}:{unidades:f};},
    hecho:()=>_soldadosNormales()>0,
    recordar:"Elige la Forja de Autómatas y entrena un Centinela de Plasma."},
   {texto:"Este es Aeon Thraze, tu héroe. Su tarjeta está arriba a la izquierda: haz clic en ella o pulsa F1 para elegirlo.",
+   senal:()=>({ui:"#hero-icon",unidades:[hero]}),
    hecho:()=>selectedUnits.includes(hero),
    recordar:"Haz clic en la tarjeta del héroe (arriba a la izquierda) o pulsa F1."},
-  {texto:"Los héroes suben de nivel peleando y tienen habilidades: Q, W, E y R. Pasa el mouse sobre sus botones para leer qué hace cada una."},
+  {texto:"Los héroes suben de nivel peleando y tienen habilidades: Q, W, E y R. Pasa el mouse sobre sus botones para leer qué hace cada una.",
+   senal:()=>({ui:["#spell-q","#hero-icon"],unidades:[hero]})},
   {texto:["¡Atención! Una patrulla de la Coalición Terrestre se acerca a tu base.",
           "Elige a tu héroe y a tus soldados (arrastra un recuadro) y haz clic derecho sobre los enemigos para atacarlos."],
    entrar:()=>tutLanzarPatrulla(),
+   senal:()=>({unidades:TUTORIAL.enemigos.filter(e=>e.hp>0&&enemies.includes(e))}),
    hecho:()=>TUTORIAL.enemigos.length>0&&TUTORIAL.enemigos.every(e=>e.hp<=0||!enemies.includes(e)),
    recordar:"Elige tus tropas y haz clic derecho sobre los enemigos."},
   {texto:["¡Bien hecho! Así se juega: junta recursos, crece y ataca.",
@@ -3852,6 +3874,50 @@ function tutorialPaso(dt){
   }
   TUTORIAL.tAviso+=dt/1000;
   if(TUTORIAL.tAviso>TUT_RECORDAR&&p.recordar&&!informante.hablando){TUTORIAL.tAviso=0;infDecir(p.recordar);}
+}
+// ── SEÑALES ── lo que el informante está explicando parpadea en amarillo
+function minaCercana(){const b=getPlayerBase();if(!b)return mines[0];return mines.slice().sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];}
+function rocasCercanas(n){const b=getPlayerBase();if(!b)return [];const cx=b.x+b.size/2,cy=b.y+b.size/2;
+  return trees.filter(t=>!t.depleted&&t.hp!==0).sort((p,q)=>Math.hypot(p.x-cx,p.y-cy)-Math.hypot(q.x-cx,q.y-cy)).slice(0,n);}
+// construir: un dron → el martillo → el edificio (según en qué parte vaya)
+function tutSenalConstruir(boton){
+  const dron=selectedUnits.some(u=>workers.includes(u));
+  if(!dron)return {unidades:workers};
+  return {ui:buildMenuOpen?boton:"#cmd-build-menu"};
+}
+function tutSenalActual(){
+  if(!TUTORIAL.activo)return null;
+  const p=TUT_PASOS[TUTORIAL.paso];if(!p||!p.senal)return null;
+  try{return p.senal(TUTORIAL.datos,informante.hablando?informante.pag:99)||null;}catch(e){return null;}
+}
+// en el mapa (desde draw, con la cámara puesta): unidades/edificios con su aviso amarillo, y minas/rocas con su rombo
+function tutDibujarSenales(){
+  const sn=tutSenalActual();
+  const ahora=performance.now();
+  if(sn&&sn.unidades)for(const u of sn.unidades){if(!u)continue;if(!u._avisoVista||ahora>u._avisoFin)u._avisoVista=ahora;u._avisoFin=ahora+250;}
+  if(sn&&sn.mundo&&Math.floor(ahora/166)%2===0){
+    ctx.save();ctx.lineWidth=2.5;ctx.strokeStyle="#ffd700";ctx.shadowColor="#ffd700";ctx.shadowBlur=8;
+    for(const o of sn.mundo){if(!o)continue;
+      const x0=o.left!=null?o.left:o.x,y0=o.top!=null?o.top:o.y,t=o.fp||40;
+      const c=[[x0,y0],[x0+t,y0],[x0+t,y0+t],[x0,y0+t]].map(q=>worldToIso(q[0],q[1]));
+      ctx.beginPath();c.forEach((q,k)=>k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke();}
+    ctx.restore();
+  }
+  tutSenalUI(sn);
+}
+// en la interfaz: recuadro que parpadea + flecha que salta (abajo si está arriba de la pantalla)
+let _tutUIclave="";
+function tutSenalUI(sn){
+  const marco=document.getElementById("tut-marco"),fl=document.getElementById("tut-flecha");if(!marco||!fl)return;
+  let el=null;
+  if(sn&&sn.ui)for(const sel of [].concat(sn.ui)){const e=document.querySelector(sel);if(e&&e.getClientRects().length){const r=e.getBoundingClientRect();if(r.width>2&&r.height>2&&getComputedStyle(e).display!=="none"){el=e;break;}}}
+  if(!el){if(_tutUIclave){_tutUIclave="";marco.style.display="none";fl.style.display="none";}return;}
+  const r=el.getBoundingClientRect(),abajo=r.top<innerHeight*0.3;
+  const clave=[r.left,r.top,r.width,r.height,abajo].map(Math.round).join(",");if(clave===_tutUIclave)return;_tutUIclave=clave;
+  const m=4;marco.style.cssText=`display:block;left:${Math.round(r.left-m)}px;top:${Math.round(r.top-m)}px;width:${Math.round(r.width+2*m)}px;height:${Math.round(r.height+2*m)}px;`;
+  fl.className=abajo?"arriba":"";
+  fl.style.display="block";fl.style.left=Math.round(r.left+r.width/2-16)+"px";
+  fl.style.top=Math.round(abajo?r.bottom+m+6:r.top-m-6-36)+"px";
 }
 // la patrulla de práctica: 3 soldados débiles que vienen hacia tu base
 function tutLanzarPatrulla(){
@@ -9281,6 +9347,7 @@ function draw(){
     ctx.setLineDash([]);
   }
 
+  if(TUTORIAL.activo||_tutUIclave)tutDibujarSenales();
   if(fogEnabled){drawFog();fogBorrada=false;}
   else if(!fogBorrada){fogCtx.setTransform(1,0,0,1,0,0);fogCtx.clearRect(0,0,fogCanvas.width,fogCanvas.height);fogBorrada=true;} // antes, al apagar la niebla con [F], la última quedaba congelada en pantalla
 
