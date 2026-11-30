@@ -1048,6 +1048,36 @@ body.sin-teclas .btn-hotkey{display:none!important;}
 </div>
 
 <script>
+/* ════════════════════════════════════════════════════════════════════════════
+   AETHELGARD — RTS isométrico · Dominio Kaelen contra la Coalición Terrestre
+   Programación: Fabricio Vilchez Pacco · Arte y diseño: Santiago Gil Cavassa
+   Todo el juego vive en este archivo: HTML (arriba), estilos (<style>) y este código.
+
+   ÍNDICE DEL CÓDIGO (buscar el título con Ctrl+F; cada parte empieza con "═══"):
+     1. ARTE ................ tablas con los PNG de cada unidad, edificio, botón, HUD,
+                              música y sonidos (lo único que hay que tocar para cambiar dibujos)
+     2. MENÚ ................ intro, título, botones dibujados, fondo, ajustes, logros,
+                              enciclopedia, pantalla de carga
+     3. AUDIO ............... efectos, música y ambiente
+     4. DIFICULTAD / MODOS .. perfiles de la IA, partida personalizada, Supervivencia
+     5. MUNDO ............... proyección isométrica, día y noche, cámara, niebla,
+                              mapa caminable, minimapa
+     6. CONTROLES ........... atajos de teclado, mouse, cursor, órdenes y formaciones
+     7. EL INFORMANTE ....... la tele que habla (diálogos que se escriben solos)
+     8. TUTORIAL ............ pasos guiados y las señales amarillas
+     9. DIBUJO DE SPRITES ... cómo se recortan y apoyan los PNG (límites, sombras)
+    10. ESTADO DEL JUEGO .... unidades, obreros con nombre, edificios, rocas, minas
+    11. MOVIMIENTO .......... movimiento por casillas y búsqueda de caminos (A*)
+    12. HÉROE Y OBJETOS ..... habilidades, inventario y tienda
+    13. INTERFAZ ............ HUD dibujado, barra de arriba, botones, carteles de info
+    14. ECONOMÍA ............ recolección y construcción (estilo Warcraft III), producción
+    15. INTELIGENCIA ARTIFICIAL
+          · IA VIVA ......... exploración, reserva, acoso, micro de heridos
+          · CEREBRO TÁCTICO . elegir tropas, oleadas, objetivos, cuándo atacar y retirarse
+          · ECONOMÍA DE LA IA, expansión y objetos del General Voss
+    16. UPDATE .............. un paso de la simulación (60 por segundo)
+    17. DRAW ................ todo lo que se dibuja en cada cuadro
+   ════════════════════════════════════════════════════════════════════════════ */
 // ╔═══════════════════════════════════════════════════════════════════════════╗
 // ║               🎨  APARTADO DE ARTE — AQUÍ VAN TUS PNG                       ║
 // ╚═══════════════════════════════════════════════════════════════════════════╝
@@ -1505,11 +1535,8 @@ const ENCICLOPEDIA_TEXTOS={
   "Soldado de Asalto":"Infantería básica de la Coalición, del mismo precio que un Centinela.",
   "Francotirador":"Ataca desde lejos con precisión. Débil si lo alcanzan.",
   "Exo-traje Pesado":"Armadura motorizada que se repara sola en plena pelea.",
-  "Hacker de Combate":"Ataques de largo alcance que hacen mucho daño. Aparece cuando la Coalición mejora su cuartel.",
   "Médico de Campo":"Cura a las tropas humanas. Conviene eliminarlo primero.",
-  "Tanque Blindado":"Lento pero durísimo: el muro de la Coalición.",
   "Comando de Élite":"Rapidísimo y letal, pero con poca vida.",
-  "Artillería Móvil":"Bombardea desde muy lejos. Peligrosa para tus edificios.",
   "Núcleo Central":"El corazón de tu base: entrena obreros y recibe el cristal. Si cae, pierdes.",
   "Forja de Autómatas":"Entrena a las tropas de combate del Dominio.",
   "Cámara de Reconstrucción":"Puede devolver a la vida a tus unidades caídas.",
@@ -1820,11 +1847,9 @@ function musicaFinal(victoria){stopGameMusic();const src=victoria?MUSICA.victori
 // Música del menú: con el primer clic en la pantalla de inicio (en bucle hasta empezar la partida)
 document.addEventListener("pointerdown",()=>{if(MUSICA.menu&&!musicaActiva&&!musicaEl&&!document.getElementById("intro")&&document.getElementById("splash").style.display!=="none")tocarCancion(MUSICA.menu,{bucle:MUSICA_MENU_REPETIR});},{once:true});
 // compatibilidad con el código viejo
-function startCustomMusic(){}
 
 // ═══════════════ DIFICULTAD ═══════════════
 let selectedDifficulty='easy';
-// ═══════════════ DIFICULTAD ═══════════════
 // La dificultad cambia sobre todo CÓMO JUEGA la IA (economía, ritmo, tamaño de sus
 // ataques, a quién le pega, cuándo se retira, cuántos objetos compra Voss...).
 // Las ventajas de vida/daño son pequeñas: en Difícil gana por jugar mejor, no por trampa.
@@ -2101,11 +2126,8 @@ const ENC_DETALLE={
   "Soldado de Asalto":{rol:"Infantería cuerpo a cuerpo",extra:["Se entrena en el Cuartel General"]},
   "Francotirador":{rol:"Unidad a distancia",extra:["Alcance: 170","Huye cuando le queda poca vida"]},
   "Exo-traje Pesado":{rol:"Unidad pesada",extra:["Lento pero muy resistente"]},
-  "Hacker de Combate":{rol:"Lanzador a distancia",extra:["Alcance: 260","Prefiere a las unidades que curan"]},
   "Médico de Campo":{rol:"Unidad de apoyo",extra:["Cura a las tropas de la Coalición"]},
-  "Tanque Blindado":{rol:"Unidad de asedio pesada",extra:["Aparece si tienes torretas o Colosos"]},
   "Comando de Élite":{rol:"Asesino",extra:["Ignora a tus soldados: va directo por tus obreros y edificios"]},
-  "Artillería Móvil":{rol:"Asedio a distancia",extra:["Alcance: 380","Aparece si tienes varias torretas"]},
   "Cuartel General":{rol:"Cuartel enemigo"},"Torreta de Defensa":{rol:"Defensa enemiga"},"Depósito de Suministros":{rol:"Suministro enemigo"},
   "Fábrica de Armamento":{rol:"Mejoras enemigas"},"Base de Aterrizaje":{rol:"Edificio principal enemigo"},
   "Puesto del Mercader Errante":{rol:"Tienda neutral",extra:["Tu héroe compra aquí objetos con cristal"]},
@@ -7368,7 +7390,7 @@ function processSanctuaryUnits(){
         for(let en of enemies){
           if(en.hp<=0)continue;
           const d=Math.hypot(en.x-s.x,en.y-s.y);
-          if(d<220&&(en.name==="Hacker de Combate"||en.name==="Médico de Campo")){
+          if(d<220&&(en.name==="Médico de Campo")){
             en.hp-=25;addHitFlash(en);en.spellTimer=200;en.healTimer=200;dispelled=true;
             spawnHitSparks(en.x,en.y,false);spawnDamageText(en.x,en.y-20,25,false);
           }
@@ -7404,7 +7426,7 @@ function processSanctuaryUnits(){
       // Robar Hechizos: drena poder de un lanzador cercano y se lo apropia
       if((s.stealTimer||0)<=0){
         let target=null,md=Infinity;
-        for(let en of enemies){if(en.hp<=0)continue;const d=Math.hypot(en.x-s.x,en.y-s.y);if(d<180&&(en.name==="Hacker de Combate"||en.name==="Médico de Campo"||en.isHero)&&d<md){md=d;target=en;}}
+        for(let en of enemies){if(en.hp<=0)continue;const d=Math.hypot(en.x-s.x,en.y-s.y);if(d<180&&(en.name==="Médico de Campo"||en.isHero)&&d<md){md=d;target=en;}}
         if(target){
           const realDmg=target.polymorphed&&target._prevDamage!=null?target._prevDamage:target.damage;
           target._stolenDamage=target._stolenDamage!=null?target._stolenDamage:realDmg;
@@ -7425,7 +7447,7 @@ function processSanctuaryUnits(){
         for(let en of enemies){
           if(en.hp<=0)continue;
           const d=Math.hypot(en.x-s.x,en.y-s.y);
-          if(d<150&&(en.name==="Hacker de Combate"||en.name==="Médico de Campo"||en.isHero)){
+          if(d<150&&(en.name==="Médico de Campo"||en.isHero)){
             en.hp-=14;addHitFlash(en);spawnDamageText(en.x,en.y-20,14,false);hit=true;break;
           }
         }
@@ -8500,12 +8522,6 @@ function update(dt){
       // Asesino: ignora soldados, va directo a edificios y obreros
       for(let w of workers){if(w.hidden)continue;let d=Math.hypot(w.x-en.x,w.y-en.y);if(d<500&&d<md){md=d;tgt=w;}}
       if(!tgt)for(let str of structures){if(str.team==="player"&&!str.isUnderConstruction){let d=Math.hypot(en.x-(str.x+str.size/2),en.y-(str.y+str.size/2));if(d<md){md=d;tgt=str;}}}
-    } else if(en.name==="Hacker de Combate"){
-      // Mago: prefiere atacar desde lejos a grupos densos de unidades (y a las que curan)
-      let mejorP=Infinity;
-      for(let s of soldiers){if(s.invisible)continue;let d=Math.hypot(s.x-en.x,s.y-en.y);if(d>=400)continue;const p=puntajeObjetivoIA(en,s,d);if(p<mejorP){mejorP=p;md=d;tgt=s;}}
-      if(tgt)en._foco=tgt;
-      if(!tgt||!microIA)for(let w of workers){if(w.hidden)continue;let d=Math.hypot(w.x-en.x,w.y-en.y);if(d<350&&d<md){md=d;tgt=w;}}
     } else {
       // Comportamiento estándar para Bruto/Cazador/Trol/Bestia: elige con puntaje
       // (héroe herido, unidades que curan y las que están por morir primero)
@@ -8566,34 +8582,7 @@ function update(dt){
         }
       }
       // ── BESTIA: splash damage en área al golpear ──
-      else if(en.name==="Tanque Blindado"){
-        if(distA(en,tgt)>ALCANCE_MELEE){irHacia(en,tx,ty,en.speed);}
-        else if(en.attackTimer<=0){
-          // Daño splash a todo lo que esté en radio 70
-          const splashR=70;
-          for(let s of soldiers){if(Math.hypot(s.x-tx,s.y-ty)<splashR&&!(s===hero&&hero.isInvulnerable)){s.hp-=en.damage*0.6;addHitFlash(s);spawnHitSparks(s.x,s.y,false);}}
-          for(let w of workers){if(w.hidden)continue;if(Math.hypot(w.x-tx,w.y-ty)<splashR){w.hp-=en.damage*0.6;addHitFlash(w);}}
-          if(!(tgt===hero&&hero.isInvulnerable)){tgt.hp-=en.damage;addHitFlash(tgt);}
-          spawnHitSparks(tx,ty,true);spawnDamageText(tx,ty-20,en.damage,false);
-          en.attackTimer=en.attackCooldown||90;
-        }
-      }
       // ── MAGO OSCURO: se mantiene lejos y lanza proyectiles AOE ──
-      else if(en.name==="Hacker de Combate"){
-        const preferDist=220;
-        if(md<preferDist-30){
-          // Retroceder para mantener distancia
-          irHacia(en,en.x-(tx-en.x)/md*120,en.y-(ty-en.y)/md*120,en.speed*0.8);
-        } else if(md>preferDist+60){
-          irHacia(en,tx,ty,en.speed*0.7);
-        }
-        // Dispara proyectil AOE lento que daña en área al impactar
-        if((en.spellTimer||0)<=0&&md<350){ // (antes spellTimer empezaba sin valor y el Hacker nunca lanzaba)
-          projectiles.push({x:en.x,y:en.y,target:tgt,speed:2.5,damage:en.damage,color:"#ff22aa",aoe:60,owner:en});
-          en.spellTimer=en.attackCooldown||100;
-          spawnHitSparks(en.x,en.y,false);
-        }
-      }
       // ── ASESINO: muy rápido, ataca en ráfagas ──
       else if(en.name==="Comando de Élite"){
         if(distA(en,tgt)>ALCANCE_MELEE){irHacia(en,tx,ty,en.speed);}
@@ -8638,28 +8627,6 @@ function update(dt){
         } else {en.healTimer--;}
       }
       // ── CATAPULTA: solo ataca edificios, desde muy lejos ──
-      else if(en.name==="Artillería Móvil"){
-        // Objetivo exclusivo: estructuras del jugador
-        tgt=null;md=Infinity;
-        for(let str of structures){
-          if(str.team!=="player")continue;
-          const d=Math.hypot(en.x-(str.x+str.size/2),en.y-(str.y+str.size/2));
-          if(d<md){md=d;tgt=str;}
-        }
-        if(tgt){
-          const tx2=tgt.x+tgt.size/2,ty2=tgt.y+tgt.size/2;
-          const siegeRange=380;
-          if(md>siegeRange){
-            // Avanza lentamente hacia el edificio más cercano
-            irHacia(en,tx2,ty2,en.speed);
-          } else if((en.siegeTimer||0)<=0){
-            // Dispara proyectil de asedio lento que hace mucho daño a edificios
-            projectiles.push({x:en.x,y:en.y,target:tgt,speed:1.8,damage:en.damage,color:"#ff8800",aoe:0,siege:true});
-            spawnHitSparks(en.x,en.y,true);
-            en.siegeTimer=en.attackCooldown||140;
-          } else {en.siegeTimer--;}
-        }
-      }
       else if(en.type==="range"){
         let amenaza=null;
         if(microIA&&en.attackTimer>6){let dm=95;for(const s of soldiers){if(s.hp<=0||s.subType==="range")continue;const d=Math.hypot(s.x-en.x,s.y-en.y);if(d<dm){dm=d;amenaza=s;}}}
@@ -9024,19 +8991,6 @@ function drawStructureShape(c,str,fc){
   if(c===ctx){orig._cajaDib={x0:p.x-kx,x1:p.x+kx,y0:p.y-ky-h,y1:p.y+ky,t:frameDibujo};registrarTapador(orig._cajaDib,orig.x+orig.y+orig.size);}
 }
 
-// Etiqueta con el nombre (si está elegido) o solo una estrellita (si tiene apodo).
-function dibujarNombreObrero(w,sel){
-  const p=worldToIso(w.x,w.y),y=p.y-62;
-  ctx.save();ctx.textAlign="center";ctx.textBaseline="bottom";
-  if(sel){
-    const t=(w.apodo?"⭐ ":"")+nombreCompleto(w);
-    ctx.font=`13px ${FUENTE_CANVAS}`;
-    const ancho=ctx.measureText(t).width+10;
-    ctx.fillStyle="rgba(10,8,4,0.75)";ctx.fillRect(p.x-ancho/2,y-14,ancho,15);
-    ctx.fillStyle=w.apodo?"#ffd700":"#f0ead8";ctx.fillText(t,p.x,y);
-  } else {ctx.font="12px sans-serif";ctx.fillText("⭐",p.x,y);}
-  ctx.restore();
-}
 function drawUnit(u,isSel,fillColor,strokeColor,shape,iconTxt,spriteKey){
   const iso=worldToIso(u.x,u.y),ux=iso.x,uy=iso.y;
   // invisible (Manipuladora Cuántica): semitransparente para vos, invisible para
@@ -9329,17 +9283,6 @@ function draw(){
       if(en.name==="Soldado de Asalto")drawUnit(en,false,"#4a0a58","#aa22cc",'down-triangle',"👊","enemigo_bruto");
       else if(en.name==="Francotirador"){drawUnit(en,false,"#7a1fa0","#dd55ff",'circle',"🎯","enemigo_cazador");ctx.strokeStyle="rgba(200,100,255,0.4)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,en.radius+4,0,Math.PI*2);ctx.stroke();}
       else if(en.name==="Exo-traje Pesado")drawUnit(en,false,"#2a4a00","#66aa00",'hex',"🦾","enemigo_trol");
-      else if(en.name==="Hacker de Combate"){
-        drawUnit(en,false,"#1a0030","#ff22aa",'circle',"💻","enemigo_mago");
-        const pulse=0.5+0.5*Math.sin(Date.now()*0.004);
-        ctx.strokeStyle=`rgba(255,34,170,${0.2+pulse*0.3})`;ctx.lineWidth=2;
-        ctx.beginPath();ctx.arc(p.x,p.y,en.radius+6+pulse*4,0,Math.PI*2);ctx.stroke();
-      }
-      else if(en.name==="Tanque Blindado"){
-        drawUnit(en,false,"#1a2a00","#44bb00",'hex',"🦏","enemigo_bestia");
-        ctx.strokeStyle="rgba(80,200,0,0.35)";ctx.lineWidth=3;
-        ctx.beginPath();ctx.arc(p.x,p.y,en.radius+5,0,Math.PI*2);ctx.stroke();
-      }
       else if(en.name==="Comando de Élite"){
         drawUnit(en,false,"#0a0008","#ff2244",'triangle',"🥷","enemigo_asesino");
         ctx.globalAlpha=0.5+0.5*Math.sin(Date.now()*0.008);
@@ -9352,10 +9295,6 @@ function draw(){
         const healPulse=0.5+0.5*Math.sin(Date.now()*0.005);
         ctx.strokeStyle=`rgba(68,255,170,${0.25+healPulse*0.4})`;ctx.lineWidth=2;
         ctx.beginPath();ctx.arc(p.x,p.y,en.radius+5+healPulse*3,0,Math.PI*2);ctx.stroke();
-      }
-      else if(en.name==="Artillería Móvil"){
-        drawUnit(en,false,"#3a2808","#aa7722",'round-square',"💣","enemigo_catapulta");
-        ctx.fillStyle="#aa7722";ctx.fillRect(p.x-4,p.y-2,en.radius+4,4);
       }
       else if(en.isHero){
         drawUnit(en,false,"#5a1a00","#ff8800",'star',"⚔","heroe_enemigo");
