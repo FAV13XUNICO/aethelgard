@@ -611,7 +611,7 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hud-dibujo .hd-texto #unit-info{font-size:calc(var(--k) * 6px);line-height:1.3;}
 #hud-dibujo .hd-texto .unit-subname,#hud-dibujo .hd-texto #ui-stats,#hud-dibujo .hd-texto #skill-desc,#hud-dibujo .hd-texto .xp-label,#hud-dibujo .hd-texto .training-label,#hud-dibujo .hd-texto .stat-row{font-size:calc(var(--k) * 6px)!important;margin:0 0 calc(var(--k) * 1px)!important;}
 #hud-dibujo .hd-grupo{pointer-events:none;}
-#hud-dibujo .hd-grupo #group-strip{pointer-events:auto;background:rgba(7,13,22,.92);height:100%;grid-template-columns:repeat(8,1fr);gap:calc(var(--k) * 2px);padding:calc(var(--k) * 2px);}
+#hud-dibujo .hd-grupo #group-strip{pointer-events:auto;background:transparent;height:100%;width:100%;overflow:hidden!important;align-content:start;grid-auto-rows:calc(var(--k) * 24px);grid-template-columns:repeat(8,1fr);gap:calc(var(--k) * 2px);padding:calc(var(--k) * 2px);}
 #hud-dibujo .hd-grupo .gi-card{padding:1px;}
 #hud-dibujo .hd-grupo .gi-ico{font-size:calc(var(--k) * 10px);}
 #hud-dibujo .hd-dato{color:#e8f4ff;font-size:calc(var(--k) * 8px);font-weight:700;font-family:'Cinzel',serif;text-shadow:0 1px 2px #000;}
@@ -5697,7 +5697,9 @@ function montarHUDDibujado(){
   const zMana=zona(Z.barra_mana,document.getElementById("mana-bar-ui"),"hd-barra");
   const zNom=zona(Z.nombre,uiName,"hd-nombre");
   zona(Z.texto,unitInfoEl,"hd-texto");
-  zona({x:Z.nombre.x,y:Z.nombre.y,w:Z.texto.x+Z.texto.w-Z.nombre.x,h:Z.texto.y+Z.texto.h-Z.nombre.y},groupStripEl,"hd-grupo");
+  // las tarjetas del grupo llenan toda la pantalla del medio (antes solo el lado izquierdo)
+  const zG=Z.pantalla?{x:Z.pantalla.x+4,y:Z.pantalla.y+3,w:Z.pantalla.w-8,h:Z.pantalla.h-6}:{x:Z.nombre.x,y:Z.nombre.y,w:Z.texto.x+Z.texto.w-Z.nombre.x,h:Z.texto.y+Z.texto.h-Z.nombre.y};
+  zona(zG,groupStripEl,"hd-grupo");
   const zD1=zona(Z.dato1,null,"hd-dato"),zD2=zona(Z.dato2,null,"hd-dato");
   const zExp=zona(Z.barra_exp,document.getElementById("hero-xp-bar"),"hd-exp");
   // inventario: cada casilla en su círculo
