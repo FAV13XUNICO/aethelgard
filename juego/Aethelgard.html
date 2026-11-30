@@ -360,6 +360,9 @@ body.fuente-dibujada :is(.po-titulo,.menu-titulo,.repe-titulo,#end-title,h1,h2){
 #tb-textos>*{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;
   color:#fff;font-size:14.2857px!important;line-height:16px!important;letter-spacing:0!important;}
 #tb-textos .res-sep,#tb-textos #game-timer .ico,#tb-textos .ia-txt{display:none!important;}
+#tb-textos>:not(button):has(.tb-lienzo){font-size:0!important;}
+#tb-textos>:not(button):has(.tb-lienzo)>:not(.tb-lienzo){display:none!important;}   /* con el lienzo listo, se esconde el texto común */
+#tb-textos .tb-lienzo{image-rendering:pixelated;display:block;flex-shrink:0;}
 #tb-textos .ico-mineral,#tb-textos .ico-metal{width:20px;height:20px;flex-shrink:0;}
 #tb-textos .emoji-barra{font-size:13px!important;}
 #tb-textos #mant-val{font-size:inherit!important;}
@@ -3837,8 +3840,38 @@ applyStaticButtonIcons();
     document.documentElement.style.setProperty("--luz-roja-der",`url('${rutaArte("luz_roja_prendida_der.png")}')`);
     for(const id of ["luz-roja","luz-roja-der"]){const luz=document.createElement("div");luz.id=id;luz.dataset.tip="🔴 Se prende cuando algo tuyo está bajo ataque";tb.appendChild(luz);}
     // dónde va cada texto, en píxeles de tu dibujo (x, y, ancho, alto)
-    const TB_ZONAS={"res-oro":[64,2,116,22],"res-metal":[186,2,164,22],"res-pob":[356,1,150,21],"age-indicator":[510,1,190,21],
-      "mant-indicador":[706,2,110,23],"ai-phase-bar":[360,23,106,19],"game-timer":[592,23,108,19],"btn-arbol":[868,3,30,20],"btn-opciones":[904,3,30,20]};
+    // (cada caja queda adentro de su tramo, sin pisar las líneas del dibujo)
+    const TB_ZONAS={"res-oro":[66,3,110,20],"res-metal":[188,3,159,20],"res-pob":[359,3,142,20],"age-indicator":[513,3,184,20],
+      "mant-indicador":[709,3,103,20],"ai-phase-bar":[362,24,104,17],"game-timer":[594,24,106,17],"btn-arbol":[868,3,30,20],"btn-opciones":[904,3,30,20]};
+    // Los textos se escriben con tus letras en un lienzo chiquito (1 píxel de la letra = 1 píxel) y ese
+    // lienzo se agranda "a lo píxel" hasta llenar su caja: grandes, nítidos y sin pasar las líneas.
+    const TB_ICONO={"res-oro":"mineral","res-metal":"metal","game-timer":"reloj"};
+    const tbTexto=id=>{const t=x=>(document.getElementById(x)||{}).textContent||"";
+      return {"res-oro":t("gold-val"),"res-metal":t("lumber-val"),"res-pob":"👥 "+t("pop-val")+"/"+t("max-pop-val"),"age-indicator":"🏛 "+t("age-val"),
+        "mant-indicador":t("mant-val"),"ai-phase-bar":"☠ "+t("ai-phase-label"),"game-timer":t("timer-val")}[id];};
+    const pintarTextosBarra=()=>{
+      if(!tb.classList.contains("con-arte"))return;
+      for(const id of Object.keys(TB_ICONO).concat(["res-pob","age-indicator","mant-indicador","ai-phase-bar"])){
+        const el=document.getElementById(id);if(!el)continue;
+        let cv=el.querySelector(".tb-lienzo");if(!cv){cv=document.createElement("canvas");cv.className="tb-lienzo";el.appendChild(cv);}
+        const txt=tbTexto(id),ico=TB_ICONO[id]&&ARTE_ICONOS[TB_ICONO[id]]?getAnimImg(ARTE_ICONOS[TB_ICONO[id]]):null;
+        const clave=txt+"|"+(fuenteDibujadaLista?1:0)+"|"+(imgLista(ico)?1:0)+"|"+el.style.width+el.style.height;
+        if(cv._clave===clave)continue;cv._clave=clave;
+        const g=cv.getContext("2d"),F=`14.2857px "Aethelgard Letras","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+        g.font=F;const tw=Math.ceil(g.measureText(txt).width),iw=imgLista(ico)?18:0,gap=iw?3:0,H=21;
+        cv.width=Math.max(1,iw+gap+tw+1);cv.height=H;
+        g.font=F;g.textBaseline="alphabetic";g.fillStyle="#fff";g.imageSmoothingEnabled=false;
+        if(iw)g.drawImage(ico,0,Math.round((H-18)/2),18,18);
+        g.fillText(txt,iw+gap,17);
+        // recortar a lo que tiene dibujo (así las letras llenan la caja de verdad)
+        let y0=H,y1=-1;try{const d=g.getImageData(0,0,cv.width,H).data;for(let y=0;y<H;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4+3]>20){if(y<y0)y0=y;if(y>y1)y1=y;}}catch(e){y0=0;y1=H-1;}
+        if(y1>=y0&&(y0>0||y1<H-1)){const tmp=document.createElement("canvas");tmp.width=cv.width;tmp.height=y1-y0+1;tmp.getContext("2d").drawImage(cv,0,-y0);cv.height=tmp.height;g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0);}
+        // agrandar hasta llenar la caja (alto) sin pasarse de ancho
+        const bw=el.clientWidth,bh=el.clientHeight,esc=Math.max(0.5,Math.min(bh*0.9/cv.height,bw*0.96/cv.width));
+        cv.style.width=Math.round(cv.width*esc)+"px";cv.style.height=Math.round(cv.height*esc)+"px";
+      }
+    };
+    setInterval(pintarTextosBarra,200);
     const capaTx=document.createElement("div");capaTx.id="tb-textos";document.body.appendChild(capaTx);
     const escala=()=>{
       const k=window.innerWidth/1000; // tu barra está dibujada sobre un ancho de 1000
@@ -3849,6 +3882,7 @@ applyStaticButtonIcons();
         if(el.parentNode!==capaTx)capaTx.appendChild(el);
         el.style.left=Math.round(x*k)+"px";el.style.top=Math.round(y*k)+"px";el.style.width=Math.round(w*k)+"px";el.style.height=Math.round(h*k)+"px";
       }
+      pintarTextosBarra();
     };
     escala();window.addEventListener("resize",escala);
   }
