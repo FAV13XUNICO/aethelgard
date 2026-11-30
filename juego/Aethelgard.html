@@ -580,7 +580,14 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hud-dibujo>.hd-hueco{z-index:0;} #hud-dibujo>.hd-bloqueo{z-index:1;} #hud-dibujo>#hud-commands{z-index:2;}
 #hud-dibujo>.hd-imagen{z-index:3;} #hud-dibujo>.hd-zona,#hud-dibujo>#hud-inventory{z-index:4;}
 #hud-dibujo>.hd-zona.hd-retrato{z-index:2;}
-#hud-dibujo>.hd-diseno{z-index:1;pointer-events:none;} #hud-dibujo>.hd-pieza,#hud-dibujo>.hd-foco{z-index:3;}
+#hud-dibujo>.hd-diseno{z-index:1;pointer-events:none;}
+#hud-dibujo>.hd-tv{z-index:5;pointer-events:none;overflow:hidden;border-radius:8%;}
+#hud-dibujo .hd-tv::before{content:"";position:absolute;left:0;right:0;height:16%;top:-18%;
+  background:linear-gradient(180deg,transparent,rgba(160,205,255,.10) 35%,rgba(225,240,255,.30) 50%,rgba(160,205,255,.10) 65%,transparent);
+  animation:tv-linea 3.4s linear infinite;}
+#hud-dibujo .hd-tv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--k)*2px),rgba(0,0,0,.10) calc(var(--k)*2px) calc(var(--k)*3px));animation:tv-parpadeo 0.18s steps(2) infinite;}
+@keyframes tv-linea{from{top:-18%}to{top:104%}}
+@keyframes tv-parpadeo{0%{opacity:.75}100%{opacity:1}} #hud-dibujo>.hd-pieza,#hud-dibujo>.hd-foco{z-index:3;}
 #hud-dibujo .hd-diseno canvas{width:100%;height:100%;display:block;image-rendering:pixelated;}
 #hud-dibujo .hd-hueco.hd-pantalla{border-radius:7%;background:radial-gradient(ellipse at 75% 45%,#0d2a5c 0%,#061632 45%,#02060f 100%);}
 #hud-dibujo .hd-hueco.hd-pantalla::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--k)*2px),rgba(70,150,255,.07) calc(var(--k)*2px) calc(var(--k)*3px));}
@@ -1871,7 +1878,7 @@ function desbloquearLogro(id){
   if(!LOGROS[id]||logrosHechos[id])return;
   logrosHechos[id]=new Date().toLocaleDateString();guardar("aethelgard_logros",logrosHechos);
   const l=LOGROS[id];
-  if(typeof triggerAlert==="function")triggerAlert(`${l.ico} ¡Logro desbloqueado! ${l.nombre} — ${l.desc}`,"#ffd700",480,"mejora");
+  if(typeof triggerAlert==="function")triggerAlert(`${l.ico} ¡Logro desbloqueado! ${l.nombre} — ${l.desc}`,"#ffd700",480);
   playChord([784,988,1175,1568],0.35);
 }
 function revisarLogros(){
@@ -2582,9 +2589,11 @@ function applyDifficultyToEnemy(en){
 // los de mejoras e investigaciones; el resto (ataques, unidades listas, etc.) ya se ve
 // con los cuadraditos del minimapa. Pon false para volver a ver todos.
 const ALERTAS_SOLO_MEJORAS=true;
+// Solo salen (y prenden el foco) estos avisos: mejoras, algo tuyo bajo ataque y unidad terminada
+const TIPOS_ALERTA=["mejora","ataque","unidad"];
 function triggerAlert(msg,color='#ffd700',freq=0,tipo=""){
-  if(typeof prenderFoco==="function")prenderFoco(msg);   // el foco del HUD parpadea con cada aviso
-  if(ALERTAS_SOLO_MEJORAS&&tipo!=="mejora"){if(freq)playTone(freq,.4);return;} // (el sonidito se mantiene)
+  if(ALERTAS_SOLO_MEJORAS&&!TIPOS_ALERTA.includes(tipo)){if(freq)playTone(freq,.4);return;} // (el sonidito se mantiene)
+  if(typeof prenderFoco==="function")prenderFoco(msg);   // el foco del HUD parpadea con el aviso
   const box=document.getElementById("alert-box");
   const div=document.createElement("div");
   div.textContent=msg;div.style.cssText=`background:rgba(0,0,0,.88);color:${color};padding:4px 10px;border-left:3px solid ${color};font-size:11px;text-shadow:1px 1px 1px #000;font-family:'Cinzel',serif;letter-spacing:.3px;`;
@@ -3907,7 +3916,7 @@ cmdReparar.addEventListener("contextmenu",e=>{
   const obs=selectedUnits.filter(u=>u.type==="worker");if(!obs.length)return;
   const prender=!obs.every(u=>u.autoReparar);
   for(const u of obs)u.autoReparar=prender;
-  triggerAlert(prender?"🔨 Reparación automática: ACTIVADA":"🔨 Reparación automática: desactivada","#ffd966",prender?660:330,"mejora");
+  triggerAlert(prender?"🔨 Reparación automática: ACTIVADA":"🔨 Reparación automática: desactivada","#ffd966",prender?660:330);
   updateBottomUI();
 });
 cmdReparar.onclick=()=>{attackPending=false;patrolPending=false;movePending=false;currentBuildStructure=null;reparacionPendiente=true;skillDesc.textContent="🔧 Clic en el edificio dañado que quieres reparar (clic derecho cancela)";};
@@ -5675,6 +5684,8 @@ function montarHUDDibujado(){
   // 2) tu dibujo
   capa("hd-imagen",`background-image:url("${rutaArte(ARTE_HUD.panel_abajo)}");`);
   const piezas=(Z.piezas||[]).map(pz=>capa("hd-pieza",pct(R(pz))+`background-image:url("${rutaArte(pz.img)}");`));
+  // la línea que baja como en una tele vieja, sobre el retrato y la pantalla de información
+  for(const r of [Z.retrato,Z.pantalla])if(r)capa("hd-tv",pct(R(r)));
   if(Z.foco){const f=capa("hd-foco",pct(R(Z.foco))+`background-image:url("${rutaArte(Z.foco.img)}");`);f.dataset.tip="💡 Avisos: se prende cuando pasa algo importante";focoHUD=f;}
   // 3) la parte sólida no deja pasar clics al mapa
   capa("hd-bloqueo",`left:0;width:100%;top:${Z.techo/H*100}%;bottom:0;`);
@@ -5750,7 +5761,6 @@ function dibujarDiseno(cv,cur){
   t.drawImage(fr.img,sx,sy,sw,sh,0,0,dw,dh);
   let d;try{d=t.getImageData(0,0,dw,dh);}catch(e){return;}   // si el navegador no deja leer el dibujo, la pantalla queda sola
   const a=d.data,borde=(x,y)=>x<0||y<0||x>=dw||y>=dh||a[(y*dw+x)*4+3]<40;
-  const fase=(performance.now()/90)%dh;
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){
     const i=(y*dw+x)*4;if(a[i+3]<40){a[i+3]=0;continue;}
     const L=(a[i]*0.3+a[i+1]*0.59+a[i+2]*0.11)/255;
@@ -5758,7 +5768,6 @@ function dibujarDiseno(cv,cur){
     if(borde(x-1,y)||borde(x+1,y)||borde(x,y-1)||borde(x,y+1)){r=120;gg=210;b=255;}        // contorno celeste
     else if(L<0.3){r=2;gg=6;b=18;}                                                         // lo oscuro: negro
     else{const q=Math.min(1,(L-0.3)/0.7);r=10+q*40;gg=40+q*120;b=120+q*135;}                // lo claro: azul
-    if(Math.abs(y-fase)<2){r+=40;gg+=40;b+=40;}                                            // la rayita que barre la pantalla
     a[i]=r;a[i+1]=gg;a[i+2]=b;a[i+3]=255;
   }
   t.putImageData(d,0,0);
@@ -6509,7 +6518,7 @@ function processProduction(str,dt){
     else if(task.name==="Héroe"){hero.hp=hero.maxHp;hero.lastHp=hero.hp;hero.mana=hero.maxMana;hero.x=sx;hero.y=sy;hero.targetX=rx;hero.targetY=ry;hero.state="move";soldiers.push(hero);}
     const nuevo=workers.length>nW?workers[workers.length-1]:(soldiers.length>nS?soldiers[soldiers.length-1]:null);
     if(nuevo){aplicarReunion(str,nuevo);marcarEvento(nuevo.x,nuevo.y);}
-    population++;triggerAlert(`✅ ${task.name} listo`,"#00ff88",880);pingMapa(nuevo?nuevo.x:str.x+str.size/2,nuevo?nuevo.y:str.y+str.size/2,"mejora",nuevo||str);
+    population++;triggerAlert(`✅ ${task.name} listo`,"#00ff88",880,"unidad");pingMapa(nuevo?nuevo.x:str.x+str.size/2,nuevo?nuevo.y:str.y+str.size/2,"mejora",nuevo||str);
   } else if(task.type==="tech"){
     pingMapa(str.x+str.size/2,str.y+str.size/2,"mejora",str);
     if(task.techType==="cavalry"){techCavalry=true;triggerAlert("🐴 ¡Caballería desbloqueada!","#ffd700",660,"mejora");}
@@ -6707,7 +6716,7 @@ function acosoIA(){
   const grupo=candidatos.slice(0,selectedDifficulty==="hard"?3:2);
   for(const e of grupo){e._acoso=true;e._patrulla=false;setUnitDestination(e,m.x+Math.random()*80-40,m.y+90);}
   aiAcoso={grupo,mina:m,t:0};
-  if(!fogEnabled||isTileVisible(m.x,m.y+90))triggerAlert("⚠️ ¡La Coalición ataca a tus obreros!","#ff4444",300);
+  if(!fogEnabled||isTileVisible(m.x,m.y+90))triggerAlert("⚠️ ¡La Coalición ataca a tus obreros!","#ff4444",300,"ataque");
 }
 function soltarTareasIA(){
   for(const en of enemies){en._acoso=false;en._patrulla=false;}
@@ -7784,7 +7793,7 @@ function update(dt){
     } else if(s.state==="move"&&s.targetX!=null){if(followPath(s,spd)){s.forceMove=false;s._amove=null;advanceQueue(s);}}
 
     if(s.hp<s.lastHp&&s.hp>0){marcarEvento(s.x,s.y);pingMapa(s.x,s.y,"ataque",s);
-      if(performance.now()-(update._avisoTropas||0)>8000){update._avisoTropas=performance.now();triggerAlert("⚠️ ¡Tropas bajo ataque! (Espacio para ir)","#ff4444",220);}}
+      if(performance.now()-(update._avisoTropas||0)>8000){update._avisoTropas=performance.now();triggerAlert("⚠️ ¡Tropas bajo ataque! (Espacio para ir)","#ff4444",220,"ataque");}}
     s.lastHp=s.hp;
   }
 
@@ -7994,7 +8003,7 @@ function update(dt){
     if(st.team!=="player")continue;
     if(st._ultHp!=null&&st.hp<st._ultHp&&!st.isUnderConstruction){
       marcarEvento(st.x+st.size/2,st.y+st.size/2);pingMapa(st.x+st.size/2,st.y+st.size/2,"ataque",st);
-      if(performance.now()-(update._avisoEdif||0)>8000){update._avisoEdif=performance.now();triggerAlert(`🏰 ¡${st.name} bajo ataque! (Espacio para ir)`,"#ff4444",200);}
+      if(performance.now()-(update._avisoEdif||0)>8000){update._avisoEdif=performance.now();triggerAlert(`🏰 ¡${st.name} bajo ataque! (Espacio para ir)`,"#ff4444",200,"ataque");}
     }
     if(st._ultHp!=null&&st._ultConstr&&!st.isUnderConstruction)marcarEvento(st.x+st.size/2,st.y+st.size/2); // terminó de construirse
     st._ultHp=st.hp;st._ultConstr=st.isUnderConstruction;
@@ -8973,7 +8982,7 @@ function startGame(){
   pantallaCarga(()=>{ // cuando terminan de cargar los dibujos, empieza a correr el juego
     musicaInicioPartida();
     triggerAlert(MODO_SUPERVIVENCIA?`🌊 Supervivencia · ${diffLabel} · Prepárate: la primera oleada llega pronto`:`🎮 Dificultad: ${diffLabel} · [Flechas/Bordes]=cámara · [F9]=lista de atajos`,"#c8a84b");
-    setTimeout(()=>triggerAlert("🐴 Investiga Caballería en el Núcleo Central","#ffd700",0,"mejora"),4000);
+    setTimeout(()=>triggerAlert("🐴 Investiga Caballería en el Núcleo Central","#ffd700",0),4000);
     setTimeout(()=>triggerAlert("⛏️ Envía obreros a las minas con clic derecho","#aaffaa"),7000);
     lastTime=null;
     requestAnimationFrame(loop);
