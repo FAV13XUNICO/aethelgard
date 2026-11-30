@@ -122,6 +122,8 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 .menu-caja.con-marco p{color:#16202e;}
 .cred-bloque h4{margin:0 0 6px;} .cred-bloque p{margin:0 0 6px;} .cred-bloque{margin-bottom:14px;}
 #enc-pestanas .diff-btn .txt-dib{vertical-align:middle;}
+#enc-pestanas .diff-btn{display:inline-flex;align-items:center;gap:6px;}
+#enc-pestanas .enc-pest-ico{height:22px;width:auto;image-rendering:pixelated;flex-shrink:0;}
 .enc-nombre .txt-dib{margin-bottom:4px;}
 .menu-botones{display:flex;flex-direction:column;gap:10px;margin-top:8px;width:min(340px,calc(100vw - 32px));}
 /* título y botones con dibujo (pixel art, sin el marco dorado de los botones de texto) */
@@ -846,7 +848,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
  <div id="tb-der">
   <div class="res-item" id="mant-indicador" title=""><span id="mant-val">Sin mantenimiento</span></div>
   <div class="res-sep"></div>
-  <div id="game-timer"><span class="ico ico-reloj"></span> <span id="timer-val">0:00</span></div>
+  <div id="game-timer"><span id="timer-val">0:00</span></div>
   <div class="res-sep"></div>
   <div id="ai-phase-bar"><span class="emoji-barra">☠️ </span><span class="ia-txt">IA: </span><span id="ai-phase-label">Inicio</span></div>
   <div class="res-sep"></div>
@@ -1216,7 +1218,7 @@ const ARTE_BOTONES={
   "spell-r":"boton_cruz.png",      // Resurrección
   "hab-sanar":"boton_mas_verde.png", "hab-polimorfia":"boton_espiral.png", "hab-robar":"",   // [Q] de Nanoreparación, Manipuladora y Disruptor
   "cmd-soldier":"", "cmd-rifleman":"", "cmd-knight":"",
-  "cmd-priest":"", "cmd-sorceress":"icono_manipuladora_cuantica.png", "cmd-spellbreaker":"",
+  "cmd-priest":"", "cmd-sorceress":"", "cmd-spellbreaker":"",
   "cmd-worker":"", "cmd-up-cavalry":"", "cmd-up-base-tier":"boton_flecha_arriba.png", "cmd-resurrect":"boton_cruz.png",
   "cmd-up-melee":"boton_espada.png", "cmd-up-range":"boton_rayos_azul.png", "cmd-up-lumber":"",
   "cmd-up-tower-dmg":"", "cmd-up-tower-hp":"",
@@ -2133,12 +2135,15 @@ function cerrarDetalleEnc(){
   document.getElementById("enc-cuerpo").classList.remove("con-detalle");
   document.querySelectorAll("#enc-grilla .enc-ficha.elegida").forEach(e=>e.classList.remove("elegida"));
 }
+const ICONOS_PESTANAS_ENC={"Dominio Kaelen":"icono_enc_kaelen.png","Coalición Terrestre":"icono_enc_coalicion.png","Edificios":"icono_enc_edificios.png","Objetos":"icono_enc_objetos.png","Neutrales":"icono_enc_neutrales.png"};
 function refrescarEnciclopedia(){
   {const x=document.getElementById("enc-cerrar");if(x&&!x._listo){x._listo=true;x.onclick=cerrarDetalleEnc;}}
   const datos=datosEnciclopedia(),cats=Object.keys(datos);
   if(!encCategoria||!datos[encCategoria])encCategoria=cats[0];
   const pest=document.getElementById("enc-pestanas");pest.innerHTML="";
-  for(const c of cats){const b=document.createElement("button");b.className="diff-btn"+(c===encCategoria?" active":"");if(fuenteLista.c)b.innerHTML=textoDibujado(c,"c",0.72);else b.textContent=c;b.onclick=()=>{encCategoria=c;cerrarDetalleEnc();refrescarEnciclopedia();};pest.appendChild(b);}
+  for(const c of cats){const b=document.createElement("button");b.className="diff-btn"+(c===encCategoria?" active":"");
+    const nom=c.replace(/^\S+\s/,""),ic=ICONOS_PESTANAS_ENC[nom];   // el ícono dibujado en vez del emoji
+    const txt=ic?nom:c;b.innerHTML=(ic?`<img class="enc-pest-ico" src="${rutaArte(ic)}" alt="">`:"")+(fuenteLista.c?textoDibujado(txt,"c",0.72):txt);b.onclick=()=>{encCategoria=c;cerrarDetalleEnc();refrescarEnciclopedia();};pest.appendChild(b);}
   const g=document.getElementById("enc-grilla");g.innerHTML="";
   for(const [nombre,arte,emoji,stats,descExtra] of datos[encCategoria]){
     const f=document.createElement("div");f.className="enc-ficha"+(encElegido===nombre?" elegida":"");
@@ -2155,17 +2160,13 @@ function refrescarEnciclopedia(){
 const ARTE_ICONOS={mineral:"icono_mineral.png",metal:"icono_metal.png",poblacion:"icono_poblacion.png",nucleo:"icono_nucleo.png",arbol:"icono_arbol.png",vida:"icono_vida.png",dano:"icono_dano.png",rendimiento:"icono_rendimiento.png",
   // menús: pausa, continuar, ajustes, salir, sonido, gráficos, juego (controles) y el reloj de la partida
   pausa:"icono_pausa.png",continuar:"icono_continuar.png",ajustes:"icono_ajustes.png",salir:"icono_salir.png",
-  sonido:"icono_sonido.png",graficos:"icono_graficos.png",juego:"icono_juego.png",reloj:"icono_reloj.png",
+  sonido:"icono_sonido.png",graficos:"icono_graficos.png",juego:"icono_juego.png",
   panel_cuadrado:"ui_panel_cuadrado.png",panel_ancho:"ui_panel_ancho.png"};
 // Botones largos de los menús: gris = normal · verde = elegido o encendido · rojo = apagado
 const ARTE_BOTONES_MENU={gris:"ui_boton_gris.png",verde:"ui_boton_verde.png",rojo:"ui_boton_rojo.png"};
 for(const [k,f] of Object.entries(ARTE_BOTONES_MENU))document.documentElement.style.setProperty("--boton-"+k,`url('${rutaArte(f)}')`);
 // Íconos chicos de unidades: se usan en el retrato y en las tarjetas del grupo cuando la unidad no tiene retrato dibujado
 const ARTE_ICONOS_UNIDAD={
-  "Manipuladora Cuántica":"icono_manipuladora_cuantica.png",
-  "Soldado de Asalto":"icono_soldado_asalto.png",
-  "Reptante Infectado":"icono_reptante_infectado.png",
-  "Gatoide Infectado":"icono_gatoide_infectado.png",
 };
 const iconoUnidadHTML=n=>ARTE_ICONOS_UNIDAD[n]?`<img class="ico-unidad" src="${rutaArte(ARTE_ICONOS_UNIDAD[n])}" alt="">`:null;
 for(const [k,f] of Object.entries(ARTE_ICONOS))document.documentElement.style.setProperty(k.startsWith("panel")?"--"+k.replace("_","-"):"--ico-"+k,`url('${rutaArte(f)}')`);
@@ -3940,7 +3941,7 @@ applyStaticButtonIcons();
       "mant-indicador":[709,3,103,20],"ai-phase-bar":[362,24,104,17],"game-timer":[594,24,106,17],"btn-arbol":[868,3,30,20],"btn-opciones":[904,3,30,20]};
     // Los textos se escriben con tus letras en un lienzo chiquito (1 píxel de la letra = 1 píxel) y ese
     // lienzo se agranda "a lo píxel" hasta llenar su caja: grandes, nítidos y sin pasar las líneas.
-    const TB_ICONO={"res-oro":"mineral","res-metal":"metal","game-timer":"reloj","res-pob":"poblacion","age-indicator":"nucleo"};
+    const TB_ICONO={"res-oro":"mineral","res-metal":"metal","game-timer":null,"res-pob":"poblacion","age-indicator":"nucleo"};
     const tbTexto=id=>{const t=x=>(document.getElementById(x)||{}).textContent||"";
       return {"res-oro":t("gold-val"),"res-metal":t("lumber-val"),"res-pob":t("pop-val")+"/"+t("max-pop-val"),"age-indicator":t("age-val"),
         "mant-indicador":t("mant-val"),"ai-phase-bar":"☠ "+t("ai-phase-label"),"game-timer":t("timer-val")}[id];};
