@@ -345,9 +345,9 @@ body.fuente-dibujada,body.fuente-dibujada *{font-family:"Aethelgard Letras","Seg
   font-weight:400!important;font-style:normal!important;text-shadow:none!important;-webkit-text-stroke:0!important;font-synthesis:none;}
 body.fuente-dibujada :is(.po-titulo,.menu-titulo,.repe-titulo,#end-title,h1,h2){font-family:"Aethelgard Titulos","Aethelgard Letras","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif!important;}
 /* ── barra de arriba DIBUJADA (hud_arriba.png, 833x129): cada número va en su hueco, en píxeles del PNG ── */
-/* ── barra de arriba DIBUJADA (hud_arriba_barra.png, 965x44, dibujada sobre un ancho de 1000): cada cosa va en su tramo, en píxeles del dibujo ── */
+/* ── barra de arriba DIBUJADA (hud_arriba_barra.png, 930x44: la punta derecha es la izquierda dada vuelta, así queda simétrica; dibujada sobre un ancho de 1000): cada cosa va en su tramo, en píxeles del dibujo ── */
 #top-bar.con-arte{display:block!important;left:0!important;width:1000px;height:120px;padding:0!important;border:none!important;
-  background:var(--barra-arriba) no-repeat 35px 0/965px 44px!important;image-rendering:pixelated;
+  background:var(--barra-arriba) no-repeat 35px 0/930px 44px!important;image-rendering:pixelated;
   transform:scale(var(--kt,1.366))!important;transform-origin:0 0;pointer-events:none;box-shadow:none!important;}
 #top-bar.con-arte>#tb-izq,#top-bar.con-arte>#tb-der,#top-bar.con-arte>#tb-centro{display:contents!important;}
 #top-bar.con-arte .res-sep,#top-bar.con-arte #game-timer .ico{display:none!important;}
@@ -358,18 +358,19 @@ body.fuente-dibujada :is(.po-titulo,.menu-titulo,.repe-titulo,#end-title,h1,h2){
 #top-bar.con-arte #res-metal{left:186px;top:2px;width:164px;height:22px;font-size:15px;}
 #top-bar.con-arte #res-pob  {left:356px;top:1px;width:150px;height:20px;font-size:15px;gap:2px;}
 #top-bar.con-arte #age-indicator{left:510px;top:1px;width:190px;height:20px;font-size:12px;}
-#top-bar.con-arte #mant-indicador{left:706px;top:2px;width:124px;height:24px;}
+#top-bar.con-arte #mant-indicador{left:706px;top:2px;width:110px;height:24px;}
 #top-bar.con-arte #mant-indicador #mant-val{font-size:10px;white-space:normal;}
 #top-bar.con-arte #ai-phase-bar{left:360px;top:22px;width:104px;height:20px;font-size:9px;gap:3px;}
 #top-bar.con-arte #game-timer{left:592px;top:22px;width:108px;height:20px;font-size:12px;}
 #top-bar.con-arte button{top:2px;width:30px;height:22px;padding:0!important;font-size:13px!important;background:rgba(28,38,54,.55)!important;border:1px solid #1c2636!important;border-radius:3px;}
-#top-bar.con-arte #btn-arbol{left:920px;} #top-bar.con-arte #btn-opciones{left:956px;}
+#top-bar.con-arte #btn-arbol{left:868px;} #top-bar.con-arte #btn-opciones{left:904px;}
 #top-bar.con-arte button:hover{background:rgba(28,38,54,.85)!important;}
 /* el reloj: tu disco de Día/Noche gira detrás de tu arco (con el cronómetro arriba), colgando del tramo del medio */
 #top-bar.con-arte #reloj-dia{left:467px;top:31px;width:123px;height:74px;transform:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));pointer-events:auto;}
 /* la luz roja del tramo de la izquierda: se prende cuando algo tuyo está bajo ataque */
 #luz-roja{position:absolute;left:121px;top:26px;width:19px;height:13px;background:var(--luz-roja) no-repeat 0 0/100% 100%;image-rendering:pixelated;opacity:0;pointer-events:auto;}
-#luz-roja.prendida{opacity:1;filter:drop-shadow(0 0 3px #ff2a2a) drop-shadow(0 0 6px rgba(255,40,40,.7));}
+#luz-roja-der{position:absolute;left:860px;top:26px;width:19px;height:13px;background:var(--luz-roja-der) no-repeat 0 0/100% 100%;image-rendering:pixelated;opacity:0;pointer-events:auto;}
+#luz-roja-der.prendida,#luz-roja.prendida{opacity:1;filter:drop-shadow(0 0 3px #ff2a2a) drop-shadow(0 0 6px rgba(255,40,40,.7));}
 /* con la barra dibujada, el héroe y los avisos bajan para no quedar debajo de ella */
 body.barra-dibujada #hero-icon{top:calc(var(--kt,1.366) * 46px + 4px);}
 body.barra-dibujada #alert-box{top:calc(var(--kt,1.366) * 46px + 70px);}
@@ -3822,7 +3823,8 @@ applyStaticButtonIcons();
     const tb=document.getElementById("top-bar");
     const img=new Image();img.onload=()=>{tb.classList.add("con-arte");document.body.classList.add("barra-dibujada");};img.src=rutaArte(ARTE_HUD.barra_arriba);
     document.documentElement.style.setProperty("--luz-roja",`url('${rutaArte("luz_roja_prendida.png")}')`);
-    const luz=document.createElement("div");luz.id="luz-roja";luz.dataset.tip="🔴 Se prende cuando algo tuyo está bajo ataque";tb.appendChild(luz);
+    document.documentElement.style.setProperty("--luz-roja-der",`url('${rutaArte("luz_roja_prendida_der.png")}')`);
+    for(const id of ["luz-roja","luz-roja-der"]){const luz=document.createElement("div");luz.id=id;luz.dataset.tip="🔴 Se prende cuando algo tuyo está bajo ataque";tb.appendChild(luz);}
     const escala=()=>document.documentElement.style.setProperty("--kt",(window.innerWidth/1000).toFixed(4)); // tu barra está dibujada sobre un ancho de 1000
     escala();window.addEventListener("resize",escala);
   }
@@ -5788,10 +5790,10 @@ function dibujarDiseno(cv,cur){
 // ── la luz roja de la barra de arriba: parpadea cuando algo tuyo está bajo ataque ──
 let _luzHasta=0,_luzTimer=null;
 function prenderLuzRoja(){
-  const l=document.getElementById("luz-roja");if(!l)return;
+  const ls=[document.getElementById("luz-roja"),document.getElementById("luz-roja-der")].filter(Boolean);if(!ls.length)return;
   _luzHasta=performance.now()+4000;if(_luzTimer)return;
-  l.classList.add("prendida");
-  _luzTimer=setInterval(()=>{if(performance.now()>_luzHasta){l.classList.remove("prendida");clearInterval(_luzTimer);_luzTimer=null;return;}l.classList.toggle("prendida");},330);
+  ls.forEach(l=>l.classList.add("prendida"));
+  _luzTimer=setInterval(()=>{if(performance.now()>_luzHasta){ls.forEach(l=>l.classList.remove("prendida"));clearInterval(_luzTimer);_luzTimer=null;return;}ls.forEach(l=>l.classList.toggle("prendida"));},330);
 }
 // ── el foco del panel: parpadea un rato cada vez que sale un aviso ──
 let focoHUD=null,_focoHasta=0,_focoTimer=null;
