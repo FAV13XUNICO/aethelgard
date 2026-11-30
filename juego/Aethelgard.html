@@ -216,7 +216,7 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 .ico-rendimiento{background-image:var(--ico-rendimiento);}
 .ico-pausa{background-image:var(--ico-pausa);} .ico-continuar{background-image:var(--ico-continuar);} .ico-ajustes{background-image:var(--ico-ajustes);}
 .ico-salir{background-image:var(--ico-salir);} .ico-sonido{background-image:var(--ico-sonido);} .ico-graficos{background-image:var(--ico-graficos);}
-.ico-juego{background-image:var(--ico-juego);} .ico-reloj{background-image:var(--ico-reloj);}
+.ico-juego{background-image:var(--ico-juego);} .ico-arbol{background-image:var(--ico-arbol);} .ico-reloj{background-image:var(--ico-reloj);}
 .ico-unidad{width:70%;height:70%;object-fit:contain;image-rendering:pixelated;position:relative;z-index:2;}
 .gi-ico .ico-unidad{width:100%;height:100%;}
 /* ── tus botones largos: gris normal · verde elegido/encendido · rojo apagado ── */
@@ -839,7 +839,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
   <div class="res-sep"></div>
   <div id="ai-phase-bar"><span class="emoji-barra">☠️ </span><span class="ia-txt">IA: </span><span id="ai-phase-label">Inicio</span></div>
   <div class="res-sep"></div>
-  <button id="btn-arbol" title="Árbol tecnológico" onclick="toggleTechTree()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;">🌳</button>
+  <button id="btn-arbol" title="Árbol tecnológico" onclick="toggleTechTree()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;"><span class="ico ico-arbol" style="width:18px;height:18px;vertical-align:middle;"></span></button>
   <button id="btn-opciones" onclick="toggleIngameOptions()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;" title="Opciones (F10)"><span class="ico ico-ajustes" style="width:16px;height:16px;vertical-align:middle;"></span></button>
  </div>
 </div>
@@ -1045,8 +1045,9 @@ const ARTE_UNIDADES={
   heroe:         {idle:  {sheet:"aeon_thraze-sheet.png",fila:0,count:6,frameW:100,frameH:100,fps:7,drawW:100,offY:25,offX:8},
                   walk:  {sheet:"aeon_thraze-sheet.png",fila:1,count:9,frameW:100,frameH:100,fps:11,drawW:100,offY:19,offX:8},
                   attack:{sheet:"aeon_thraze-sheet.png",fila:2,count:7,frameW:100,frameH:100,fps:14,disparoEn:3,drawW:100,offY:25,offX:9}},   // (filas: quieto · caminando · atacando)   // Aeon Thraze (héroe)
-  obrero:        {idle:{sheet:"obrero_png_profe.png",count:5,fps:6,drawW:84,offY:23,offX:-2},
-                  work:{sheet:"obrero_trabajando_alien.png",count:10,fps:12,drawW:84,offY:21,offX:-1}},   // Dron Constructor (work = talando / reparando)
+  obrero:        {idle:{sheet:"dron_constructor-sheet.png",fila:0,count:5,frameW:100,frameH:100,fps:6,drawW:84,offY:23,offX:-2},
+                  work:{sheet:"dron_constructor-sheet.png",fila:1,count:10,frameW:100,frameH:100,fps:12,drawW:84,offY:21,offX:-1},
+                  walk:{sheet:"dron_constructor-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:10,drawW:84,offY:23,offX:-2}},   // Dron Constructor (filas: quieto · trabajando (talando/reparando) · caminando)
   // un PNG por unidad: cada FILA es una animación (fila:0 = la de arriba). frameW/frameH = tamaño de un cuadro.
   soldado:       {idle:  {sheet:"centinela_plasma-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:8,drawW:70,offY:3,offX:-4},
                   attack:{sheet:"centinela_plasma-sheet.png",fila:1,count:6,frameW:100,frameH:100,fps:14,disparoEn:2,drawW:70,offY:6,offX:-7}},   // Centinela de Plasma (fila 0 quieto, fila 1 espadazo)
@@ -1097,7 +1098,8 @@ const ARTE_UNIDADES={
               walk:  {sheet:"slime_blindado-sheet.png",fila:1,count:4,frameW:100,frameH:100,fps:8,drawW:90,offY:10,offX:-5},
               attack:{sheet:"slime_blindado-sheet.png",fila:2,count:6,frameW:100,frameH:100,fps:12,disparoEn:3,drawW:90,offY:10,offX:-2}},   // Slime Blindado (filas: quieto · caminando · atacando)
   ogro_jefe: {idle:{sheet:"titan_de_la_jungla-sheet.png",fila:0,count:4,frameW:120,frameH:120,fps:5,drawW:150,offY:30,offX:-1},
-              walk:{sheet:"titan_de_la_jungla-sheet.png",fila:1,count:5,frameW:120,frameH:120,fps:8,drawW:150,offY:30,offX:8},sombra:"grande"},   // Titán Obeso (jefe neutral; cuadros de 120×120; filas: quieto · caminando)
+              walk:{sheet:"titan_de_la_jungla-sheet.png",fila:1,count:5,frameW:120,frameH:120,fps:8,drawW:150,offY:30,offX:8},
+              attack:{sheet:"titan_de_la_jungla-sheet.png",fila:2,count:9,frameW:120,frameH:120,fps:13,disparoEn:5,drawW:150,offY:30,offX:2},sombra:"grande"},   // Titán Obeso (jefe neutral; cuadros de 120×120; filas: quieto · caminando)
 };
 
 // Edificios: se apoyan sobre su huella. drawW por defecto = ancho de la huella.
@@ -1209,7 +1211,7 @@ const ARTE_INTERFAZ={
 // La clave es la casilla de ARTE_UNIDADES de quien dispara. Mismos 3 formatos.
 // girar:true = el dibujo se gira hacia donde vuela (en el PNG apunta hacia ARRIBA, salvo que digas apunta:"derecha" o "izquierda").
 const ARTE_PROYECTILES={
-  enemigo_cazador: "",   // disparo del Francotirador (si queda vacío, es la bolita de color de siempre)
+  enemigo_cazador: {sheet:"bola_plasma-sheet.png",count:3,fps:12,drawW:56},   // Francotirador (el disparador astronauta): bola de plasma amarilla
   fusilero:        {sheet:"flecha_alien-sheet.png",count:5,fps:12,drawW:90,girar:true,apunta:"derecha"},   // Emisor de Pulso: la flecha alien en llamas
   torre:           {sheet:"rayo_plasma.png",count:1,drawW:16,girar:true},   // Torreta de Plasma (tuya)
   torre_enemigo:   {sheet:"misil_torreta.png",count:1,drawW:40,girar:true,  // Torreta de Defensa (misil)
@@ -2111,7 +2113,7 @@ function refrescarEnciclopedia(){
 }
 
 // ── TUS ÍCONOS Y MARCOS ──
-const ARTE_ICONOS={mineral:"icono_mineral.png",metal:"icono_metal.png",vida:"icono_vida.png",dano:"icono_dano.png",rendimiento:"icono_rendimiento.png",
+const ARTE_ICONOS={mineral:"icono_mineral.png",metal:"icono_metal.png",poblacion:"icono_poblacion.png",nucleo:"icono_nucleo.png",arbol:"icono_arbol.png",vida:"icono_vida.png",dano:"icono_dano.png",rendimiento:"icono_rendimiento.png",
   // menús: pausa, continuar, ajustes, salir, sonido, gráficos, juego (controles) y el reloj de la partida
   pausa:"icono_pausa.png",continuar:"icono_continuar.png",ajustes:"icono_ajustes.png",salir:"icono_salir.png",
   sonido:"icono_sonido.png",graficos:"icono_graficos.png",juego:"icono_juego.png",reloj:"icono_reloj.png",
@@ -3870,23 +3872,23 @@ applyStaticButtonIcons();
       "mant-indicador":[709,3,103,20],"ai-phase-bar":[362,24,104,17],"game-timer":[594,24,106,17],"btn-arbol":[868,3,30,20],"btn-opciones":[904,3,30,20]};
     // Los textos se escriben con tus letras en un lienzo chiquito (1 píxel de la letra = 1 píxel) y ese
     // lienzo se agranda "a lo píxel" hasta llenar su caja: grandes, nítidos y sin pasar las líneas.
-    const TB_ICONO={"res-oro":"mineral","res-metal":"metal","game-timer":"reloj"};
+    const TB_ICONO={"res-oro":"mineral","res-metal":"metal","game-timer":"reloj","res-pob":"poblacion","age-indicator":"nucleo"};
     const tbTexto=id=>{const t=x=>(document.getElementById(x)||{}).textContent||"";
-      return {"res-oro":t("gold-val"),"res-metal":t("lumber-val"),"res-pob":"👥 "+t("pop-val")+"/"+t("max-pop-val"),"age-indicator":"🏛 "+t("age-val"),
+      return {"res-oro":t("gold-val"),"res-metal":t("lumber-val"),"res-pob":t("pop-val")+"/"+t("max-pop-val"),"age-indicator":t("age-val"),
         "mant-indicador":t("mant-val"),"ai-phase-bar":"☠ "+t("ai-phase-label"),"game-timer":t("timer-val")}[id];};
     const pintarTextosBarra=()=>{
       if(!tb.classList.contains("con-arte"))return;
-      for(const id of Object.keys(TB_ICONO).concat(["res-pob","age-indicator","mant-indicador","ai-phase-bar"])){
+      for(const id of Object.keys(TB_ICONO).concat(["mant-indicador","ai-phase-bar"])){
         const el=document.getElementById(id);if(!el)continue;
         let cv=el.querySelector(".tb-lienzo");if(!cv){cv=document.createElement("canvas");cv.className="tb-lienzo";el.appendChild(cv);}
         const txt=tbTexto(id),ico=TB_ICONO[id]&&ARTE_ICONOS[TB_ICONO[id]]?getAnimImg(ARTE_ICONOS[TB_ICONO[id]]):null;
         const clave=txt+"|"+(fuenteDibujadaLista?1:0)+"|"+(imgLista(ico)?1:0)+"|"+el.style.width+el.style.height;
         if(cv._clave===clave)continue;cv._clave=clave;
         const g=cv.getContext("2d"),F=`14.2857px "Aethelgard Letras","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-        g.font=F;const tw=Math.ceil(g.measureText(txt).width),iw=imgLista(ico)?18:0,gap=iw?3:0,H=21;
+        g.font=F;const tw=Math.ceil(g.measureText(txt).width),iw=imgLista(ico)?Math.round(18*ico.naturalWidth/ico.naturalHeight):0,gap=iw?3:0,H=21;
         cv.width=Math.max(1,iw+gap+tw+1);cv.height=H;
         g.font=F;g.textBaseline="alphabetic";g.fillStyle="#fff";g.imageSmoothingEnabled=false;
-        if(iw)g.drawImage(ico,0,Math.round((H-18)/2),18,18);
+        if(iw)g.drawImage(ico,0,Math.round((H-18)/2),iw,18);
         g.fillText(txt,iw+gap,17);
         // recortar a lo que tiene dibujo (así las letras llenan la caja de verdad)
         let y0=H,y1=-1;try{const d=g.getImageData(0,0,cv.width,H).data;for(let y=0;y<H;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4+3]>20){if(y<y0)y0=y;if(y>y1)y1=y;}}catch(e){y0=0;y1=H-1;}
