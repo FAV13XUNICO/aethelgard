@@ -1373,6 +1373,7 @@ const SONIDOS={
   estatica: {archivo:"estatica.mp3", vol:0.45}, // el retrato cambia de unidad (estática de TV)
   reparar:  {archivo:"reparar.mp3",  vol:0.40}, // un obrero reparando (solo si se ve en pantalla)
   compra:   {archivo:"compra.mp3",   vol:0.70}, // compras un objeto en la tienda
+  compuertas:{archivo:"compuertas.mp3",vol:0.80}, // las compuertas de la pantalla de carga se cierran al empezar la partida
 };
 const MUSICA_MENU_REPETIR=false;   // true = el tema del menú vuelve a empezar al terminar
 const MUSICA_MENU_TROMPETA=12.54;  // segundo del tema del menú donde entran las trompetas: la intro se estira para que
@@ -2204,7 +2205,7 @@ function pantallaCarga(alTerminar,alCerrar){
     void pc.offsetWidth;
   }
   pc.classList.add("activa");
-  if(usaPuertas){requestAnimationFrame(()=>requestAnimationFrame(()=>pc.classList.add("cerrada")));setTimeout(()=>{if(alCerrar)alCerrar();},520);}
+  if(usaPuertas){requestAnimationFrame(()=>requestAnimationFrame(()=>{pc.classList.add("cerrada");sonarEfecto("compuertas");/* el golpe del sonido cae justo cuando se juntan (a ~0,5 s) */}));setTimeout(()=>{if(alCerrar)alCerrar();},520);}
   else if(alCerrar)alCerrar();
   {const t2=document.getElementById("carga-texto2");if(t2)t2.textContent="";}
   {const c=CONSEJOS[Math.floor(Math.random()*CONSEJOS.length)]||"";document.getElementById("carga-texto").textContent=c;const t2=document.getElementById("carga-texto2");if(t2)t2.textContent=c;}
