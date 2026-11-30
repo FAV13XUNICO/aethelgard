@@ -1047,7 +1047,11 @@ const ARTE_UNIDADES={
                   attack:{sheet:"aeon_thraze-sheet.png",fila:2,count:7,frameW:100,frameH:100,fps:14,disparoEn:3,drawW:100,offY:25,offX:9}},   // (filas: quieto · caminando · atacando)   // Aeon Thraze (héroe)
   obrero:        {idle:{sheet:"dron_constructor-sheet.png",fila:0,count:5,frameW:100,frameH:100,fps:6,drawW:84,offY:23,offX:-2},
                   work:{sheet:"dron_constructor-sheet.png",fila:1,count:10,frameW:100,frameH:100,fps:12,drawW:84,offY:21,offX:-1},
-                  walk:{sheet:"dron_constructor-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:10,drawW:84,offY:23,offX:-2}},   // Dron Constructor (filas: quieto · trabajando (talando/reparando) · caminando)
+                  walk:{sheet:"dron_constructor-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:10,drawW:84,offY:23,offX:-2},
+                  // con la bolsa (mientras lleva cristal o metal encima)
+                  idle_carga:{sheet:"dron_constructor-sheet.png",fila:3,count:5,frameW:100,frameH:100,fps:6,drawW:84,offY:23,offX:-2},
+                  walk_carga:{sheet:"dron_constructor-sheet.png",fila:4,count:5,frameW:100,frameH:100,fps:10,drawW:84,offY:23,offX:-2},
+                  work_carga:{sheet:"dron_constructor-sheet.png",fila:5,count:10,frameW:100,frameH:100,fps:12,drawW:84,offY:21,offX:-1}},   // Dron Constructor (filas: quieto · trabajando · caminando · y las 3 con la bolsa)
   // un PNG por unidad: cada FILA es una animación (fila:0 = la de arriba). frameW/frameH = tamaño de un cuadro.
   soldado:       {idle:  {sheet:"centinela_plasma-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:8,drawW:70,offY:3,offX:-4},
                   attack:{sheet:"centinela_plasma-sheet.png",fila:1,count:6,frameW:100,frameH:100,fps:14,disparoEn:2,drawW:70,offY:6,offX:-7}},   // Centinela de Plasma (fila 0 quieto, fila 1 espadazo)
@@ -3670,7 +3674,7 @@ function artClips(key){
   if(typeof e==="string"&&e)r={idle:{sheet:e,count:1}};
   else if(e&&typeof e==="object"){
     if(e.sheet)r={idle:e};
-    else if(e.idle||e.walk||e.attack||e.work||e.habilidad)r={idle:e.idle||null,walk:e.walk||null,attack:e.attack||null,work:e.work||null,habilidad:e.habilidad||null,taladro:e.taladro||null};
+    else if(e.idle||e.walk||e.attack||e.work||e.habilidad)r={idle:e.idle||null,walk:e.walk||null,attack:e.attack||null,work:e.work||null,habilidad:e.habilidad||null,taladro:e.taladro||null,idle_carga:e.idle_carga||null,walk_carga:e.walk_carga||null,work_carga:e.work_carga||null};
     if(r)r.entrada=e;
   }
   return _clips[key]=r;
@@ -3763,6 +3767,8 @@ function getAnimFrame(u){
   const anim=artClips(u.spriteKey||u.animKey);
   if(!anim)return null;
   let clip=(u.animState==="habilidad"&&anim.habilidad)?anim.habilidad:(u.animState==="attack"&&anim.attack)?anim.attack:(u.animState==="work"&&anim.work)?anim.work:(u.animState==="walk")?(anim.walk||anim.idle):(anim.idle||anim.walk);
+  // el obrero con recurso encima usa sus animaciones con la bolsa
+  if(u.carrying>0&&!u.hidden){const alt=clip===anim.work?anim.work_carga:clip===anim.walk?anim.walk_carga:clip===anim.idle?anim.idle_carga:null;if(alt&&alt.sheet)clip=alt;}
   if(!clip||!clip.sheet)return null;
   let img=getAnimImg(clip.sheet);
   if(!imgLista(img)){
