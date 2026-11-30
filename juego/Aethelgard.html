@@ -7210,7 +7210,7 @@ function calcularReunionIA(){
   for(const c of r){const vx=c%PW,vy=(c/PW)|0;dist+=Math.hypot(vx-px,vy-py)*PC;px=vx;py=vy;if(dist>=650)break;}
   aiRallyX=px*PC;aiRallyY=py*PC;
 }
-function tareaEspecialIA(en){return en._creep||en._huye||en._retirada||en._acoso||en._patrulla||en._curarse||en._objIA==="defensa";}
+function tareaEspecialIA(en){return en._creep||en._huye||en._retirada||en._acoso||en._patrulla||en._curarse||en._objIA==="defensa"||en._objIA==="cazar";}
 function ordenarReservaIA(radio){
   let i=0;
   for(const en of enemies){
@@ -7541,9 +7541,74 @@ function centroDe(lista){return {x:lista.reduce((a,u)=>a+u.x,0)/lista.length,y:l
 // A dónde ataca la oleada: primero al ejército del jugador si está cerca; si no,
 // al edificio del jugador más cercano (así destruye expansiones y torres antes
 // de llegar a la base, en vez de ir siempre derecho al Núcleo).
+// ¿Atacar ya? En Fácil: apenas junta la oleada. En Normal y Difícil compara fuerzas como un
+// jugador: no se tira de cabeza contra un ejército más fuerte, aprovecha cuando te ve débil
+// y cuando tu ejército se fue lejos de tu base.
+function listaParaAtacarIA(){
+  const tropas=tropasIA().filter(e=>!e._huye&&!e._curarse),n=tropas.length,ola=aiWaveSize();
+  if(!perfilIA().micro)return n>=ola;
+  const voss=enemies.find(e=>e.isHero&&!e._huye);
+  const fIA=fuerzaDe(voss?tropas.concat([voss]):tropas,false);
+  const tuyos=soldiers.filter(s=>s.hp>0);
+  const fJ=fuerzaDe(tuyos,true)+structures.filter(t=>t.team==="player"&&t.type==="tower"&&!t.isUnderConstruction).length*60;
+  const lleno=aiPop>=aiMaxPop-1;
+  if(n>=ola&&fIA>=fJ*0.9)return true;                    // oleada completa y pareja o mejor
+  if(n>=Math.ceil(ola*0.6)&&fIA>=fJ*1.6)return true;     // te ve débil: no espera a juntar todo
+  const pb=getPlayerBase();
+  if(pb&&tuyos.length&&n>=Math.ceil(ola*0.5)){            // tu ejército se fue lejos de tu casa
+    const c=centroDe(tuyos);if(Math.hypot(c.x-(pb.x+pb.size/2),c.y-(pb.y+pb.size/2))>1500)return true;
+  }
+  // si eres mucho más fuerte, espera y crece (mientras tanto su economía mejora y expande),
+  // pero no para siempre: con el doble de oleada, la población llena o 4 minutos esperando, sale igual
+  if(n<ola){listaParaAtacarIA.desde=null;return false;}
+  if(listaParaAtacarIA.desde==null)listaParaAtacarIA.desde=gameTime;
+  if(n>=Math.ceil(ola*2.2)&&fIA>=fJ*0.7)return true;
+  if(lleno&&fIA>=fJ*0.85)return true;   // tope de población: sale si está casi parejo
+  if(gameTime-listaParaAtacarIA.desde>240){listaParaAtacarIA.desde=null;return true;}
+  return false;
+}
+// Una incursión chica (1 o 2 tropas tuyas en su base, en sus minas o sobre sus ingenieros):
+// en vez de llamar a todo el ejército, manda un grupo del triple de tamaño a cazarla.
+function respuestaIncursionIA(){
+  if(!perfilIA().micro)return;
+  const suyos=structures.filter(st=>st.team==="enemy");
+  const intrusos=soldiers.filter(su=>su.hp>0&&(suyos.some(st=>Math.hypot(su.x-(st.x+st.size/2),su.y-(st.y+st.size/2))<650)||aiWorkers.some(w=>!w.hidden&&Math.hypot(su.x-w.x,su.y-w.y)<350)));
+  for(const en of enemies)if(en._objIA==="cazar"&&(!intrusos.length||!en._ruta||!en._ruta.length)&&!soldiers.some(su=>Math.hypot(su.x-en.x,su.y-en.y)<350))en._objIA=null;
+  if(!intrusos.length||intrusos.length>=4)return;
+  const c=centroDe(intrusos);
+  const yaVan=enemies.filter(e=>e._objIA==="cazar").length,falta=Math.max(2,intrusos.length*3)-yaVan;
+  if(falta<=0)return;
+  const libres=enemies.filter(e=>!e.isHero&&!tareaEspecialIA(e)&&e._objIA!=="cazar"&&!(aiOleada&&aiPhase==="attack")&&e.hp>e.maxHp*0.5)
+    .sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y)).slice(0,falta);
+  for(const e of libres){setUnitDestination(e,c.x+Math.random()*50-25,c.y+Math.random()*50-25);e._objIA="cazar";}
+}
 function objetivoAtaqueIA(c){
   const cerca=soldiers.filter(s=>Math.hypot(s.x-c.x,s.y-c.y)<700);
   if(cerca.length>=3)return {tipo:"ejercito",...centroDe(cerca)};
+  if(perfilIA().apunta>0){
+    // sin tu ejército cerca: pega donde más duele y menos lo defienden
+    //  · tus obreros minando, si tu ejército está lejos de ellos (te corta la economía)
+    //  · si no, el edificio que convenga: los Generadores y las expansiones antes que lo que está
+    //    protegido por torretas (cada torreta cerca lo hace mucho menos atractivo)
+    const ej=soldiers.filter(s=>s.hp>0);
+    const m=minaDelJugador();
+    let mejor=null,mp=Infinity;
+    if(m&&!ej.some(s=>Math.hypot(s.x-m.x,s.y-m.y)<550)){mp=Math.hypot(m.x-c.x,m.y-c.y)-350;mejor={tipo:"mina",ref:m,x:m.x,y:m.y+80};}
+    const torres=structures.filter(t=>t.team==="player"&&t.type==="tower"&&!t.isUnderConstruction);
+    for(const st of structures){
+      if(st.team!=="player")continue;
+      const sx=st.x+st.size/2,sy=st.y+st.size/2;
+      let p=Math.hypot(sx-c.x,sy-c.y);
+      p+=torres.filter(t=>t!==st&&Math.hypot(t.x+t.size/2-sx,t.y+t.size/2-sy)<260).length*300;
+      if(st.type==="tower")p+=200;
+      if(st.type==="farm")p-=150;                                  // sin Generadores no puedes entrenar más
+      if(st.type==="base"&&st!==getPlayerBase())p-=200;           // las expansiones, menos defendidas
+      if(st.isUnderConstruction)p-=120;
+      p+=ej.filter(s=>Math.hypot(s.x-sx,s.y-sy)<450).length*120;   // donde está tu ejército, menos
+      if(p<mp){mp=p;mejor={tipo:"edificio",ref:st,x:sx,y:sy};}
+    }
+    if(mejor)return mejor;
+  }
   let mejor=null,md=Infinity;
   for(const st of structures){if(st.team!=="player")continue;const d=Math.hypot(st.x+st.size/2-c.x,st.y+st.size/2-c.y);if(d<md){md=d;mejor=st;}}
   if(mejor)return {tipo:"edificio",ref:mejor,x:mejor.x+mejor.size/2,y:mejor.y+mejor.size/2};
@@ -7611,9 +7676,16 @@ function amenazaBaseIA(){
 }
 // La IA elige a quién pegarle: prefiere al héroe herido, a las unidades de apoyo
 // (las que curan) y a las que están por morir; y no cambia de objetivo a cada rato.
+let _focoIA=new Map();   // cuántas tropas de la IA le están pegando a cada unidad tuya (se cuenta en cada cuadro)
 function puntajeObjetivoIA(en,s,d){
   const k=perfilIA().apunta;   // 0 en Fácil: le pega al que tenga más cerca
   let p=d;
+  // FUEGO CONCENTRADO: si otros ya le pegan a ese, mejor sumarse (muere antes y deja de pegar)
+  const otros=(_focoIA.get(s)||0)-(en._foco===s?1:0);if(otros>0)p-=Math.min(3,otros)*35*k;
+  // REMATAR: al que le queda poca vida (en números), aunque sea grande
+  p-=(1-Math.min(1,s.hp/220))*70*k;
+  // los que pegan desde lejos son blandos y peligrosos: primero ellos
+  if(s.subType==="range")p-=40*k;
   if(s===hero&&s.hp<s.maxHp*0.5)p-=150*k;
   if(["Unidad de Nanoreparación","Manipuladora Cuántica","Disruptor de Escudos"].includes(s.name))p-=100*k;
   p-=100*(1-s.hp/s.maxHp)*k;
@@ -8058,8 +8130,9 @@ function processAI(dt){
       if(bar.queue.length<3&&aiPop<aiMaxPop&&enemies.length<aiWaveSize()+2&&aiTimer%Math.floor(100/spd)===0)entrenarIA(bar); // no acumula más que la oleada mientras espera el primer ataque
     }
     if(aiTimer%120===0)ordenarReservaIA(60);
-    if(aiBarracksList.length>0&&tropasIA().length>=aiWaveSize()&&gameTime>=Math.max(60,perfilIA().aiStartDelay+pazExtra)+120&&aiTimer%500===0)aiPhase="attack"; // el primer ataque no llega antes de aiStartDelay+120 s (fácil 5:00, normal 4:00, difícil 3:00)
+    if(aiBarracksList.length>0&&listaParaAtacarIA()&&gameTime>=Math.max(60,perfilIA().aiStartDelay+pazExtra)+120&&aiTimer%500===0)aiPhase="attack"; // el primer ataque no llega antes de aiStartDelay+120 s (fácil 5:00, normal 4:00, difícil 3:00)
   }
+  if(aiTimer%30===20&&aiPhase!=="defend")respuestaIncursionIA();
   // ── DEFENSA: si el jugador ataca la base, todas las tropas vuelven a defender ──
   if(aiTimer%30===0){
     const amenaza=amenazaBaseIA();
@@ -8112,7 +8185,7 @@ function processAI(dt){
     // reagrupa en el punto de reunión y vuelve a atacar cuando junta una oleada
     if(aiTimer%120===0)ordenarReservaIA(60);
     if(aiAttackCooldown>0)aiAttackCooldown--;
-    else if(tropasIA().filter(e=>!e._huye).length>=aiWaveSize()){aiPhase="attack";aiOleada=null;}
+    else if(listaParaAtacarIA()){aiPhase="attack";aiOleada=null;}
   }
 
   // ── MAESTRO DE ESPADAS: la IA lo trata como su unidad de ataque más importante ──
@@ -8366,6 +8439,8 @@ function update(dt){
   }
 
   // enemies
+  _focoIA.clear();for(const e of enemies)if(e._foco&&e._foco.hp>0)_focoIA.set(e._foco,(_focoIA.get(e._foco)||0)+1);
+  const microIA=perfilIA().micro;
   for(let en of enemies){
     if(en.hitFlash>0)en.hitFlash--;
     if(en.attackTimer>0)en.attackTimer--;
@@ -8397,14 +8472,17 @@ function update(dt){
       let mejorP=Infinity;
       for(let s of soldiers){if(s.invisible)continue;let d=Math.hypot(s.x-en.x,s.y-en.y);if(d>=400)continue;const p=puntajeObjetivoIA(en,s,d);if(p<mejorP){mejorP=p;md=d;tgt=s;}}
       if(tgt)en._foco=tgt;
-      for(let w of workers){if(w.hidden)continue;let d=Math.hypot(w.x-en.x,w.y-en.y);if(d<350&&d<md){md=d;tgt=w;}}
+      if(!tgt||!microIA)for(let w of workers){if(w.hidden)continue;let d=Math.hypot(w.x-en.x,w.y-en.y);if(d<350&&d<md){md=d;tgt=w;}}
     } else {
       // Comportamiento estándar para Bruto/Cazador/Trol/Bestia: elige con puntaje
       // (héroe herido, unidades que curan y las que están por morir primero)
       let mejorP=Infinity;
       for(let s of soldiers){if(s.invisible)continue;let d=Math.hypot(s.x-en.x,s.y-en.y);if(d>=350)continue;const p=puntajeObjetivoIA(en,s,d);if(p<mejorP){mejorP=p;md=d;tgt=s;}}
       if(tgt)en._foco=tgt;
-      for(let w of workers){if(w.hidden)continue;let d=Math.hypot(w.x-en.x,w.y-en.y);if(d<300&&d<md){md=d;tgt=w;}}
+      if(en._acoso&&microIA){   // los acosadores vienen por tus obreros: a ellos primero
+        let mw=null,dw=Infinity;for(let w of workers){if(w.hidden)continue;const d=Math.hypot(w.x-en.x,w.y-en.y);if(d<300&&d<dw){dw=d;mw=w;}}
+        if(mw){tgt=mw;md=dw;}
+      } else if(!tgt||!microIA)for(let w of workers){if(w.hidden)continue;let d=Math.hypot(w.x-en.x,w.y-en.y);if(d<300&&d<md){md=d;tgt=w;}}
       if(!tgt)for(let str of structures){if(str.team==="player"){let d=Math.hypot(en.x-(str.x+str.size/2),en.y-(str.y+str.size/2));if(d<450&&d<md){md=d;tgt=str;}}}
     }
     if(!tgt&&en._creep)for(const n of neutralUnits){ // limpiando un campamento: su objetivo, o los neutrales que los atacan en el camino
@@ -8550,7 +8628,10 @@ function update(dt){
         }
       }
       else if(en.type==="range"){
-        if(distA(en,tgt)>en.range){irHacia(en,tx,ty,en.speed);}
+        let amenaza=null;
+        if(microIA&&en.attackTimer>6){let dm=95;for(const s of soldiers){if(s.hp<=0||s.subType==="range")continue;const d=Math.hypot(s.x-en.x,s.y-en.y);if(d<dm){dm=d;amenaza=s;}}}
+        if(amenaza){const d=Math.hypot(amenaza.x-en.x,amenaza.y-en.y)||1;irHacia(en,en.x+(en.x-amenaza.x)/d*60,en.y+(en.y-amenaza.y)/d*60,en.speed);}
+        else if(distA(en,tgt)>en.range){irHacia(en,tx,ty,en.speed);}
         else if(en.attackTimer<=0){projectiles.push({x:en.x,y:en.y,target:tgt,speed:4,damage:en.damage,color:"#cc44ff",owner:en});en.attackTimer=en.attackCooldown||65;}
       }
       // ── MELEE GENÉRICO (Trol) ──
