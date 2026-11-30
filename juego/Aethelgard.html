@@ -345,30 +345,34 @@ body.fuente-dibujada,body.fuente-dibujada *{font-family:"Aethelgard Letras","Seg
   font-weight:400!important;font-style:normal!important;text-shadow:none!important;-webkit-text-stroke:0!important;font-synthesis:none;}
 body.fuente-dibujada :is(.po-titulo,.menu-titulo,.repe-titulo,#end-title,h1,h2){font-family:"Aethelgard Titulos","Aethelgard Letras","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif!important;}
 /* ── barra de arriba DIBUJADA (hud_arriba.png, 833x129): cada número va en su hueco, en píxeles del PNG ── */
-#top-bar.con-arte{display:block!important;width:833px;height:129px;padding:0!important;border:none!important;
-  background:var(--barra-arriba) no-repeat 0 0/100% 100%!important;image-rendering:pixelated;
-  transform:translateX(-50%) scale(var(--kt,1.4));transform-origin:50% 0;pointer-events:none;box-shadow:none!important;}
+/* ── barra de arriba DIBUJADA (hud_arriba_barra.png, 965x44, dibujada sobre un ancho de 1000): cada cosa va en su tramo, en píxeles del dibujo ── */
+#top-bar.con-arte{display:block!important;left:0!important;width:1000px;height:120px;padding:0!important;border:none!important;
+  background:var(--barra-arriba) no-repeat 35px 0/965px 44px!important;image-rendering:pixelated;
+  transform:scale(var(--kt,1.366))!important;transform-origin:0 0;pointer-events:none;box-shadow:none!important;}
 #top-bar.con-arte>#tb-izq,#top-bar.con-arte>#tb-der,#top-bar.con-arte>#tb-centro{display:contents!important;}
-#top-bar.con-arte .res-sep,#top-bar.con-arte .ico-mineral,#top-bar.con-arte .ico-metal,#top-bar.con-arte #res-pob>span:first-child,#top-bar.con-arte .emoji-barra,#top-bar.con-arte #game-timer .ico{display:none!important;}
-#top-bar.con-arte .res-item,#top-bar.con-arte #game-timer,#top-bar.con-arte #ai-phase-bar,#top-bar.con-arte button{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;
-  color:#fff;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.3px;line-height:1.05;text-align:center;
-  text-shadow:1px 0 0 #1c2636,-1px 0 0 #1c2636,0 1px 0 #1c2636,0 -1px 0 #1c2636,1px 1px 0 #1c2636;}
-#top-bar.con-arte #res-oro  {left:56px; top:6px;width:70px; height:34px;font-size:15px;}
-#top-bar.con-arte #res-metal{left:178px;top:8px;width:86px; height:34px;font-size:15px;}
-#top-bar.con-arte #res-pob  {left:300px;top:8px;width:96px; height:34px;font-size:15px;gap:0;}
-#top-bar.con-arte #age-indicator{left:444px;top:4px;width:118px;height:34px;font-size:9.5px;}
-#top-bar.con-arte #age-indicator #age-val{white-space:normal;}
-#top-bar.con-arte #mant-indicador{left:568px;top:4px;width:106px;height:40px;}
-#top-bar.con-arte #mant-indicador #mant-val{font-size:9px;white-space:normal;text-shadow:inherit;}
-#top-bar.con-arte #game-timer{left:679px;top:4px;width:86px;height:20px;font-size:11px;}
-#top-bar.con-arte #ai-phase-bar{left:679px;top:23px;width:86px;height:22px;font-size:7.5px;color:#ffb0a0;gap:3px;}
-#top-bar.con-arte button{top:10px;width:26px;height:28px;padding:0!important;font-size:13px!important;background:rgba(28,38,54,.55)!important;border:1px solid #1c2636!important;border-radius:3px;}
-#top-bar.con-arte #btn-arbol{left:772px;} #top-bar.con-arte #btn-opciones{left:801px;}
+#top-bar.con-arte .res-sep,#top-bar.con-arte #game-timer .ico{display:none!important;}
+#top-bar.con-arte .res-item,#top-bar.con-arte #game-timer,#top-bar.con-arte #ai-phase-bar,#top-bar.con-arte button{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:5px;
+  color:#fff;line-height:1.05;text-align:center;}
+#top-bar.con-arte .ico-mineral,#top-bar.con-arte .ico-metal{width:18px;height:18px;}
+#top-bar.con-arte #res-oro  {left:64px; top:2px;width:116px;height:22px;font-size:15px;}
+#top-bar.con-arte #res-metal{left:186px;top:2px;width:164px;height:22px;font-size:15px;}
+#top-bar.con-arte #res-pob  {left:356px;top:1px;width:150px;height:20px;font-size:15px;gap:2px;}
+#top-bar.con-arte #age-indicator{left:510px;top:1px;width:190px;height:20px;font-size:12px;}
+#top-bar.con-arte #mant-indicador{left:706px;top:2px;width:124px;height:24px;}
+#top-bar.con-arte #mant-indicador #mant-val{font-size:10px;white-space:normal;}
+#top-bar.con-arte #ai-phase-bar{left:360px;top:22px;width:104px;height:20px;font-size:9px;gap:3px;}
+#top-bar.con-arte #game-timer{left:592px;top:22px;width:108px;height:20px;font-size:12px;}
+#top-bar.con-arte button{top:2px;width:30px;height:22px;padding:0!important;font-size:13px!important;background:rgba(28,38,54,.55)!important;border:1px solid #1c2636!important;border-radius:3px;}
+#top-bar.con-arte #btn-arbol{left:920px;} #top-bar.con-arte #btn-opciones{left:956px;}
 #top-bar.con-arte button:hover{background:rgba(28,38,54,.85)!important;}
-#top-bar.con-arte #reloj-dia{left:337px;top:40px;width:158px;height:64px;transform:none;filter:none;pointer-events:auto;}
+/* el reloj: tu disco de Día/Noche gira detrás de tu arco (con el cronómetro arriba), colgando del tramo del medio */
+#top-bar.con-arte #reloj-dia{left:467px;top:31px;width:123px;height:74px;transform:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));pointer-events:auto;}
+/* la luz roja del tramo de la izquierda: se prende cuando algo tuyo está bajo ataque */
+#luz-roja{position:absolute;left:121px;top:26px;width:19px;height:13px;background:var(--luz-roja) no-repeat 0 0/100% 100%;image-rendering:pixelated;opacity:0;pointer-events:auto;}
+#luz-roja.prendida{opacity:1;filter:drop-shadow(0 0 3px #ff2a2a) drop-shadow(0 0 6px rgba(255,40,40,.7));}
 /* con la barra dibujada, el héroe y los avisos bajan para no quedar debajo de ella */
-body.barra-dibujada #hero-icon{top:calc(var(--kt,1.4) * 52px);}
-body.barra-dibujada #alert-box{top:calc(var(--kt,1.4) * 52px + 70px);}
+body.barra-dibujada #hero-icon{top:calc(var(--kt,1.366) * 46px + 4px);}
+body.barra-dibujada #alert-box{top:calc(var(--kt,1.366) * 46px + 70px);}
 #ai-phase-bar{font-size:9px;color:#e08080;letter-spacing:.3px;text-shadow:0 0 6px rgba(200,64,64,.4);}
 
 /* ALERTS */
@@ -1230,9 +1234,9 @@ const ARTE_CURSORES={
 // ── HUD (paneles de la interfaz) ── Solo imagen fija; cada una se estira al
 // tamaño de su panel. Si queda vacía, se ve el diseño de siempre.
 const ARTE_HUD={
-  reloj_disco:   "",   // disco del reloj de día/noche (PNG CUADRADO que gira: mitad de arriba = DÍA con el sol, mitad de abajo = NOCHE con la luna)
-  reloj_marco:   "",   // marco del reloj (PNG de 176x96 que va encima: borde, rayitas y aguja). Si lo pones, no se dibuja la aguja de reemplazo
-  barra_arriba:  "hud_arriba.png",   // barra de arriba dibujada (833x129): ver BARRA_ZONAS para dónde va cada número
+  reloj_disco:   "reloj_disco.png",   // disco del reloj de día/noche (PNG CUADRADO que gira: mitad de arriba = DÍA con el sol, mitad de abajo = NOCHE con la luna)
+  reloj_marco:   "reloj_marco.png",   // marco del reloj (PNG de 176x96 que va encima: borde, rayitas y aguja). Si lo pones, no se dibuja la aguja de reemplazo
+  barra_arriba:  "hud_arriba_barra.png",   // barra de arriba dibujada (833x129): ver BARRA_ZONAS para dónde va cada número
   panel_abajo:   "hud_abajo.png",   // panel de abajo completo (ver HUD_ZONAS: dónde va cada cosa). Estilo StarCraft: pantalla grande al medio
   fondo_boton:   "",   // fondo de cada botón del panel de comandos (cuadrado, ej. 64x64)
   fondo_casilla: "",   // fondo de cada casilla del inventario (cuadrado, ej. 64x64)
@@ -2594,6 +2598,7 @@ const TIPOS_ALERTA=["mejora","ataque","unidad"];
 function triggerAlert(msg,color='#ffd700',freq=0,tipo=""){
   if(ALERTAS_SOLO_MEJORAS&&!TIPOS_ALERTA.includes(tipo)){if(freq)playTone(freq,.4);return;} // (el sonidito se mantiene)
   if(typeof prenderFoco==="function")prenderFoco(msg);   // el foco del HUD parpadea con el aviso
+  if(tipo==="ataque")prenderLuzRoja();
   const box=document.getElementById("alert-box");
   const div=document.createElement("div");
   div.textContent=msg;div.style.cssText=`background:rgba(0,0,0,.88);color:${color};padding:4px 10px;border-left:3px solid ${color};font-size:11px;text-shadow:1px 1px 1px #000;font-family:'Cinzel',serif;letter-spacing:.3px;`;
@@ -2806,19 +2811,21 @@ function dibujarReloj(){
 // Tu cúpula dibujada tiene el DÍA a la izquierda y la NOCHE a la derecha: la aguja barre
 // de izquierda a derecha durante el día y vuelve por la noche (como un velocímetro).
 function relojSobreCupula(cont,cv,g){
-  const S=4; // el canvas va 4 veces más fino que el dibujo para que la aguja no se vea borrosa
-  if(cv.width!==158*S){cv.width=158*S;cv.height=64*S;}
-  const W=cv.width,H=cv.height,cx=79*S,cy=61*S,R=54*S;
+  // Tu disco (arriba el DÍA con el sol, abajo la NOCHE con la luna) gira detrás de tu arco:
+  // al mediodía queda el sol arriba y a medianoche la luna, como un velocímetro.
+  const S=4,MW=123,MH=74;
+  if(cv.width!==MW*S){cv.width=MW*S;cv.height=MH*S;}
+  const W=cv.width,H=cv.height,cx=61.5*S,cy=69*S,rx=55.5*S,ry=50*S;
   const h=horaDelDia(gameTime),n=nocheFactor(gameTime);
-  // horaDelDia: de 6 a 18 es de día (mitad izquierda), de 18 a 6 es de noche (mitad derecha)
-  const t=((h-6+24)%24)/24; // 0 = amanecer (izquierda), 0.5 = anochecer (arriba), 1 = otra vez amanecer (derecha)
-  const a=Math.PI+t*Math.PI;
-  g.clearRect(0,0,W,H);
-  g.save();g.translate(cx,cy);g.rotate(a);
-  g.fillStyle="#fff4c8";g.strokeStyle="#1c2636";g.lineWidth=2.2*S/2;
-  g.beginPath();g.moveTo(R*0.92,0);g.lineTo(0,-3.2*S);g.lineTo(-6*S,0);g.lineTo(0,3.2*S);g.closePath();g.fill();g.stroke();
-  g.restore();
-  g.fillStyle="#f6b22a";g.strokeStyle="#1c2636";g.lineWidth=S;g.beginPath();g.arc(cx,cy,4.5*S,0,Math.PI*2);g.fill();g.stroke();
+  const disco=getAnimImg(ARTE_HUD.reloj_disco),marco=getAnimImg(ARTE_HUD.reloj_marco);
+  g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
+  if(imgLista(disco)){
+    g.save();g.beginPath();g.ellipse(cx,cy,rx,ry,0,Math.PI,0);g.closePath();g.clip();
+    const rot=(h-12)/24*Math.PI*2;
+    const dw=rx*2,dh=dw*disco.naturalHeight/disco.naturalWidth;
+    g.translate(cx,cy);g.rotate(rot);g.drawImage(disco,-dw/2,-dh/2,dw,dh);g.restore();
+  }
+  if(imgLista(marco))g.drawImage(marco,0,0,W,H);
   const hh=Math.floor(h),mm=Math.floor((h-hh)*60/15)*15;
   cont.title=`${n>0.5?"🌙 Noche":"☀️ Día"} · ${hh}:${String(mm).padStart(2,"0")}\n`+(n>0.5?"Se ve menos y los campamentos neutrales duermen (no atacan si no los golpeas).":"Visión normal. Los campamentos neutrales están despiertos.");
 }
@@ -3815,7 +3822,9 @@ applyStaticButtonIcons();
     document.documentElement.style.setProperty("--barra-arriba",`url('${rutaArte(ARTE_HUD.barra_arriba)}')`);
     const tb=document.getElementById("top-bar");
     const img=new Image();img.onload=()=>{tb.classList.add("con-arte");document.body.classList.add("barra-dibujada");};img.src=rutaArte(ARTE_HUD.barra_arriba);
-    const escala=()=>document.documentElement.style.setProperty("--kt",(window.innerWidth/960).toFixed(4)); // misma escala que el panel de abajo
+    document.documentElement.style.setProperty("--luz-roja",`url('${rutaArte("luz_roja_prendida.png")}')`);
+    const luz=document.createElement("div");luz.id="luz-roja";luz.dataset.tip="🔴 Se prende cuando algo tuyo está bajo ataque";tb.appendChild(luz);
+    const escala=()=>document.documentElement.style.setProperty("--kt",(window.innerWidth/1000).toFixed(4)); // tu barra está dibujada sobre un ancho de 1000
     escala();window.addEventListener("resize",escala);
   }
   if(ARTE_HUD.panel_abajo&&typeof HUD_ZONAS==="undefined"){
@@ -5776,6 +5785,14 @@ function dibujarDiseno(cv,cur){
   g.imageSmoothingEnabled=false;
   g.save();if(fr.flip){g.translate(W,0);g.scale(-1,1);}
   g.drawImage(_cvDisTmp,Math.round((W-dw)/2),Math.round(H-dh-4));g.restore();
+}
+// ── la luz roja de la barra de arriba: parpadea cuando algo tuyo está bajo ataque ──
+let _luzHasta=0,_luzTimer=null;
+function prenderLuzRoja(){
+  const l=document.getElementById("luz-roja");if(!l)return;
+  _luzHasta=performance.now()+4000;if(_luzTimer)return;
+  l.classList.add("prendida");
+  _luzTimer=setInterval(()=>{if(performance.now()>_luzHasta){l.classList.remove("prendida");clearInterval(_luzTimer);_luzTimer=null;return;}l.classList.toggle("prendida");},330);
 }
 // ── el foco del panel: parpadea un rato cada vez que sale un aviso ──
 let focoHUD=null,_focoHasta=0,_focoTimer=null;
