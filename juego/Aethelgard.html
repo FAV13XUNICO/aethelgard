@@ -537,6 +537,21 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #idle-worker-count{position:absolute;right:-4px;bottom:-6px;font-size:14.2857px;line-height:1;color:#fff;}
 @keyframes idlePulso{0%,100%{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}50%{filter:drop-shadow(0 0 6px rgba(255,215,0,.85));}}
 
+/* ENTRADA DEL HUD al empezar la partida (como los terran de StarCraft 2): las piezas llegan por partes
+   y se acoplan; mientras tanto las pantallas muestran estática. El HUD de verdad se esconde hasta el final. */
+body.hud-entrando #hud-dibujo,body.hud-entrando #top-bar,body.hud-entrando #tb-textos,body.hud-entrando #hero-icon,body.hud-entrando #idle-worker-icon{visibility:hidden!important;}
+#hud-intro{position:fixed;inset:0;z-index:1400;pointer-events:none;overflow:hidden;}
+#hud-intro .hi-pieza{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;will-change:transform;}
+#hud-intro .hi-ruido{position:absolute;background:var(--inf-estatica) 0 0/400% 100% no-repeat;image-rendering:pixelated;animation:inf-ruido .2s steps(1) infinite;}
+#hud-intro.encendiendo .hi-ruido{animation:inf-ruido .2s steps(1) infinite,hi-apaga .38s steps(5) forwards;}
+#hud-intro.temblor{animation:hi-temblor .16s steps(2);}
+@keyframes hi-sube{0%{transform:translateY(42%);}62%{transform:translateY(-1.6%);}78%{transform:translateY(.6%);}100%{transform:none;}}
+@keyframes hi-baja-izq{0%{transform:translate(-35%,-130%);}65%{transform:translate(0,8%);}82%{transform:translate(0,-3%);}100%{transform:none;}}
+@keyframes hi-baja-der{0%{transform:translate(35%,-130%);}65%{transform:translate(0,8%);}82%{transform:translate(0,-3%);}100%{transform:none;}}
+@keyframes hi-cae{0%{transform:translateY(-180%);}60%{transform:translateY(10%);}80%{transform:translateY(-4%);}100%{transform:none;}}
+@keyframes hi-apaga{0%{opacity:1;filter:brightness(2);}40%{opacity:.8;}100%{opacity:0;}}
+@keyframes hi-temblor{0%{transform:translate(0,2px);}50%{transform:translate(1px,-1px);}100%{transform:none;}}
+
 /* HUD CENTER */
 #hud-center{
   flex:1;display:flex;flex-direction:row;align-items:stretch;
@@ -948,7 +963,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
       <div id="unit-portrait-icon"></div>
       <div id="ui-hp-container" style="display:none;">
         <div class="hp-bar-ui"><div id="ui-hp-fill" class="hp-bar-fill"></div><div id="ui-hp-text" class="hp-text"></div></div>
-        <div id="mana-bar-ui" style="display:none;"><div id="mana-bar-fill"></div></div>
+        <div id="mana-bar-ui" style="display:none;"><div id="mana-bar-fill"></div><div id="ui-mana-text" class="hp-text"></div></div>
       </div>
     </div>
     <div id="hud-info-col">
@@ -1436,7 +1451,8 @@ const HUD_ZONAS={
 const ARTE_RETRATOS={
   // ── Dominio Kaelen (tus unidades) ──
   "Aeon Thraze":          {sheet:"retrato_aeon_thraze-sheet.png",count:4,fps:5,frameW:100,frameH:100,recorte:[14,24,72,52]},
-  "Emisor de Pulso":"", "Unidad de Nanoreparación":"", "Disruptor de Escudos":"",
+  "Emisor de Pulso":{sheet:"retrato_emisor_pulso-sheet.png",count:4,fps:5,frameW:100,frameH:100,recorte:[14,24,72,52]},   // el arquero alien en la pantalla
+  "Unidad de Nanoreparación":"", "Disruptor de Escudos":"",
   // recorte:[x,y,ancho,alto] = la pantallita de adentro de tu dibujo (sin el marco gris de la tele):
   // esa parte calza en el hueco del HUD y el marco queda escondido detrás del panel.
   "Dron Constructor":     {sheet:"retrato_dron_constructor-sheet.png",count:4,fps:5,frameW:100,frameH:100,recorte:[14,24,72,52]},
@@ -1447,7 +1463,7 @@ const ARTE_RETRATOS={
   // la IA en la tele (como el consejero de StarCraft): sale al elegir cualquiera de tus estructuras
   "Núcleo Central":"ia", "Forja de Autómatas":"ia", "Cámara de Reconstrucción":"ia", "Extractor de Energía":"ia",
   "Laboratorio de Armamento":"ia", "Torreta de Plasma":"ia", "Hogar Mágico":"ia",
-  "Generador de Soporte Vital":{sheet:"retrato_generador_soporte-sheet.png",count:4,fps:5,frameW:100,frameH:100,recorte:[14,24,72,52]},   // la ramita en la pantalla
+  "Generador de Soporte Vital":"ia",
   // ── Coalición Terrestre (unidades de la IA) ──
   "General Voss":"", "Ingeniero de Campo":"", "Soldado de Asalto":"", "Francotirador":"", "Médico de Campo":"",
   "Exo-traje Pesado":"", "Comando de Élite":"",
@@ -3743,6 +3759,61 @@ document.getElementById("hero-icon").onclick=selectHero;
 document.getElementById("hero-tarjeta").src=rutaArte("tarjeta_heroe.png");
 document.getElementById("idle-worker-img").src=rutaArte("boton_obrero_pico.png");
 document.documentElement.style.setProperty("--marco-info",`url('${rutaArte("informante_dialogo.png")}')`);
+// ═══════════════ ENTRADA DEL HUD ═══════════════
+// Al empezar la partida, como los terran de StarCraft 2: la barra de arriba baja en dos mitades,
+// el reloj cae, y el panel de abajo sube en tres bloques (izquierda y derecha primero, el centro
+// al final). Las pantallas muestran estática hasta que todo se acopla; ahí se "prenden".
+function hudEntrada(){
+  const Z=HUD_ZONAS;if(!Z||!ARTE_HUD.panel_abajo){document.body.classList.remove("hud-entrando");return;}
+  document.body.classList.add("hud-entrando");
+  const ov=document.createElement("div");ov.id="hud-intro";
+  ov.style.setProperty("--inf-estatica",`url('${rutaArte("informante_estatica.png")}')`);
+  document.body.appendChild(ov);
+  const W=innerWidth,H=innerHeight,k=W/Z.ancho,alto=W*Z.alto/Z.ancho,arriba=H-alto,kt=W/1000;
+  const R=a=>Array.isArray(a)?{x:a[0],y:a[1],w:a[2],h:a[3]}:a;
+  const pieza=(css,anim)=>{const d=document.createElement("div");d.className="hi-pieza";d.style.cssText=css+`animation:${anim};`;ov.appendChild(d);return d;};
+  const ruido=(padre,x,y,w,h)=>{const r=document.createElement("div");r.className="hi-ruido";r.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;padre.appendChild(r);return r;};
+  // ── abajo: 3 bloques del dibujo; la estática va DETRÁS del dibujo (se ve solo por los huecos de las pantallas)
+  const pantallas=[Z.minimapa,Z.retrato,Z.barra_vida,Z.barra_mana,Z.pantalla,Z.barra_exp,...(Z.inventario||[]),...(Z.botones||[])].filter(Boolean).map(R);
+  const bloques=[[0,228,"0s"],[678,Z.ancho,".12s"],[228,678,".42s"]];
+  for(const [x0,x1,dem] of bloques){
+    const d=pieza(`left:${x0*k}px;top:${arriba}px;width:${(x1-x0)*k}px;height:${alto}px;`,`hi-sube .62s cubic-bezier(.3,.7,.4,1) ${dem} both`);
+    for(const z of pantallas){const cx=z.x+z.w/2;if(cx<x0||cx>=x1)continue;ruido(d,(z.x-x0)*k,z.y*k,z.w*k,z.h*k);}
+    const img=document.createElement("div");img.style.cssText=`position:absolute;inset:0;background:url("${rutaArte(ARTE_HUD.panel_abajo)}") ${-x0*k}px 0/${W}px ${alto}px no-repeat;image-rendering:pixelated;`;d.appendChild(img);
+  }
+  // ── arriba: las dos mitades de la barra y el reloj (con estática en su arco)
+  if(ARTE_HUD.barra_arriba&&document.body.classList.contains("barra-dibujada")){
+    const url=rutaArte(ARTE_HUD.barra_arriba);
+    pieza(`left:${35*kt}px;top:0;width:${465*kt}px;height:${44*kt}px;background:url("${url}") 0 0/${930*kt}px ${44*kt}px no-repeat;`,"hi-baja-izq .55s cubic-bezier(.3,.7,.4,1) .05s both");
+    pieza(`left:${500*kt}px;top:0;width:${465*kt}px;height:${44*kt}px;background:url("${url}") ${-465*kt}px 0/${930*kt}px ${44*kt}px no-repeat;`,"hi-baja-der .55s cubic-bezier(.3,.7,.4,1) .15s both");
+    const marco=getAnimImg(ARTE_HUD.reloj_marco);
+    if(imgLista(marco)){
+      const S=4,cv=document.createElement("canvas");cv.width=123*S;cv.height=74*S;
+      const d=pieza(`left:${467*kt}px;top:${31*kt}px;width:${123*kt}px;height:${74*kt}px;`,"hi-cae .5s cubic-bezier(.3,.7,.4,1) .62s both");
+      cv.style.cssText="width:100%;height:100%;image-rendering:pixelated;";d.appendChild(cv);
+      const m=mascaraArco(marco,cv.width,cv.height),g=cv.getContext("2d");g.imageSmoothingEnabled=false;
+      const tmp=document.createElement("canvas");tmp.width=cv.width;tmp.height=cv.height;const t=tmp.getContext("2d");
+      const pal=["#061632","#123050","#3b5a8a","#7896be","#a8c4e8","#ebf2ff"];
+      const pintar=()=>{t.globalCompositeOperation="source-over";for(let y=0;y<tmp.height;y+=12)for(let x=0;x<tmp.width;x+=12){t.fillStyle=pal[(Math.random()*pal.length)|0];t.fillRect(x,y,12,12);}
+        if(m){t.globalCompositeOperation="destination-in";t.drawImage(m,0,0);}
+        g.clearRect(0,0,cv.width,cv.height);g.drawImage(tmp,0,0);g.drawImage(marco,0,0,cv.width,cv.height);};
+      pintar();cv._iv=setInterval(pintar,70);ov._ivs=[cv._iv];
+    }
+  }
+  if(typeof sonarEfecto==="function")sonarEfecto("estatica",0.6,200);
+  // golpecitos al acoplarse cada pieza
+  for(const t of [600,700,1030,1100])setTimeout(()=>{ov.classList.remove("temblor");void ov.offsetWidth;ov.classList.add("temblor");},t);
+  // todo acoplado: aparece el HUD de verdad debajo, se va el dibujo de la animación y la estática se apaga
+  setTimeout(()=>{
+    document.body.classList.remove("hud-entrando");
+    for(const d of ov.querySelectorAll(".hi-pieza")){d.style.animation="none";for(const c of d.children)if(!c.classList.contains("hi-ruido"))c.remove();d.style.background="none";}
+    for(const i of ov._ivs||[])clearInterval(i);
+    ov.classList.add("encendiendo");
+    if(typeof sonarEfecto==="function")sonarEfecto("estatica",0.5,200);
+    setTimeout(()=>ov.remove(),420);
+  },1550);
+}
+
 // ═══════════════ EL INFORMANTE ═══════════════
 // Tu tele con la señal (3 cuadros) y el cuadro de diálogo, arriba del alien del HUD. El texto se
 // escribe letra por letra; si no entra, sigue en otra "página". Al terminar de hablar se apaga solo.
@@ -6533,7 +6604,8 @@ function updateBottomUIPanel(){
   if(cur.nombre&&cur.type==="worker")uiSubname.textContent=cur.name+(cur.apodo?" · ⭐ "+APODOS_OBREROS[cur.apodo].bonus:"");
   uiHpContainer.style.display=(cur.hp!=null)?"block":"none";
   if(cur.hp!=null){uiHpFill.style.width=`${(cur.hp/cur.maxHp)*100}%`;uiHpText.textContent=`${Math.floor(cur.hp)} / ${cur.maxHp}`;}
-  if(cur.mana!=null&&manaBarUi){manaBarUi.style.display="block";manaBarFill.style.width=`${(cur.mana/cur.maxMana)*100}%`;}
+  if(cur.mana!=null&&manaBarUi){manaBarUi.style.display="block";manaBarFill.style.width=`${(cur.mana/cur.maxMana)*100}%`;
+    const mt=document.getElementById("ui-mana-text");if(mt)mt.textContent=`${Math.floor(Math.max(0,cur.mana))} / ${cur.maxMana}`;}
 
   if(cur.queue&&cur.queue.length>0){
     trainingPanel.style.display="flex";
@@ -8713,6 +8785,7 @@ function update(dt){
   }
   if(selected&&selected.mana!=null&&selected.maxMana){
     if(manaBarFill)manaBarFill.style.width=Math.max(0,Math.min(100,(selected.mana/selected.maxMana)*100))+"%";
+    {const mt=document.getElementById("ui-mana-text"),v=`${Math.floor(Math.max(0,selected.mana))} / ${selected.maxMana}`;if(mt&&mt.textContent!==v)mt.textContent=v;}
     if(selected.name==="Aeon Thraze"&&uiStats)uiStats.textContent=`Aura +25% Vel · Maná: ${Math.floor(selected.mana)}/${selected.maxMana}`;
   }
 }
@@ -9611,7 +9684,8 @@ function startGame(){
   const diffLabel=DIFFICULTY_SETTINGS[selectedDifficulty].label;
   pantallaCarga(()=>{ // cuando terminan de cargar los dibujos, empieza a correr el juego
     musicaInicioPartida();
-    if(TUTORIAL.activo){setTimeout(tutEmpezar,1400);lastTime=null;requestAnimationFrame(loop);return;}
+    document.body.classList.add("hud-entrando");setTimeout(hudEntrada,250);   // el HUD llega por partes mientras se abren las compuertas
+    if(TUTORIAL.activo){setTimeout(tutEmpezar,2300);lastTime=null;requestAnimationFrame(loop);return;}
     triggerAlert(MODO_SUPERVIVENCIA?`🌊 Supervivencia · ${diffLabel} · Prepárate: la primera oleada llega pronto`:`🎮 Dificultad: ${diffLabel} · [Flechas/Bordes]=cámara · [F9]=lista de atajos`,"#c8a84b");
     setTimeout(()=>triggerAlert("🐴 Investiga Caballería en el Núcleo Central","#ffd700",0),4000);
     setTimeout(()=>triggerAlert("⛏️ Envía obreros a las minas con clic derecho","#aaffaa"),7000);
