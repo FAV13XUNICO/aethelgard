@@ -363,6 +363,10 @@ body.fuente-dibujada :is(.po-titulo,.menu-titulo,.repe-titulo,#end-title,h1,h2){
 #tb-textos>:not(button):has(.tb-lienzo){font-size:0!important;}
 #tb-textos>:not(button):has(.tb-lienzo)>:not(.tb-lienzo){display:none!important;}   /* con el lienzo listo, se esconde el texto común */
 #tb-textos .tb-lienzo{image-rendering:pixelated;display:block;flex-shrink:0;}
+#tb-textos .salto .tb-lienzo,.res-item.salto{animation:salto-recurso .28s ease-out;}
+@keyframes salto-recurso{0%{transform:scale(1)}35%{transform:scale(1.18) translateY(-2px)}100%{transform:scale(1)}}
+.mas-recurso{position:fixed;z-index:250;pointer-events:none;font-size:14.2857px;color:#fff;animation:mas-recurso .9s ease-out forwards;}
+@keyframes mas-recurso{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
 #tb-textos .ico-mineral,#tb-textos .ico-metal{width:20px;height:20px;flex-shrink:0;}
 #tb-textos .emoji-barra{font-size:13px!important;}
 #tb-textos #mant-val{font-size:inherit!important;}
@@ -1152,23 +1156,23 @@ const ARTE_OBJETOS={
 // aparece al pasar el mouse siguen funcionando igual.
 const ARTE_BOTONES={
   // (cada botón es un recorte de botones_pros.png, 42x42; el nombre dice qué dibujo es)
-  "cmd-move":"", "cmd-stop":"boton_mano.png", "cmd-patrol":"boton_flechas_giro.png", "cmd-attack":"boton_espadas.png",
-  "spell-q":"boton_corazon.png",   // Luz Sagrada
+  "cmd-move":"boton_bota.png", "cmd-stop":"boton_mano.png", "cmd-patrol":"boton_flechas_giro.png", "cmd-attack":"boton_espada.png",   // la bota = mover
+  "spell-q":"boton_luz_divina.png",   // Luz Divina (la luz amarilla)
   "spell-w":"boton_escudo.png",    // Escudo Divino
-  "spell-e":"boton_ave.png",       // Aura Devota (+velocidad)
+  "spell-e":"",                    // Aura Devota (+velocidad)
   "spell-r":"boton_cruz.png",      // Resurrección
-  "hab-sanar":"boton_mas_verde.png", "hab-polimorfia":"boton_espiral.png", "hab-robar":"boton_destello.png",   // [Q] de Nanoreparación, Manipuladora y Disruptor
+  "hab-sanar":"boton_mas_verde.png", "hab-polimorfia":"boton_espiral.png", "hab-robar":"",   // [Q] de Nanoreparación, Manipuladora y Disruptor
   "cmd-soldier":"", "cmd-rifleman":"", "cmd-knight":"",
   "cmd-priest":"", "cmd-sorceress":"icono_manipuladora_cuantica.png", "cmd-spellbreaker":"",
   "cmd-worker":"", "cmd-up-cavalry":"", "cmd-up-base-tier":"boton_flecha_arriba.png", "cmd-resurrect":"boton_cruz.png",
-  "cmd-up-melee":"boton_espadas.png", "cmd-up-range":"boton_rayos_azul.png", "cmd-up-lumber":"",
+  "cmd-up-melee":"boton_espada.png", "cmd-up-range":"boton_rayos_azul.png", "cmd-up-lumber":"",
   "cmd-up-tower-dmg":"", "cmd-up-tower-hp":"",
-  "cmd-formacion":"", "cmd-reparar":"boton_martillo.png",   // el martillo es para reparar
-  "cmd-build-menu":"boton_llave.png",   // la llave: abrir el menú de construir
-  "cmd-b-base":"boton_edificio_cupula.png",          // Núcleo Central            (arriba izquierda)
-  "cmd-b-farm":"boton_edificio_columna.png",         // Generador de Soporte Vital (arriba, 2.ª)
+  "cmd-formacion":"", "cmd-reparar":"boton_llave_inglesa.png",   // la llave inglesa: reparar
+  "cmd-build-menu":"boton_martillo.png",   // el martillo: abrir el menú de construir
+  "cmd-b-base":"boton_edificio_nucleo.png",          // Núcleo Central            (arriba izquierda)
+  "cmd-b-farm":"boton_edificio_generador.png",         // Generador de Soporte Vital (arriba, 2.ª)
   "cmd-b-barracks":"boton_edificio_espiral.png",     // Forja de Autómatas        (arriba, 3.ª)
-  "cmd-b-altar":"boton_edificio_herramientas.png",   // Cámara de Reconstrucción  (arriba, 4.ª)
+  "cmd-b-altar":"boton_edificio_camara.png",   // Cámara de Reconstrucción  (arriba, 4.ª)
   "cmd-b-sawmill":"boton_edificio_torre.png",        // Extractor de Energía      (medio izquierda)
   "cmd-b-forge":"boton_edificio_escalera.png",       // Laboratorio de Armamento  (medio)
   "cmd-b-sanctuary":"boton_edificio_mago.png",       // Hogar Mágico              (medio derecha): el mago encapuchado
@@ -3874,7 +3878,7 @@ applyStaticButtonIcons();
         cv.style.width=Math.round(cv.width*esc)+"px";cv.style.height=Math.round(cv.height*esc)+"px";
       }
     };
-    setInterval(pintarTextosBarra,200);
+    setInterval(pintarTextosBarra,50);   // rápido para que se vea rodar el contador (solo repinta si cambió)
     const capaTx=document.createElement("div");capaTx.id="tb-textos";document.body.appendChild(capaTx);
     const escala=()=>{
       const k=window.innerWidth/1000; // tu barra está dibujada sobre un ancho de 1000
@@ -5904,6 +5908,30 @@ const PORTRAITS={"Aeon Thraze":"👑","Dron Constructor":"⛏️","Centinela de 
 function renderQueue(str){queueBox.innerHTML="";if(!str.queue||str.queue.length===0)return;str.queue.forEach((item,i)=>{let sl=document.createElement("div");sl.className="queue-slot";sl.textContent=item.name;sl.onclick=ev=>{ev.stopPropagation();cancelQueueItem(str,i);};queueBox.appendChild(sl);});}
 function cancelQueueItem(str,i){let c=str.queue.splice(i,1)[0];gold+=c.goldCost||0;lumber+=c.lumberCost||0;if(i===0)str.trainingProgress=0;updateBottomUI();}
 
+// ── Cristal y metal como el plástico de Army Men RTS: cuando entra, el número sube rodando
+// de a poco con un tic-tic, el contador da un saltito y sale un "+N" flotando. Al gastar baja de golpe.
+const _cont={oro:{v:null,desde:0,hasta:0,t0:0,dur:1,suma:0,ultTic:0},metal:{v:null,desde:0,hasta:0,t0:0,dur:1,suma:0,ultTic:0}};
+function contadorRodante(k,real){
+  const c=_cont[k],r=Math.floor(real),ahora=performance.now();
+  if(c.v===null||r<c.v){c.v=c.hasta=r;c.suma=0;return r;}             // al empezar o al gastar: directo
+  if(r>c.hasta){                                                       // entró más: rueda desde donde va hasta el total nuevo
+    c.suma+=r-c.hasta;c.desde=c.v;c.hasta=r;c.t0=ahora;c.dur=Math.min(900,300+(r-c.desde)*12);
+  }
+  if(c.v<c.hasta){
+    const q=Math.min(1,(ahora-c.t0)/c.dur);
+    c.v=Math.floor(c.desde+(c.hasta-c.desde)*q);
+    if(ahora-c.ultTic>55){c.ultTic=ahora;playToneBase(k==="oro"?1320:980,0.02,'square',0.02*(typeof sfxVol==="number"?sfxVol:1));}   // tic-tic
+    if(c.v>=c.hasta){c.v=c.hasta;saltoContador(k,c.suma);c.suma=0;}
+  }
+  return c.v;
+}
+function saltoContador(k,n){
+  const el=document.getElementById(k==="oro"?"res-oro":"res-metal");if(!el||n<=0)return;
+  el.classList.remove("salto");void el.offsetWidth;el.classList.add("salto");
+  const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="mas-recurso";f.textContent="+"+n;
+  f.style.left=Math.round(r.left+r.width*0.62)+"px";f.style.top=Math.round(r.bottom-4)+"px";document.body.appendChild(f);
+  setTimeout(()=>f.remove(),900);
+}
 function updateTopUI(){
   const heroIcon=document.getElementById("hero-icon");
   const heroDeployed=soldiers.includes(hero)&&hero.hp>0;
@@ -5923,8 +5951,8 @@ function updateTopUI(){
     idleIcon.style.display=idleWorkers.length>0?"flex":"none";
     document.getElementById("idle-worker-count").textContent=idleWorkers.length;
   }
-  document.getElementById("gold-val").textContent=Math.floor(gold);
-  document.getElementById("lumber-val").textContent=Math.floor(lumber);
+  document.getElementById("gold-val").textContent=contadorRodante("oro",gold);
+  document.getElementById("lumber-val").textContent=contadorRodante("metal",lumber);
   document.getElementById("pop-val").textContent=population;
   document.getElementById("max-pop-val").textContent=maxPopulation;
   actualizarMantenimiento();
