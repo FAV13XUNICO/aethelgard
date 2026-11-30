@@ -353,21 +353,18 @@ body.fuente-dibujada :is(.po-titulo,.menu-titulo,.repe-titulo,#end-title,h1,h2){
   background:var(--barra-arriba) no-repeat 35px 0/930px 44px!important;image-rendering:pixelated;
   transform:scale(var(--kt,1.366))!important;transform-origin:0 0;pointer-events:none;box-shadow:none!important;}
 #top-bar.con-arte>#tb-izq,#top-bar.con-arte>#tb-der,#top-bar.con-arte>#tb-centro{display:contents!important;}
-#top-bar.con-arte .res-sep,#top-bar.con-arte #game-timer .ico{display:none!important;}
-#top-bar.con-arte .res-item,#top-bar.con-arte #game-timer,#top-bar.con-arte #ai-phase-bar,#top-bar.con-arte button{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:5px;
-  color:#fff;line-height:1.05;text-align:center;}
-#top-bar.con-arte .ico-mineral,#top-bar.con-arte .ico-metal{width:18px;height:18px;}
-#top-bar.con-arte #res-oro  {left:64px; top:2px;width:116px;height:22px;font-size:15px;}
-#top-bar.con-arte #res-metal{left:186px;top:2px;width:164px;height:22px;font-size:15px;}
-#top-bar.con-arte #res-pob  {left:356px;top:1px;width:150px;height:20px;font-size:15px;gap:2px;}
-#top-bar.con-arte #age-indicator{left:510px;top:1px;width:190px;height:20px;font-size:12px;}
-#top-bar.con-arte #mant-indicador{left:706px;top:2px;width:110px;height:24px;}
-#top-bar.con-arte #mant-indicador #mant-val{font-size:10px;white-space:normal;}
-#top-bar.con-arte #ai-phase-bar{left:360px;top:22px;width:104px;height:20px;font-size:9px;gap:3px;}
-#top-bar.con-arte #game-timer{left:592px;top:22px;width:108px;height:20px;font-size:12px;}
-#top-bar.con-arte button{top:2px;width:30px;height:22px;padding:0!important;font-size:13px!important;background:rgba(28,38,54,.55)!important;border:1px solid #1c2636!important;border-radius:3px;}
-#top-bar.con-arte #btn-arbol{left:868px;} #top-bar.con-arte #btn-opciones{left:904px;}
-#top-bar.con-arte button:hover{background:rgba(28,38,54,.85)!important;}
+#top-bar.con-arte .res-sep{display:none!important;}
+/* Los textos de la barra NO se agrandan con el dibujo (así se veían borrosos): van en #tb-textos, a su
+   tamaño justo (cada píxel de tus letras = 1 píxel de la pantalla) y en posiciones redondeadas. */
+#tb-textos{position:fixed;left:0;top:0;width:0;height:0;z-index:201;pointer-events:none;}
+#tb-textos>*{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;
+  color:#fff;font-size:14.2857px!important;line-height:16px!important;letter-spacing:0!important;}
+#tb-textos .res-sep,#tb-textos #game-timer .ico,#tb-textos .ia-txt{display:none!important;}
+#tb-textos .ico-mineral,#tb-textos .ico-metal{width:20px;height:20px;flex-shrink:0;}
+#tb-textos .emoji-barra{font-size:13px!important;}
+#tb-textos #mant-val{font-size:inherit!important;}
+#tb-textos button{padding:0!important;font-size:14px!important;background:rgba(28,38,54,.55)!important;border:1px solid #1c2636!important;border-radius:3px;}
+#tb-textos button:hover{background:rgba(28,38,54,.85)!important;}
 /* el reloj: tu disco de Día/Noche gira detrás de tu arco (con el cronómetro arriba), colgando del tramo del medio */
 #top-bar.con-arte #reloj-dia{left:467px;top:31px;width:123px;height:74px;transform:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));pointer-events:auto;}
 /* la luz roja del tramo de la izquierda: se prende cuando algo tuyo está bajo ataque */
@@ -590,11 +587,11 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hud-dibujo>.hd-zona.hd-retrato{z-index:2;}
 #hud-dibujo>.hd-diseno{z-index:1;pointer-events:none;}
 #hud-dibujo>.hd-tv{z-index:5;pointer-events:none;overflow:hidden;border-radius:8%;}
-#hud-dibujo .hd-tv::before{content:"";position:absolute;left:0;right:0;height:16%;top:-18%;
+#hud-dibujo .hd-tv::before{content:"";position:absolute;left:0;right:0;height:16%;top:0;will-change:transform;
   background:linear-gradient(180deg,transparent,rgba(160,205,255,.10) 35%,rgba(225,240,255,.30) 50%,rgba(160,205,255,.10) 65%,transparent);
   animation:tv-linea 3.4s linear infinite;}
-#hud-dibujo .hd-tv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--k)*2px),rgba(0,0,0,.10) calc(var(--k)*2px) calc(var(--k)*3px));animation:tv-parpadeo 0.18s steps(2) infinite;}
-@keyframes tv-linea{from{top:-18%}to{top:104%}}
+#hud-dibujo .hd-tv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--k)*2px),rgba(0,0,0,.10) calc(var(--k)*2px) calc(var(--k)*3px));animation:tv-parpadeo 0.18s steps(2) infinite;will-change:opacity;}
+@keyframes tv-linea{from{transform:translateY(-110%)}to{transform:translateY(650%)}}
 @keyframes tv-parpadeo{0%{opacity:.75}100%{opacity:1}} #hud-dibujo>.hd-pieza,#hud-dibujo>.hd-foco{z-index:3;}
 #hud-dibujo .hd-diseno canvas{width:100%;height:100%;display:block;image-rendering:pixelated;}
 #hud-dibujo .hd-hueco.hd-pantalla{border-radius:7%;background:radial-gradient(ellipse at 75% 45%,#0d2a5c 0%,#061632 45%,#02060f 100%);}
@@ -821,7 +818,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
   <div class="res-sep"></div>
   <div id="game-timer"><span class="ico ico-reloj"></span> <span id="timer-val">0:00</span></div>
   <div class="res-sep"></div>
-  <div id="ai-phase-bar"><span class="emoji-barra">☠️ </span>IA: <span id="ai-phase-label">Inicio</span></div>
+  <div id="ai-phase-bar"><span class="emoji-barra">☠️ </span><span class="ia-txt">IA: </span><span id="ai-phase-label">Inicio</span></div>
   <div class="res-sep"></div>
   <button id="btn-arbol" title="Árbol tecnológico" onclick="toggleTechTree()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;">🌳</button>
   <button id="btn-opciones" onclick="toggleIngameOptions()" style="background:linear-gradient(180deg,#2a1e10,#1a1208);border:1px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;padding:3px 10px;cursor:pointer;letter-spacing:1px;" title="Opciones (F10)"><span class="ico ico-ajustes" style="width:16px;height:16px;vertical-align:middle;"></span></button>
@@ -2822,6 +2819,9 @@ function dibujarReloj(){
 // Tu cúpula dibujada tiene el DÍA a la izquierda y la NOCHE a la derecha: la aguja barre
 // de izquierda a derecha durante el día y vuelve por la noche (como un velocímetro).
 function relojSobreCupula(cont,cv,g){
+  const listos=imgLista(getAnimImg(ARTE_HUD.reloj_disco))&&imgLista(getAnimImg(ARTE_HUD.reloj_marco));
+  const paso=Math.round(horaDelDia(gameTime)*24)+(listos?"":"x");   // se repinta solo cuando el disco se movió
+  if(cv._paso===paso&&cv.width===123*4)return;cv._paso=paso;
   // Tu disco (arriba el DÍA con el sol, abajo la NOCHE con la luna) gira detrás de tu arco:
   // al mediodía queda el sol arriba y a medianoche la luna, como un velocímetro.
   const S=4,MW=123,MH=74;
@@ -2854,7 +2854,7 @@ let _mantAnterior=null;
 function actualizarMantenimiento(){
   const m=nivelMantenimiento(population),el=document.getElementById("mant-indicador");
   if(el){
-    document.getElementById("mant-val").textContent=m.nombre;el.className="res-item "+m.clase;
+    document.getElementById("mant-val").textContent=document.body.classList.contains("barra-dibujada")?{nada:"Sin mant.",bajo:"Mant. bajo",alto:"Mant. alto"}[m.clase]||m.nombre:m.nombre;el.className="res-item "+m.clase;
     const sig=MANTENIMIENTO[MANTENIMIENTO.indexOf(m)+1];
     el.title=`${m.nombre}: cada viaje a la mina trae el ${Math.round(m.factor*100)} % del cristal.`+(sig?`\nCon más de ${m.hasta} de población pasas a "${sig.nombre}" (${Math.round(sig.factor*100)} %).`:"");
   }
@@ -3832,11 +3832,24 @@ applyStaticButtonIcons();
   if(ARTE_HUD.barra_arriba){
     document.documentElement.style.setProperty("--barra-arriba",`url('${rutaArte(ARTE_HUD.barra_arriba)}')`);
     const tb=document.getElementById("top-bar");
-    const img=new Image();img.onload=()=>{tb.classList.add("con-arte");document.body.classList.add("barra-dibujada");};img.src=rutaArte(ARTE_HUD.barra_arriba);
+    const img=new Image();img.onload=()=>{tb.classList.add("con-arte");document.body.classList.add("barra-dibujada");escala();};img.src=rutaArte(ARTE_HUD.barra_arriba);
     document.documentElement.style.setProperty("--luz-roja",`url('${rutaArte("luz_roja_prendida.png")}')`);
     document.documentElement.style.setProperty("--luz-roja-der",`url('${rutaArte("luz_roja_prendida_der.png")}')`);
     for(const id of ["luz-roja","luz-roja-der"]){const luz=document.createElement("div");luz.id=id;luz.dataset.tip="🔴 Se prende cuando algo tuyo está bajo ataque";tb.appendChild(luz);}
-    const escala=()=>document.documentElement.style.setProperty("--kt",(window.innerWidth/1000).toFixed(4)); // tu barra está dibujada sobre un ancho de 1000
+    // dónde va cada texto, en píxeles de tu dibujo (x, y, ancho, alto)
+    const TB_ZONAS={"res-oro":[64,2,116,22],"res-metal":[186,2,164,22],"res-pob":[356,1,150,21],"age-indicator":[510,1,190,21],
+      "mant-indicador":[706,2,110,23],"ai-phase-bar":[360,23,106,19],"game-timer":[592,23,108,19],"btn-arbol":[868,3,30,20],"btn-opciones":[904,3,30,20]};
+    const capaTx=document.createElement("div");capaTx.id="tb-textos";document.body.appendChild(capaTx);
+    const escala=()=>{
+      const k=window.innerWidth/1000; // tu barra está dibujada sobre un ancho de 1000
+      document.documentElement.style.setProperty("--kt",k.toFixed(4));
+      if(!tb.classList.contains("con-arte"))return;
+      for(const [id,[x,y,w,h]] of Object.entries(TB_ZONAS)){
+        const el=document.getElementById(id);if(!el)continue;
+        if(el.parentNode!==capaTx)capaTx.appendChild(el);
+        el.style.left=Math.round(x*k)+"px";el.style.top=Math.round(y*k)+"px";el.style.width=Math.round(w*k)+"px";el.style.height=Math.round(h*k)+"px";
+      }
+    };
     escala();window.addEventListener("resize",escala);
   }
   if(ARTE_HUD.panel_abajo&&typeof HUD_ZONAS==="undefined"){
@@ -5677,7 +5690,9 @@ function actualizarTooltip(){
   x=Math.max(M,Math.min(x,vw-w-M));y=Math.max(M,Math.min(y,vh-h-M));
   tooltipJuego.style.left=Math.round(x)+"px";tooltipJuego.style.top=Math.round(y)+"px";
 }
-setInterval(actualizarTooltip,80);
+let _mouseMovido=true;
+document.addEventListener("mousemove",()=>{_mouseMovido=true;},{passive:true});
+setInterval(()=>{if(_mouseMovido||tooltipJuego.style.display!=="none"){_mouseMovido=false;actualizarTooltip();}},80);
 
 // ═══════════════ HUD DIBUJADO (ARTE_HUD.panel_abajo + HUD_ZONAS) ═══════════════
 // Mueve cada pieza del panel de siempre (minimapa, retrato, barras, nombre,
@@ -5773,8 +5788,11 @@ function cuadroDe(cur){
 }
 function dibujarDiseno(cv,cur){
   const g=cv.getContext("2d"),W=cv.width,H=cv.height;
+  const fr0=cuadroDe(cur),clave=fr0&&imgLista(fr0.img)?fr0.img.src+"|"+fr0.sx+"|"+fr0.sy+"|"+(fr0.flip?1:0):"";
+  if(clave===cv._clave)return;   // es el mismo cuadro de antes: no hace falta volver a pintarlo
+  cv._clave=clave;
   g.clearRect(0,0,W,H);
-  const fr=cuadroDe(cur);if(!fr||!imgLista(fr.img))return;
+  const fr=fr0;if(!fr||!imgLista(fr.img))return;
   // recorte a la parte con dibujo del cuadro
   const lim=fr.clip&&limitesClip(fr.clip,fr.img);
   let sx=fr.sx,sy=fr.sy,sw=fr.sw,sh=fr.sh;
