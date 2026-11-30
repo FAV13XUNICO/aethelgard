@@ -131,11 +131,11 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 .splash-logo.menu-con-dibujo img{width:clamp(260px,min(38vw,62vh),620px);max-width:calc(100vw - 32px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7));}
 .menu-botones:has(.menu-con-dibujo){align-items:center;gap:clamp(8px,2vh,20px);width:auto;margin-top:clamp(10px,3vh,32px);}
 .menu-btn.menu-con-dibujo,.menu-btn.menu-con-dibujo.principal{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;min-width:0;position:relative;line-height:0;transition:transform .12s,filter .12s;}
-.menu-btn.menu-con-dibujo img{height:clamp(48px,9.5vh,96px);width:auto;image-rendering:pixelated;display:block;}
+.menu-btn.menu-con-dibujo img{height:clamp(44px,8.2vh,96px);width:auto;image-rendering:pixelated;display:block;}
 .menu-btn.menu-con-dibujo:hover{background:none;box-shadow:none;transform:scale(1.06);filter:brightness(1.15) drop-shadow(0 0 8px rgba(160,200,255,.45));}
 .menu-btn.menu-con-dibujo:active{transform:scale(.97);}
 .menu-btn.menu-con-dibujo:focus-visible{outline:2px solid #a0c8ff;outline-offset:3px;}
-.menu-btn.menu-con-dibujo .menu-cuenta{position:absolute;right:-10px;top:-8px;line-height:1.4;}
+.menu-btn.menu-con-dibujo .menu-cuenta{position:absolute;right:-18px;top:-16px;line-height:1.4;font-size:28.5714px!important;}   /* 2 veces tu letra: se lee al lado del botón */
 .menu-btn{pointer-events:all;background:linear-gradient(180deg,#2a1e0c,#1a1208);border:2px solid var(--border-outer);color:var(--gold);font-family:'Cinzel',serif;
   font-size:clamp(12px,1.6vw,15px);font-weight:700;padding:12px 18px;cursor:pointer;letter-spacing:3px;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:10px;}
 .menu-btn:hover{border-color:var(--gold);color:var(--gold-bright);background:linear-gradient(180deg,#4a3010,#2a1a08);box-shadow:0 0 16px rgba(200,168,75,.3);}
@@ -467,7 +467,7 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
   animation:idlePulse 1.4s infinite;
 }
 #idle-worker-icon:hover{border-color:var(--gold);}
-#idle-worker-icon span:first-child{font-size:14px;}
+
 @keyframes idlePulse{0%,100%{box-shadow:0 2px 6px rgba(0,0,0,.6);}50%{box-shadow:0 0 10px rgba(255,215,0,.7);}}
 
 /* la tarjeta del héroe (tu dibujo, 36x48) agrandada "a lo píxel" (--kh veces); las barras van detrás de sus dos huecos */
@@ -479,6 +479,24 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 .hero-icon-bar.hero-icon-mp{top:calc(var(--kh) * 42px);}
 #hero-icon-hp-fill{height:100%;background:#58c000;width:100%;}
 #hero-icon-mp-fill{height:100%;background:#f80000;width:100%;}
+
+/* el informante: tus dibujos agrandados --ki veces (1 en 1366, 1,5 en 1920) */
+#informante{display:none;position:fixed;z-index:1500;--ki:1;align-items:flex-end;gap:calc(var(--ki) * 3px);cursor:pointer;pointer-events:auto;transform-origin:50% 100%;}
+#informante.visible{display:flex;animation:inf-prende .28s steps(6) both;}
+#informante.apagando{animation:inf-apaga .3s steps(6) both;}
+@keyframes inf-prende{0%{transform:scaleY(.04) scaleX(1.05);filter:brightness(3);opacity:.6;}60%{transform:scaleY(1) scaleX(1);filter:brightness(1.6);}100%{transform:none;filter:none;opacity:1;}}
+@keyframes inf-apaga{0%{transform:none;opacity:1;}60%{transform:scaleY(.06) scaleX(1.03);filter:brightness(2.5);opacity:1;}100%{transform:scaleY(0) scaleX(.2);opacity:0;}}
+#inf-dialogo{position:relative;width:calc(var(--ki) * 263px);height:calc(var(--ki) * 111px);background:var(--inf-dialogo) 0 0/100% 100% no-repeat;image-rendering:pixelated;}
+#inf-texto{position:absolute;left:calc(var(--ki) * 15px);right:calc(var(--ki) * 16px);top:calc(var(--ki) * 12px);bottom:calc(var(--ki) * 9px);overflow:hidden;
+  font-size:calc(var(--ki) * 14.2857px);line-height:calc(var(--ki) * 17px);color:#fff;text-align:left;word-wrap:break-word;}
+#inf-texto .inf-cursor{display:inline-block;width:calc(var(--ki) * 6px);height:calc(var(--ki) * 11px);background:#ffe94a;margin-left:2px;animation:inf-cursor .6s steps(1) infinite;}
+@keyframes inf-cursor{50%{opacity:0;}}
+#inf-retrato{width:calc(var(--ki) * 115px);height:calc(var(--ki) * 125px);background:var(--inf-retrato) 0 0/300% 100% no-repeat;image-rendering:pixelated;}
+/* el ícono de obreros sin trabajo: tu botón del pico */
+#idle-worker-icon{background:none!important;border:none!important;box-shadow:none!important;width:36px!important;height:36px!important;animation:idlePulso 1.4s infinite!important;}
+#idle-worker-img{width:36px;height:36px;image-rendering:pixelated;display:block;}
+#idle-worker-count{position:absolute;right:-4px;bottom:-6px;font-size:14.2857px;line-height:1;color:#fff;}
+@keyframes idlePulso{0%,100%{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}50%{filter:drop-shadow(0 0 6px rgba(255,215,0,.85));}}
 
 /* HUD CENTER */
 #hud-center{
@@ -724,6 +742,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
       <div class="splash-logo">AETHELGARD</div>
       <div class="menu-botones">
         <button class="menu-btn principal" id="menu-b-jugar" onclick="mostrarVista('partida')">▶ INICIAR</button>
+        <button class="menu-btn" id="menu-b-tutorial" onclick="iniciarTutorial()">📡 TUTORIAL</button>
         <button class="menu-btn" id="menu-b-ajustes" onclick="mostrarVista('ajustes')">⚙ AJUSTES</button>
         <button class="menu-btn" id="menu-b-logros" onclick="mostrarVista('logros')">🏆 LOGROS <span class="menu-cuenta" id="menu-logros-cuenta"></span></button>
         <button class="menu-btn" id="menu-b-creditos" onclick="mostrarVista('creditos')">📜 CRÉDITOS</button>
@@ -851,14 +870,20 @@ body.sin-teclas .btn-hotkey{display:none!important;}
   <img id="hero-tarjeta" alt="">
 </div>
 
+<!-- EL INFORMANTE: su tele con la señal + el cuadro de diálogo, arriba del alien del HUD -->
+<div id="informante" class="no-ajustar" title="Clic: seguir">
+  <div id="inf-dialogo"><div id="inf-texto"></div></div>
+  <div id="inf-retrato"></div>
+</div>
+
 <!-- ALERTS -->
 <div id="alert-box"></div>
 
 <!-- CONTROL GROUPS -->
 <div id="control-group-bar"></div>
 
-<div id="idle-worker-icon" title="Dron Constructor inactivo — clic para seleccionar">
-  <span>⛏️</span><span id="idle-worker-count">0</span>
+<div id="idle-worker-icon" title="Dron Constructor inactivo — clic para seleccionar (F8)">
+  <img id="idle-worker-img" alt=""><span id="idle-worker-count">0</span>
 </div>
 
 <!-- BOTTOM HUD -->
@@ -1483,7 +1508,7 @@ const INTRO={
   segundos_estudio:2.2,    // cuánto se queda el logo del estudio (sin contar las transiciones)
   sonido:"intro_the_ink_owl.mp3",   // el toque de piano del logo (carpeta musica; usa el volumen de la música)
 };
-ARTE_MENU.botones={jugar:"menu_jugar.png",ajustes:"menu_ajustes.png",logros:"menu_logros.png",enciclopedia:"menu_enciclopedia.png",creditos:"menu_creditos.png"};
+ARTE_MENU.botones={tutorial:"menu_tutorial.png",jugar:"menu_jugar.png",ajustes:"menu_ajustes.png",logros:"menu_logros.png",enciclopedia:"menu_enciclopedia.png",creditos:"menu_creditos.png"};
 const EASTER_EGG_PROBABILIDAD=0.02;   // 2 % cada vez que aparece algo nuevo
 const ESTRELLAS_QUE_PARPADEAN=0.4;    // qué parte de las estrellas del fondo parpadea (0 a 1)
 
@@ -1511,6 +1536,7 @@ setTimeout(menuMostrar,4000);
   conImg(document.querySelector("#vista-principal .splash-logo"),ARTE_MENU.titulo,"Aethelgard");
   const B=ARTE_MENU.botones||{};
   conImg(document.getElementById("menu-b-jugar"),B.jugar,"Jugar");
+  conImg(document.getElementById("menu-b-tutorial"),B.tutorial,"Tutorial");
   conImg(document.getElementById("menu-b-ajustes"),B.ajustes,"Ajustes");
   conImg(document.getElementById("menu-b-logros"),B.logros,"Logros");
   conImg(document.getElementById("menu-b-enciclopedia"),B.enciclopedia,"Enciclopedia");
@@ -3645,6 +3671,203 @@ function selectHero(){
 }
 document.getElementById("hero-icon").onclick=selectHero;
 document.getElementById("hero-tarjeta").src=rutaArte("tarjeta_heroe.png");
+document.getElementById("idle-worker-img").src=rutaArte("boton_obrero_pico.png");
+// ═══════════════ EL INFORMANTE ═══════════════
+// Tu tele con la señal (3 cuadros) y el cuadro de diálogo, arriba del alien del HUD. El texto se
+// escribe letra por letra; si no entra, sigue en otra "página". Al terminar de hablar se apaga solo.
+// Clic sobre él: termina de escribir la página / pasa a la siguiente.
+const INF_VEL=38;            // letras por segundo
+const INF_LECTURA=[1.6,0.045];// cada página queda a la vista: 1,6 s + 0,045 s por letra
+const informante={el:null,txt:null,ret:null,paginas:[],pag:0,letras:0,espera:0,hablando:false,cola:[],alTerminar:null,cuadro:0,tCuadro:0,apagando:0};
+function infInit(){
+  if(informante.el)return true;
+  const el=document.getElementById("informante");if(!el)return false;
+  informante.el=el;informante.txt=document.getElementById("inf-texto");informante.ret=document.getElementById("inf-retrato");
+  el.style.setProperty("--inf-dialogo",`url('${rutaArte("informante_dialogo.png")}')`);
+  el.style.setProperty("--inf-retrato",`url('${rutaArte("informante-sheet.png")}')`);
+  el.addEventListener("pointerdown",e=>{e.stopPropagation();infClic();});
+  addEventListener("resize",infUbicar);
+  return true;
+}
+// arriba del alien del panel de abajo (zona alien_info), con la tele justo encima de él
+function infUbicar(){
+  const el=informante.el;if(!el||!el.classList.contains("visible"))return;
+  const ki=innerWidth>=1700?1.5:1;el.style.setProperty("--ki",ki);
+  const W=(263+3+115)*ki,H=125*ki;
+  const z=HUD_ZONAS.alien_info,img=document.querySelector("#hud-dibujo .hd-imagen");
+  let cx,abajo;
+  const r=img&&img.getBoundingClientRect();
+  if(z&&r&&r.width){const k=r.width/HUD_ZONAS.ancho;cx=r.left+(z.x+z.w/2)*k;abajo=r.top+z.y*k-2;}
+  else{cx=innerWidth-70*ki;abajo=innerHeight-(typeof hudAltoPx==="number"?hudAltoPx:180)-8;}
+  let x=cx+115*ki/2-W;x=Math.max(8,Math.min(x,innerWidth-W-8));
+  el.style.left=Math.round(x)+"px";el.style.top=Math.round(abajo-H)+"px";
+}
+// separa el texto en páginas que entren en el cuadro
+function infPaginar(texto){
+  const t=informante.txt,pal=String(texto).split(/\s+/).filter(Boolean),pags=[];let act="";
+  for(const w of pal){
+    const prueba=act?act+" "+w:w;t.textContent=prueba;
+    if(t.scrollHeight>t.clientHeight+1&&act){pags.push(act);act=w;}else act=prueba;
+  }
+  if(act)pags.push(act);t.textContent="";return pags;
+}
+// decir(texto | [texto, texto…], alTerminar): si ya está hablando, se pone en la cola
+function infDecir(textos,alTerminar){
+  if(!infInit()){if(alTerminar)alTerminar();return;}
+  textos=Array.isArray(textos)?textos:[textos];
+  if(informante.hablando||informante.apagando){informante.cola.push([textos,alTerminar]);return;}
+  const el=informante.el;
+  el.classList.remove("apagando");el.classList.add("visible");infUbicar();void el.offsetWidth;
+  if(typeof sonarEfecto==="function")sonarEfecto("estatica",0.7,200);
+  informante.paginas=[];for(const t of textos)informante.paginas.push(...infPaginar(t));
+  informante.pag=0;informante.letras=0;informante.espera=0;informante.hablando=true;informante.alTerminar=alTerminar||null;
+  infPintar();
+}
+function infPintar(){
+  const pg=informante.paginas[informante.pag]||"",n=Math.floor(informante.letras);
+  const t=informante.txt;t.textContent=pg.slice(0,n);
+  if(n<pg.length){const c=document.createElement("span");c.className="inf-cursor";t.appendChild(c);}
+}
+function infClic(){
+  if(!informante.hablando)return;
+  const pg=informante.paginas[informante.pag]||"";
+  if(informante.letras<pg.length){informante.letras=pg.length;informante.espera=0;infPintar();}
+  else infSiguientePagina();
+}
+function infSiguientePagina(){
+  informante.pag++;informante.letras=0;informante.espera=0;
+  if(informante.pag>=informante.paginas.length){infApagar();return;}
+  infPintar();
+}
+function infApagar(){
+  const el=informante.el;informante.hablando=false;
+  el.classList.add("apagando");informante.apagando=0.3;
+  const fin=informante.alTerminar;informante.alTerminar=null;if(fin)fin();
+}
+// avanza con el reloj del juego (en pausa se queda quieto)
+function tickInformante(dt){
+  if(!informante.el)return;
+  const s=dt/1000;
+  if(informante.apagando>0){
+    informante.apagando-=s;
+    if(informante.apagando<=0){informante.apagando=0;informante.el.classList.remove("visible","apagando");
+      const sig=informante.cola.shift();if(sig)infDecir(sig[0],sig[1]);}
+    return;
+  }
+  if(!informante.hablando)return;
+  const pg=informante.paginas[informante.pag]||"";
+  // la señal late mientras escribe; con la página completa queda en el cuadro del medio
+  informante.tCuadro+=s;
+  const escribiendo=informante.letras<pg.length;
+  const cuadro=escribiendo?Math.floor(informante.tCuadro*7)%3:1;
+  if(cuadro!==informante.cuadro){informante.cuadro=cuadro;informante.ret.style.backgroundPosition=(cuadro*50)+"% 0";}
+  if(escribiendo){const antes=Math.floor(informante.letras);informante.letras=Math.min(pg.length,informante.letras+INF_VEL*s);if(Math.floor(informante.letras)!==antes)infPintar();}
+  else{informante.espera+=s;if(informante.espera>=INF_LECTURA[0]+INF_LECTURA[1]*pg.length)infSiguientePagina();}
+}
+function infCallar(){informante.cola.length=0;informante.alTerminar=null;informante.hablando=false;informante.apagando=0;if(informante.el)informante.el.classList.remove("visible","apagando");}
+
+// ═══════════════ TUTORIAL ═══════════════
+// Partida guiada por el informante: la Coalición no se mueve hasta el final. Cada paso
+// explica algo y espera a que lo hagas (si te olvidas, te lo recuerda).
+const TUTORIAL={activo:false,iaLibre:true,paso:-1,ok:false,dijo:false,tAviso:0,datos:{},enemigos:[]};
+const TUT_RECORDAR=30;   // segundos sin hacerlo → el informante te lo recuerda
+const _soldadosNormales=()=>soldiers.filter(u=>u!==hero&&u.hp>0).length;
+const TUT_PASOS=[
+  {texto:["¡Hola, comandante! Soy tu informante del Dominio Kaelen y te voy a enseñar a jugar.",
+          "Aethelgard es un juego de estrategia en tiempo real (RTS): juntas recursos, levantas tu base, armas un ejército y destruyes al enemigo.",
+          "Todo pasa al mismo tiempo y el reloj no se detiene, así que hay que pensar rápido. ¡Empecemos!"]},
+  {texto:"Primero mira a tu alrededor: mueve la cámara con las flechas o llevando el mouse al borde de la pantalla. La rueda del mouse acerca y aleja.",
+   entrar:d=>{d.sx=mapWrapper.scrollLeft;d.sy=mapWrapper.scrollTop;d.z=zoomLevel;},
+   hecho:d=>Math.hypot(mapWrapper.scrollLeft-d.sx,mapWrapper.scrollTop-d.sy)>150||Math.abs(zoomLevel-d.z)>0.05,
+   recordar:"Mueve la cámara con las flechas o con el mouse en el borde de la pantalla."},
+  {texto:"Esos amarillitos son tus Drones Constructores. Haz clic izquierdo sobre uno para elegirlo. Si arrastras un recuadro, eliges a varios a la vez.",
+   entrar:()=>{const b=getPlayerBase();if(b)centerCameraOn(b.x+b.size/2,b.y+b.size/2);},
+   hecho:()=>selectedUnits.some(u=>workers.includes(u)),
+   recordar:"Haz clic izquierdo sobre un Dron Constructor para elegirlo."},
+  {texto:["Sin recursos no hay nada. Con el dron elegido, haz clic derecho sobre la mina de cristal.",
+          "El dron sacará cristal y lo llevará solo al Núcleo Central, el castillo."],
+   hecho:()=>workers.some(w=>/^mine/.test(w.state)),
+   recordar:"Elige un dron y haz clic derecho sobre la mina de cristal."},
+  {texto:"También necesitas metal: elige otro dron y haz clic derecho sobre una roca para picarla. Arriba ves cuánto cristal y metal tienes.",
+   hecho:()=>workers.some(w=>w.state==="chop"),
+   recordar:"Elige otro dron y haz clic derecho sobre una roca."},
+  {texto:"Un consejo: un dron sin trabajo es un desperdicio. Cuando haya uno quieto, aparece el botón del pico abajo a la izquierda (o pulsa F8) para ir a buscarlo."},
+  {texto:"Más drones = más recursos. Elige el Núcleo Central y pulsa el botón del pico para fabricar un Dron Constructor.",
+   entrar:d=>{d.n=workers.length;gold=Math.max(gold,300);},
+   hecho:d=>workers.length>d.n||structures.some(s=>s.team==="player"&&(s.queue||[]).some(q=>q.name==="Dron Constructor")),
+   recordar:"Elige el Núcleo Central (el castillo) y pulsa el botón del pico."},
+  {texto:["Arriba ves tu población (la figurita azul): cada unidad ocupa lugar. Para tener más lugar, construye un Generador de Soporte Vital.",
+          "Elige un dron, pulsa el martillo (B), elige el Generador y haz clic en un lugar libre del suelo."],
+   entrar:()=>{gold=Math.max(gold,400);lumber=Math.max(lumber,200);},
+   hecho:()=>structures.some(s=>s.team==="player"&&s.type==="farm"),
+   recordar:"Elige un dron, pulsa el martillo (B) y construye un Generador de Soporte Vital."},
+  {texto:"¡Muy bien! Ahora levanta una Forja de Autómatas: es tu cuartel, ahí nacen tus tropas. Se construye igual, con el martillo.",
+   entrar:()=>{gold=Math.max(gold,600);lumber=Math.max(lumber,250);},
+   hecho:()=>structures.some(s=>s.team==="player"&&s.type==="barracks"),
+   recordar:"Con un dron: martillo (B) → Forja de Autómatas → clic en el suelo."},
+  {texto:"Los edificios tardan en construirse y el dron se queda trabajando adentro. Mientras tanto, tus otros drones siguen juntando recursos. Espera a que la Forja esté lista.",
+   hecho:()=>structures.some(s=>s.team==="player"&&s.type==="barracks"&&!s.isUnderConstruction),
+   recordar:"Espera a que la Forja de Autómatas termine de construirse."},
+  {texto:"¡La Forja está lista! Elígela y entrena un Centinela de Plasma, tu soldado básico.",
+   entrar:()=>{gold=Math.max(gold,250);},
+   hecho:()=>_soldadosNormales()>0,
+   recordar:"Elige la Forja de Autómatas y entrena un Centinela de Plasma."},
+  {texto:"Este es Aeon Thraze, tu héroe. Su tarjeta está arriba a la izquierda: haz clic en ella o pulsa F1 para elegirlo.",
+   hecho:()=>selectedUnits.includes(hero),
+   recordar:"Haz clic en la tarjeta del héroe (arriba a la izquierda) o pulsa F1."},
+  {texto:"Los héroes suben de nivel peleando y tienen habilidades: Q, W, E y R. Pasa el mouse sobre sus botones para leer qué hace cada una."},
+  {texto:["¡Atención! Una patrulla de la Coalición Terrestre se acerca a tu base.",
+          "Elige a tu héroe y a tus soldados (arrastra un recuadro) y haz clic derecho sobre los enemigos para atacarlos."],
+   entrar:()=>tutLanzarPatrulla(),
+   hecho:()=>TUTORIAL.enemigos.length>0&&TUTORIAL.enemigos.every(e=>e.hp<=0||!enemies.includes(e)),
+   recordar:"Elige tus tropas y haz clic derecho sobre los enemigos."},
+  {texto:["¡Bien hecho! Así se juega: junta recursos, crece y ataca.",
+          "Para ganar una partida hay que destruir todas las estructuras de la Coalición. Su base está al otro lado del mapa.",
+          "Desde ahora la Coalición juega en serio. ¡Mucha suerte, comandante! Cambio y fuera."],
+   salir:()=>{TUTORIAL.iaLibre=true;TUTORIAL.activo=false;}},
+];
+function iniciarTutorial(){
+  TUTORIAL.activo=true;TUTORIAL.iaLibre=false;TUTORIAL.paso=-1;TUTORIAL.enemigos=[];
+  // partida clásica y fácil, sin tocar lo que elegiste para tus partidas
+  const antes={...PARTIDA},difAntes=selectedDifficulty;
+  Object.assign(PARTIDA,{modo:"clasico",recursos:"normal",paz:"normal",neutrales:"no"});selectedDifficulty="easy";
+  try{startGame();}finally{Object.assign(PARTIDA,antes);selectedDifficulty=difAntes;}
+}
+function tutEmpezar(){if(TUTORIAL.activo&&TUTORIAL.paso<0)tutIrA(0);}
+function tutIrA(i){
+  const pv=TUT_PASOS[TUTORIAL.paso];if(pv&&pv.salir)pv.salir();
+  TUTORIAL.paso=i;TUTORIAL.ok=false;TUTORIAL.dijo=false;TUTORIAL.tAviso=0;TUTORIAL.datos={};
+  const p=TUT_PASOS[i];if(!p)return;
+  if(p.entrar)p.entrar(TUTORIAL.datos);
+  infDecir(p.texto,()=>{TUTORIAL.dijo=true;});
+}
+// cada cuadro del juego (desde processAI)
+function tutorialPaso(dt){
+  const p=TUT_PASOS[TUTORIAL.paso];if(!p)return;
+  if(!TUTORIAL.ok)TUTORIAL.ok=!p.hecho||!!p.hecho(TUTORIAL.datos);
+  if(!TUTORIAL.dijo)return;
+  if(TUTORIAL.ok){
+    if(TUTORIAL.paso>=TUT_PASOS.length-1){if(p.salir)p.salir();TUTORIAL.paso=TUT_PASOS.length;return;}
+    tutIrA(TUTORIAL.paso+1);return;
+  }
+  TUTORIAL.tAviso+=dt/1000;
+  if(TUTORIAL.tAviso>TUT_RECORDAR&&p.recordar&&!informante.hablando){TUTORIAL.tAviso=0;infDecir(p.recordar);}
+}
+// la patrulla de práctica: 3 soldados débiles que vienen hacia tu base
+function tutLanzarPatrulla(){
+  const b=getPlayerBase(),ea=getAIBase();if(!b)return;
+  const cx=b.x+b.size/2,cy=b.y+b.size/2;
+  let dx=ea?ea.x-cx:1,dy=ea?ea.y-cy:1;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+  const u=UNIDADES_IA.asalto;TUTORIAL.enemigos=[];
+  for(let i=0;i<3;i++){
+    let x,y;
+    for(const dist of [950,850,750,650,550,450,380]){x=cx+dx*dist+(i-1)*40*-dy;y=cy+dy*dist+(i-1)*40*dx;if(typeof isWalkable!=="function"||isWalkable(x,y))break;}
+    const en={type:u.subType,name:u.name,radius:u.subType==='melee'?12:11,x,y,hp:55,maxHp:55,damage:4,speed:u.vel*0.8,attackTimer:0,attackCooldown:u.cooldown,range:u.range||0,lastHp:55,hitFlash:0,_tutorial:true};
+    enemies.push(en);TUTORIAL.enemigos.push(en);setUnitDestination(en,cx,cy);
+  }
+  triggerAlert("⚔️ ¡Una patrulla enemiga se acerca!","#ff4444",440,"ataque");
+}
+
 // Cuadro de texto del panel de abajo: si lo que dice no entra, sube y baja despacito solo
 // (como un teleprompter de tele vieja), con una pausa arriba y abajo. Así no se corta ninguna línea.
 {let sel=null,t=0;
@@ -6789,6 +7012,7 @@ function processProduction(str,dt){
 const AI_CARGA=10;
 const AI_CARGA_METAL=10;   // metal que trae un ingeniero por viaje desde las rocas
 function processAIWorkers(){
+  if(TUTORIAL.activo&&!TUTORIAL.iaLibre)return;
   if(aiTimer%90===45)repartirTrabajoIA();
   for(let i=aiWorkers.length-1;i>=0;i--){
     let w=aiWorkers[i];
@@ -7704,6 +7928,7 @@ function iaUsarObjetos(v){
 }
 
 function processAI(dt){
+  if(TUTORIAL.activo&&!TUTORIAL.iaLibre){gameTime+=dt/1000;tutorialPaso(dt);return;}   // tutorial: la Coalición espera
   if(MODO_SUPERVIVENCIA){gameTime+=dt/1000;procesarSupervivencia();return;} // (el reloj del juego avanza acá)
   aiTimer++;gameTime+=dt/1000;
   if(!aiReunionLista&&aiTimer>2){aiReunionLista=true;try{calcularReunionIA();}catch(e){}}
@@ -7887,7 +8112,7 @@ function update(dt){
   if(gameTime-(update._revLogros||0)>=1){update._revLogros=gameTime;revisarLogros();} // una vez por segundo de juego
   actualizarCursor();
   reconstruirOcupacion(); // dónde está parada cada unidad (cajas de colisión)
-  updateCamera();updateTopUI();processAI(dt);processAIWorkers();processSanctuaryUnits();processNeutrals();
+  updateCamera();updateTopUI();tickInformante(dt);processAI(dt);processAIWorkers();processSanctuaryUnits();processNeutrals();
   for(const u of soldiers)updateAnim(u,dt);
   for(const u of workers)updateAnim(u,dt);
   for(const u of aiWorkers)updateAnim(u,dt);
@@ -9246,6 +9471,7 @@ function startGame(){
   const diffLabel=DIFFICULTY_SETTINGS[selectedDifficulty].label;
   pantallaCarga(()=>{ // cuando terminan de cargar los dibujos, empieza a correr el juego
     musicaInicioPartida();
+    if(TUTORIAL.activo){setTimeout(tutEmpezar,1400);lastTime=null;requestAnimationFrame(loop);return;}
     triggerAlert(MODO_SUPERVIVENCIA?`🌊 Supervivencia · ${diffLabel} · Prepárate: la primera oleada llega pronto`:`🎮 Dificultad: ${diffLabel} · [Flechas/Bordes]=cámara · [F9]=lista de atajos`,"#c8a84b");
     setTimeout(()=>triggerAlert("🐴 Investiga Caballería en el Núcleo Central","#ffd700",0),4000);
     setTimeout(()=>triggerAlert("⛏️ Envía obreros a las minas con clic derecho","#aaffaa"),7000);
