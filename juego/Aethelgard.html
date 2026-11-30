@@ -100,6 +100,9 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 .desliz-relleno{position:absolute;left:0;top:0;height:100%;box-sizing:border-box;border-style:solid;border-width:0 7px;border-image-slice:0 8 fill;border-image-repeat:stretch;image-rendering:pixelated;}
 .desliz-perilla{position:absolute;top:50%;width:25px;height:22px;transform:translate(-50%,-50%);image-rendering:pixelated;pointer-events:none;}
 .esc-texto{display:flex;flex-direction:column;gap:3px;pointer-events:none!important;}
+.logro-txt>div{line-height:0;font-size:0;display:flex;justify-content:center;}  /* sin el alto de la línea de texto: así el nombre y la descripción quedan centrados en el marco */
+.esc-boton.boton-borrar{display:flex;align-items:center;justify-content:center;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(10,16,30,.45));}
+.esc-boton.boton-borrar:hover{filter:drop-shadow(0 3px 0 rgba(10,16,30,.45)) brightness(1.12);}
 .esc-texto.apagado{opacity:.5;}
 .logro-bloq.con-dibujo{backdrop-filter:none;-webkit-backdrop-filter:none;}
 .logro-bloq-img{width:100%;height:100%;image-rendering:pixelated;display:block;}
@@ -2521,7 +2524,7 @@ function armarLogrosDibujado(){
   const t=document.createElement("div");t.className="esc-texto";t.style.cssText="left:0;width:960px;top:30px;flex-direction:row;justify-content:center;align-items:flex-end;";
   t.innerHTML=textoDibujado("LOGROS","g",1.5)+`<span style="width:14px"></span>`+textoDibujado(`${n}/${tot}`,"c",1.2);e.appendChild(t);
   ponerImg(e,ARTE_PANTALLAS.panel_logros,PL,PT);
-  const filas=[31,87,143,201,266];
+  const filas=[33,89,145,203,268];   // dónde empieza cada marco naranja (en tu dibujo del panel)
   Object.entries(LOGROS).slice(0,filas.length).forEach(([id,l],i)=>{
     const y=PT+filas[i],hecho=!!logrosHechos[id];
     if(!hecho){ // tu dibujo de "no completado" encima del ícono (si no carga, gris con candado)
@@ -2529,15 +2532,23 @@ function armarLogrosDibujado(){
       const im=new Image();im.className="logro-bloq-img";im.onload=()=>{tapa.classList.add("con-dibujo");tapa.appendChild(im);};im.onerror=()=>{tapa.innerHTML="🔒";};
       im.src=rutaArte((ARTE_PANTALLAS.logros_bloqueados||[])[i]||"");
     }
+    // el nombre y la descripción, centrados dentro del marco naranja (46 de alto)
     const tx=document.createElement("div");tx.className="esc-texto logro-txt"+(hecho?"":" apagado");
-    tx.style.cssText=`left:${PL+116}px;top:${y+5}px;width:420px;`;
-    tx.innerHTML=`<div>${textoDibujado(l.nombre,"g",0.72)}</div><div>${textoDibujado(l.desc,"c",0.9,true)}</div>`;
+    tx.style.cssText=`left:${PL+112}px;top:${y+2}px;width:428px;height:42px;justify-content:center;align-items:center;text-align:center;gap:4px;`;
+    tx.innerHTML=`<div>${textoDibujado(l.nombre,"g",0.62)}</div><div>${textoDibujado(l.desc,"c",0.74,true)}</div>`;
     e.appendChild(tx);
   });
   ponerImg(e,ARTE_PANTALLAS.atras,PL+70,PT+364,{alt:"Atrás",onclick:()=>mostrarVista("principal")});
-  // botón vacío con tus letras: BORRAR LOGROS
-  const b=document.createElement("div");b.className="esc-boton boton-vacio";b.style.cssText=`left:${PL+330}px;top:${PT+368}px;width:${132*1.4}px;height:${30*1.4}px;background-image:url('${rutaArte(ARTE_PANTALLAS.boton_vacio)}')`;
-  b.innerHTML=textoDibujado("BORRAR LOGROS","c",0.78);b.onclick=()=>{borrarLogros();armarLogrosDibujado();};e.appendChild(b);
+  // BORRAR LOGROS con tu botón gris; pide confirmar (se pone rojo) para no borrarlos sin querer
+  const b=document.createElement("div");b.className="esc-boton boton-borrar";
+  const normal=()=>{b._confirma=false;b.style.backgroundImage=`url('${rutaArte(ARTE_BOTONES_MENU.gris)}')`;b.innerHTML=textoDibujado("BORRAR LOGROS","c",0.78);};
+  b.style.cssText=`left:${PL+318}px;top:${PT+369}px;width:200px;height:40px;`;normal();
+  b.onclick=()=>{
+    if(!b._confirma){b._confirma=true;b.style.backgroundImage=`url('${rutaArte(ARTE_BOTONES_MENU.rojo)}')`;b.innerHTML=textoDibujado("¿SEGURO? CLIC OTRA VEZ","c",0.62);
+      clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected)normal();},3000);return;}
+    clearTimeout(b._t);borrarLogros();armarLogrosDibujado();
+  };
+  e.appendChild(b);
 }
 // ── CRÉDITOS y ENCICLOPEDIA: tu marco, tus títulos y tu botón Atrás ──
 function vestirVistaConMarco(vistaId,tituloArchivo,alt){
