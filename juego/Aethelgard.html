@@ -631,8 +631,9 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hud-dibujo .hd-barra>*{width:100%!important;height:100%!important;border-width:1px!important;margin:0!important;}
 #hud-dibujo .hd-barra .hp-text{font-size:calc(var(--k) * 5.5px);}
 #hud-dibujo .hd-nombre .unit-name{font-size:calc(var(--k) * 9px);margin:0;padding:0 calc(var(--k) * 4px);line-height:1;width:100%;}
-#hud-dibujo .hd-texto{background:transparent;border-radius:calc(var(--k) * 4px);align-items:flex-start;justify-content:flex-start;padding:calc(var(--k) * 2px) calc(var(--k) * 4px);}
+#hud-dibujo .hd-texto{background:transparent;overflow-y:auto!important;scrollbar-width:none;border-radius:calc(var(--k) * 4px);align-items:flex-start;justify-content:flex-start;padding:calc(var(--k) * 2px) calc(var(--k) * 4px);}
 #hud-dibujo .hd-texto #unit-info{font-size:calc(var(--k) * 6px);line-height:1.3;}
+#hud-dibujo .hd-texto #ui-stats{grid-template-columns:1fr;gap:0;margin-top:2px;}   /* una sola columna: con las letras grandes no entran dos */
 #hud-dibujo .hd-texto .unit-subname,#hud-dibujo .hd-texto #ui-stats,#hud-dibujo .hd-texto #skill-desc,#hud-dibujo .hd-texto .xp-label,#hud-dibujo .hd-texto .training-label,#hud-dibujo .hd-texto .stat-row{font-size:calc(var(--k) * 6px)!important;margin:0 0 calc(var(--k) * 1px)!important;}
 #hud-dibujo .hd-grupo{pointer-events:none;}
 #hud-dibujo .hd-grupo #group-strip{pointer-events:auto;background:transparent;height:100%;width:100%;overflow:hidden!important;align-content:start;grid-auto-rows:calc(var(--k) * 24px);grid-template-columns:repeat(8,1fr);gap:calc(var(--k) * 2px);padding:calc(var(--k) * 2px);}
@@ -1005,9 +1006,33 @@ let fuenteDibujadaLista=false;
 (function cargarFuentesDibujadas(){
   if(typeof FontFace==="undefined")return;
   const cargas=Object.entries(FUENTES_DIBUJADAS).map(([fam,f])=>new FontFace(fam,`url('${rutaArte(f)}')`).load().then(ff=>{document.fonts.add(ff);return ff;}));
-  Promise.all(cargas).then(()=>{fuenteDibujadaLista=true;const pon=()=>document.body.classList.add("fuente-dibujada");document.body?pon():document.addEventListener("DOMContentLoaded",pon);})
+  Promise.all(cargas).then(()=>{fuenteDibujadaLista=true;const pon=()=>{document.body.classList.add("fuente-dibujada");setTimeout(()=>{for(const el of document.body.getElementsByTagName("*"))el._letraOk=false;ajustarLetras();},60);};document.body?pon():document.addEventListener("DOMContentLoaded",pon);})
     .catch(e=>console.warn("No cargaron las letras dibujadas; se usa la letra de siempre",e));
 })();
+// ── LETRAS NÍTIDAS Y LEGIBLES ──
+// Tus letras son de píxeles: se ven nítidas solo si cada píxel de la letra cae en píxeles enteros
+// de la pantalla. Cada texto del juego (lo que no es imagen) se lleva al tamaño justo más cercano
+// (1, 2, 3… veces el tamaño original) y nunca más chico que el original, para que se lea.
+const TAM_LETRA=1000/70,TAM_TITULO=22/1.12;   // 1 píxel de la letra = 1 píxel de la pantalla
+function ajustarLetras(){
+  if(!fuenteDibujadaLista)return;
+  for(const el of document.body.getElementsByTagName("*")){
+    if(el._letraOk)continue;el._letraOk=true;
+    if(el.closest("#tb-textos,.txt-dib,.txt-comun,canvas,svg,.hd-barra,#hero-icon,.btn-hotkey,.no-ajustar"))continue;
+    let tiene=false;for(const n of el.childNodes)if(n.nodeType===3&&/\S/.test(n.textContent)){tiene=true;break;}
+    if(!tiene){el._letraOk=false;continue;}   // puede recibir texto después
+    const cs=getComputedStyle(el),fs=parseFloat(cs.fontSize);if(!fs)continue;
+    const u=cs.fontFamily.includes("Titulos")?TAM_TITULO:TAM_LETRA,nuevo=Math.max(1,Math.round(fs/u))*u;
+    if(Math.abs(nuevo-fs)>0.25){
+      el.style.setProperty("font-size",nuevo+"px","important");
+      const lh=parseFloat(cs.lineHeight);if(!isNaN(lh)&&lh<nuevo*1.1)el.style.setProperty("line-height",Math.ceil(nuevo*1.15)+"px","important");
+    }
+  }
+}
+{let _pend=false;const pedir=()=>{if(_pend)return;_pend=true;setTimeout(()=>{_pend=false;try{ajustarLetras();}catch(e){}},250);};
+ const arrancar=()=>{new MutationObserver(pedir).observe(document.body,{childList:true,subtree:true,characterData:true});pedir();};
+ document.body?arrancar():document.addEventListener("DOMContentLoaded",arrancar);
+ document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",pedir);}
 // Si una casilla queda vacía "" o el archivo no carga, el juego dibuja una
 // figura de reemplazo: nunca se rompe nada.
 //
@@ -1187,14 +1212,14 @@ const ARTE_BOTONES={
   "cmd-up-tower-dmg":"", "cmd-up-tower-hp":"",
   "cmd-formacion":"", "cmd-reparar":"boton_llave_inglesa.png",   // la llave inglesa: reparar
   "cmd-build-menu":"boton_martillo.png",   // el martillo: abrir el menú de construir
-  "cmd-b-base":"boton_edificio_nucleo.png",          // Núcleo Central            (arriba izquierda)
+  "cmd-b-base":"boton_edificio_castillo.png",          // Núcleo Central            (arriba izquierda)
   "cmd-b-farm":"boton_edificio_generador.png",         // Generador de Soporte Vital (arriba, 2.ª)
   "cmd-b-barracks":"boton_edificio_espiral.png",     // Forja de Autómatas        (arriba, 3.ª)
   "cmd-b-altar":"boton_edificio_camara.png",   // Cámara de Reconstrucción  (arriba, 4.ª)
-  "cmd-b-sawmill":"boton_edificio_torre.png",        // Extractor de Energía      (medio izquierda)
+  "cmd-b-sawmill":"boton_edificio_casa.png",        // Extractor de Energía      (medio izquierda)
   "cmd-b-forge":"boton_edificio_escalera.png",       // Laboratorio de Armamento  (medio)
   "cmd-b-sanctuary":"boton_edificio_mago.png",       // Hogar Mágico              (medio derecha): el mago encapuchado
-  "cmd-b-tower":"boton_silueta.png",                 // Torreta de Plasma         (abajo, 3.ª)
+  "cmd-b-tower":"boton_edificio_torre.png",                 // Torreta de Plasma         (abajo, 3.ª)
   "cmd-b-cancel":"boton_x_rojo.png", "cmd-cancelar-obra":"boton_x_rojo.png",
   // sin usar todavía: boton_vacio.png (botón liso, sin dibujo), boton_edificio_antena.png
 };
@@ -2846,6 +2871,26 @@ function dibujarReloj(){
 
 // Tu cúpula dibujada tiene el DÍA a la izquierda y la NOCHE a la derecha: la aguja barre
 // de izquierda a derecha durante el día y vuelve por la noche (como un velocímetro).
+// El hueco de adentro de tu arco, sacado de tu dibujo (lo transparente que está encerrado por el
+// arco, un píxel más ancho para que quede debajo del borde): el disco se recorta con esa forma exacta.
+const _cvRelojTmp=document.createElement("canvas");let _mascaraArco=null;
+function mascaraArco(marco,W,H){
+  if(_mascaraArco&&_mascaraArco.width===W)return _mascaraArco;
+  if(!imgLista(marco))return null;
+  try{
+    const w=marco.naturalWidth,h=marco.naturalHeight,c=document.createElement("canvas");c.width=w;c.height=h;
+    const g=c.getContext("2d");g.drawImage(marco,0,0);const d=g.getImageData(0,0,w,h),a=d.data;
+    // relleno desde el pivote (abajo al centro, adentro del arco)
+    const den=new Uint8Array(w*h),pila=[[Math.floor(w/2),h-7]];
+    while(pila.length){const [x,y]=pila.pop();if(x<0||y<0||x>=w||y>=h)continue;const i=y*w+x;if(den[i]||(a[i*4+3]>200&&!(a[i*4]>225&&a[i*4+1]>225&&a[i*4+2]>225)))continue;   // el brillo blanco del vidrio no corta el hueco
+    den[i]=1;pila.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+    const m=g.createImageData(w,h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let on=false;for(let dy=-1;dy<=1&&!on;dy++)for(let dx=-1;dx<=1&&!on;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&den[Y*w+X])on=true;}if(on){const k=(y*w+x)*4;m.data[k+3]=255;}}
+    g.clearRect(0,0,w,h);g.putImageData(m,0,0);
+    const out=document.createElement("canvas");out.width=W;out.height=H;const o=out.getContext("2d");o.imageSmoothingEnabled=false;o.drawImage(c,0,0,W,H);
+    return _mascaraArco=out;
+  }catch(e){return null;}
+}
 function relojSobreCupula(cont,cv,g){
   const listos=imgLista(getAnimImg(ARTE_HUD.reloj_disco))&&imgLista(getAnimImg(ARTE_HUD.reloj_marco));
   const paso=Math.round(horaDelDia(gameTime)*24)+(listos?"":"x");   // se repinta solo cuando el disco se movió
@@ -2859,10 +2904,13 @@ function relojSobreCupula(cont,cv,g){
   const disco=getAnimImg(ARTE_HUD.reloj_disco),marco=getAnimImg(ARTE_HUD.reloj_marco);
   g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
   if(imgLista(disco)){
-    g.save();g.beginPath();g.ellipse(cx,cy,rx,ry,0,Math.PI,0);g.closePath();g.clip();
-    const rot=(h-12)/24*Math.PI*2;
-    const dw=rx*2,dh=dw*disco.naturalHeight/disco.naturalWidth;
-    g.translate(cx,cy);g.rotate(rot);g.drawImage(disco,-dw/2,-dh/2,dw,dh);g.restore();
+    const tmp=_cvRelojTmp;tmp.width=W;tmp.height=H;const t=tmp.getContext("2d");t.imageSmoothingEnabled=false;
+    const rot=(h-12)/24*Math.PI*2,R=Math.hypot(rx,ry)*1.02;   // el disco un poco más grande que el hueco: así lo cubre entero al girar
+    const dw=R*2,dh=dw*disco.naturalHeight/disco.naturalWidth;
+    t.save();t.translate(cx,cy);t.rotate(rot);t.drawImage(disco,-dw/2,-dh/2,dw,dh);t.restore();
+    const m=mascaraArco(marco,W,H);
+    if(m){t.globalCompositeOperation="destination-in";t.drawImage(m,0,0);t.globalCompositeOperation="source-over";}
+    g.drawImage(tmp,0,0);
   }
   // la aguja (la de las versiones anteriores): fija hacia arriba, marca la hora sobre el disco que gira
   g.save();g.translate(cx,cy);g.rotate(-Math.PI/2);
@@ -5799,7 +5847,7 @@ function montarHUDDibujado(){
   const zVida=zona(Z.barra_vida,document.querySelector("#ui-hp-container .hp-bar-ui"),"hd-barra");
   const zMana=zona(Z.barra_mana,document.getElementById("mana-bar-ui"),"hd-barra");
   const zNom=zona(Z.nombre,uiName,"hd-nombre");
-  zona(Z.texto,unitInfoEl,"hd-texto");
+  const zTexto=zona(Z.texto,unitInfoEl,"hd-texto");
   // las tarjetas del grupo llenan toda la pantalla del medio (antes solo el lado izquierdo)
   const zG=Z.pantalla?{x:Z.pantalla.x+4,y:Z.pantalla.y+3,w:Z.pantalla.w-8,h:Z.pantalla.h-6}:{x:Z.nombre.x,y:Z.nombre.y,w:Z.texto.x+Z.texto.w-Z.nombre.x,h:Z.texto.y+Z.texto.h-Z.nombre.y};
   zona(zG,groupStripEl,"hd-grupo");
@@ -5840,6 +5888,7 @@ function montarHUDDibujado(){
     zD1.textContent=unaUnidad?"⚔ "+(cur.damage!=null?danoReal(cur):"—"):"";
     zD2.textContent=unaUnidad?"🛡 "+(cur.armor||0):"";
     for(const pz of piezas)pz.style.visibility=unaUnidad?"visible":"hidden";   // las casillas de daño y armadura, solo con una unidad elegida
+    if(Z.piezas&&Z.piezas.length){const ancho=unaUnidad?Z.texto.w:Z.piezas[0].x+Z.piezas[0].w-Z.texto.x;zTexto.style.width=ancho/W*100+"%";}   // sin las casillas, el texto usa ese lugar
     if(cvDiseno)dibujarDiseno(cvDiseno,unitInfoEl.style.display!=="none"&&selectedUnits.length<=1?cur:null);
   },150);
 }
@@ -5952,7 +6001,6 @@ function contadorRodante(k,real){
 }
 function saltoContador(k,n){
   const el=document.getElementById(k==="oro"?"res-oro":"res-metal");if(!el||n<=0)return;
-  el.classList.remove("salto");void el.offsetWidth;el.classList.add("salto");
   const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="mas-recurso";f.textContent="+"+n;
   f.style.left=Math.round(r.left+r.width*0.62)+"px";f.style.top=Math.round(r.bottom-4)+"px";document.body.appendChild(f);
   setTimeout(()=>f.remove(),900);
