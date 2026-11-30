@@ -543,8 +543,8 @@ body.hud-entrando #hud-dibujo,body.hud-entrando #top-bar,body.hud-entrando #tb-t
 #hud-intro{position:fixed;inset:0;z-index:1400;pointer-events:none;overflow:hidden;}
 #hud-intro .hi-pieza{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;will-change:transform;}
 #hud-intro .hi-ruido{position:absolute;background:var(--inf-estatica) 0 0/400% 100% no-repeat;image-rendering:pixelated;animation:inf-ruido .2s steps(1) infinite;}
-#hud-intro.encendiendo .hi-ruido{animation:inf-ruido .2s steps(1) infinite,hi-apaga .38s steps(5) forwards;}
-#hud-intro.temblor{animation:hi-temblor .16s steps(2);}
+#hud-intro.encendiendo .hi-ruido{animation:inf-ruido .2s steps(1) infinite,hi-apaga .52s steps(6) forwards;}
+#hud-intro.temblor{animation:hi-temblor .22s steps(3);}
 @keyframes hi-sube{0%{transform:translateY(42%);}62%{transform:translateY(-1.6%);}78%{transform:translateY(.6%);}100%{transform:none;}}
 @keyframes hi-baja-izq{0%{transform:translate(-35%,-130%);}65%{transform:translate(0,8%);}82%{transform:translate(0,-3%);}100%{transform:none;}}
 @keyframes hi-baja-der{0%{transform:translate(35%,-130%);}65%{transform:translate(0,8%);}82%{transform:translate(0,-3%);}100%{transform:none;}}
@@ -3775,21 +3775,21 @@ function hudEntrada(){
   const ruido=(padre,x,y,w,h)=>{const r=document.createElement("div");r.className="hi-ruido";r.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;padre.appendChild(r);return r;};
   // ── abajo: 3 bloques del dibujo; la estática va DETRÁS del dibujo (se ve solo por los huecos de las pantallas)
   const pantallas=[Z.minimapa,Z.retrato,Z.barra_vida,Z.barra_mana,Z.pantalla,Z.barra_exp,...(Z.inventario||[]),...(Z.botones||[])].filter(Boolean).map(R);
-  const bloques=[[0,228,"0s"],[678,Z.ancho,".12s"],[228,678,".42s"]];
+  const bloques=[[0,228,"0s"],[678,Z.ancho,".4s"],[228,678,"1s"]];
   for(const [x0,x1,dem] of bloques){
-    const d=pieza(`left:${x0*k}px;top:${arriba}px;width:${(x1-x0)*k}px;height:${alto}px;`,`hi-sube .62s cubic-bezier(.3,.7,.4,1) ${dem} both`);
+    const d=pieza(`left:${x0*k}px;top:${arriba}px;width:${(x1-x0)*k}px;height:${alto}px;`,`hi-sube 1.1s cubic-bezier(.3,.7,.4,1) ${dem} both`);
     for(const z of pantallas){const cx=z.x+z.w/2;if(cx<x0||cx>=x1)continue;ruido(d,(z.x-x0)*k,z.y*k,z.w*k,z.h*k);}
     const img=document.createElement("div");img.style.cssText=`position:absolute;inset:0;background:url("${rutaArte(ARTE_HUD.panel_abajo)}") ${-x0*k}px 0/${W}px ${alto}px no-repeat;image-rendering:pixelated;`;d.appendChild(img);
   }
   // ── arriba: las dos mitades de la barra y el reloj (con estática en su arco)
   if(ARTE_HUD.barra_arriba&&document.body.classList.contains("barra-dibujada")){
     const url=rutaArte(ARTE_HUD.barra_arriba);
-    pieza(`left:${35*kt}px;top:0;width:${465*kt}px;height:${44*kt}px;background:url("${url}") 0 0/${930*kt}px ${44*kt}px no-repeat;`,"hi-baja-izq .55s cubic-bezier(.3,.7,.4,1) .05s both");
-    pieza(`left:${500*kt}px;top:0;width:${465*kt}px;height:${44*kt}px;background:url("${url}") ${-465*kt}px 0/${930*kt}px ${44*kt}px no-repeat;`,"hi-baja-der .55s cubic-bezier(.3,.7,.4,1) .15s both");
+    pieza(`left:${35*kt}px;top:0;width:${465*kt}px;height:${44*kt}px;background:url("${url}") 0 0/${930*kt}px ${44*kt}px no-repeat;`,"hi-baja-izq 1s cubic-bezier(.3,.7,.4,1) .1s both");
+    pieza(`left:${500*kt}px;top:0;width:${465*kt}px;height:${44*kt}px;background:url("${url}") ${-465*kt}px 0/${930*kt}px ${44*kt}px no-repeat;`,"hi-baja-der 1s cubic-bezier(.3,.7,.4,1) .35s both");
     const marco=getAnimImg(ARTE_HUD.reloj_marco);
     if(imgLista(marco)){
       const S=4,cv=document.createElement("canvas");cv.width=123*S;cv.height=74*S;
-      const d=pieza(`left:${467*kt}px;top:${31*kt}px;width:${123*kt}px;height:${74*kt}px;`,"hi-cae .5s cubic-bezier(.3,.7,.4,1) .62s both");
+      const d=pieza(`left:${467*kt}px;top:${31*kt}px;width:${123*kt}px;height:${74*kt}px;`,"hi-cae .9s cubic-bezier(.3,.7,.4,1) 1.3s both");
       cv.style.cssText="width:100%;height:100%;image-rendering:pixelated;";d.appendChild(cv);
       const m=mascaraArco(marco,cv.width,cv.height),g=cv.getContext("2d");g.imageSmoothingEnabled=false;
       const tmp=document.createElement("canvas");tmp.width=cv.width;tmp.height=cv.height;const t=tmp.getContext("2d");
@@ -3802,7 +3802,7 @@ function hudEntrada(){
   }
   if(typeof sonarEfecto==="function")sonarEfecto("estatica",0.6,200);
   // golpecitos al acoplarse cada pieza
-  for(const t of [600,700,1030,1100])setTimeout(()=>{ov.classList.remove("temblor");void ov.offsetWidth;ov.classList.add("temblor");},t);
+  for(const t of [700,1000,1080,1700,1850])setTimeout(()=>{ov.classList.remove("temblor");void ov.offsetWidth;ov.classList.add("temblor");},t);
   // todo acoplado: aparece el HUD de verdad debajo, se va el dibujo de la animación y la estática se apaga
   setTimeout(()=>{
     document.body.classList.remove("hud-entrando");
@@ -3810,8 +3810,8 @@ function hudEntrada(){
     for(const i of ov._ivs||[])clearInterval(i);
     ov.classList.add("encendiendo");
     if(typeof sonarEfecto==="function")sonarEfecto("estatica",0.5,200);
-    setTimeout(()=>ov.remove(),420);
-  },1550);
+    setTimeout(()=>ov.remove(),560);
+  },2700);
 }
 
 // ═══════════════ EL INFORMANTE ═══════════════
@@ -9685,7 +9685,7 @@ function startGame(){
   pantallaCarga(()=>{ // cuando terminan de cargar los dibujos, empieza a correr el juego
     musicaInicioPartida();
     document.body.classList.add("hud-entrando");setTimeout(hudEntrada,250);   // el HUD llega por partes mientras se abren las compuertas
-    if(TUTORIAL.activo){setTimeout(tutEmpezar,2300);lastTime=null;requestAnimationFrame(loop);return;}
+    if(TUTORIAL.activo){setTimeout(tutEmpezar,3600);lastTime=null;requestAnimationFrame(loop);return;}
     triggerAlert(MODO_SUPERVIVENCIA?`🌊 Supervivencia · ${diffLabel} · Prepárate: la primera oleada llega pronto`:`🎮 Dificultad: ${diffLabel} · [Flechas/Bordes]=cámara · [F9]=lista de atajos`,"#c8a84b");
     setTimeout(()=>triggerAlert("🐴 Investiga Caballería en el Núcleo Central","#ffd700",0),4000);
     setTimeout(()=>triggerAlert("⛏️ Envía obreros a las minas con clic derecho","#aaffaa"),7000);
