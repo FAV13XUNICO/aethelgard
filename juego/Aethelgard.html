@@ -922,7 +922,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
     <!-- Unidades ayuntamiento (fila 2) -->
     <button class="command-btn" id="cmd-worker" style="grid-column:1;grid-row:2;"><span class="btn-icon">⛏️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Dron Constructor</strong><br>Recolecta recursos · 50 🪙</span></button>
     <button class="command-btn spell-btn" id="cmd-up-cavalry" style="grid-column:2;grid-row:2;"><span class="btn-icon">🐴</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Caballería</strong><br>Desbloquea Coloso Blindados<br>300 🪙 · 150 🔩</span></button>
-    <button class="command-btn spell-btn" id="cmd-up-base-tier" style="grid-column:3;grid-row:2;"><span class="btn-icon">🏛️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Mejorar Núcleo Central</strong><br>Más vida y desbloquea el Altar / Portal Dimensional<br><span id="cmd-up-base-tier-cost"></span></span></button>
+    <button class="command-btn spell-btn" id="cmd-up-base-tier" style="grid-column:3;grid-row:2;"><span class="btn-icon">🏛️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Mejorar Núcleo Central</strong><br>Más vida y desbloquea la Cámara / el Hogar Mágico<br><span id="cmd-up-base-tier-cost"></span></span></button>
 
     <!-- Altar (fila 3) -->
     <button class="command-btn" id="cmd-resurrect" style="grid-column:1;grid-row:3;"><span class="btn-icon">✨</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Revivir Héroe</strong><br>Resucita a Aeon Thraze · 150 🪙</span></button>
@@ -949,7 +949,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
     <button class="command-btn build-btn" id="cmd-b-forge"    style="grid-column:2;grid-row:2;"><span class="btn-icon">🔨</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Laboratorio de Armamento</strong><br>Mejora armas · 300 🪙 · 100 🔩</span></button>
     <button class="command-btn build-btn" id="cmd-b-tower"    style="grid-column:3;grid-row:3;"><span class="btn-icon">🗼</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Torreta de Plasma</strong><br>Ataca enemigos · 100 🪙</span></button>
     <button class="command-btn build-btn" id="cmd-b-farm"     style="grid-column:2;grid-row:1;"><span class="btn-icon">🌾</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Generador de Soporte Vital</strong><br>+Población · 150 🪙 · 50 🔩</span></button>
-    <button class="command-btn build-btn" id="cmd-b-sanctuary" style="grid-column:3;grid-row:2;"><span class="btn-icon">🔮</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Portal Dimensional</strong><br>Entrena unidades de magia<br>350 🪙 · 60 🔩</span></button>
+    <button class="command-btn build-btn" id="cmd-b-sanctuary" style="grid-column:3;grid-row:2;"><span class="btn-icon">🔮</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Hogar Mágico</strong><br>Entrena unidades de magia<br>350 🪙 · 60 🔩</span></button>
     <button class="command-btn" id="cmd-cancelar-obra" style="grid-column:4;grid-row:3;"><span class="btn-icon">✖️</span><span class="btn-hotkey">Esc</span><span class="btn-tooltip"><span class="tip-titulo">Cancelar obra [Esc]</span><div>Deshace el edificio que se está construyendo y te devuelve el 75% de lo que costó.</div></span></button>
     <button class="command-btn" id="cmd-b-cancel"             style="grid-column:4;grid-row:3;"><span class="btn-icon">↩️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Cancelar</strong><br>Volver al menú anterior</span></button>
 
@@ -1083,7 +1083,7 @@ const ARTE_UNIDADES={
 // Edificios: se apoyan sobre su huella. drawW por defecto = ancho de la huella.
 const ARTE_ESTRUCTURAS={
   // — Dominio Kaelen (jugador) —
-  base:      "",   // Núcleo Central (3x3)
+  base:      {sheet:"base_central_alien-sheet.png",count:10,fps:8},   // Núcleo Central (3x3): la base central alien, el castillo con la bandera que flamea
   barracks:  {sheet:"gate-sheet.png",count:7,fps:7,drawW:190,offY:29,offX:2},   // Forja de Autómatas: el cuartel Kaelen (el portal con el remolino, como el Gateway protoss)
   // Cámara de Reconstrucción: cerrada con el alien adentro (mientras revive a tu héroe), se abre cuando
   // sale y se queda abierta. Al empezar a revivir otra vez se cierra (la apertura al revés).
@@ -1094,7 +1094,7 @@ const ARTE_ESTRUCTURAS={
   forge:     {sheet:"laboratorio_armamento-sheet.png",count:4,fps:4},    // Laboratorio de Armamento
   tower:     "torreta_plasma.png",                                       // Torreta de Plasma
   farm:      {sheet:"campo_de_plantas_extranas.png",count:3,fps:3,drawW:107,offY:13,offX:5},   // Generador de Soporte Vital (campo de plantas extrañas)
-  sanctuary: "",   // Portal Dimensional
+  sanctuary: {sheet:"hogar_magico-sheet.png",count:3,fps:3},   // Hogar Mágico (la casa verde de los magos; antes era el Hogar Mágico)
   // — Coalición Terrestre (IA) —
   base_enemigo:     {sheet:"base_aterrizaje.png",count:1,escala:0.75},   // Base de Aterrizaje: el cohete donde llegó la Coalición
   // Cuartel General: la puerta se abre un momento cada vez que sale una tropa
@@ -1103,8 +1103,7 @@ const ARTE_ESTRUCTURAS={
   tower_enemigo:    "torreta_defensa.png",   // Torreta de Defensa
   farm_enemigo:     {sheet:"casa_tecnologia-sheet.png",count:2,fps:2,drawW:112,offY:11,offX:11},   // Depósito de Suministros (la casa de tecnología, con las luces que parpadean)
   forge_enemigo:    {sheet:"fabrica_armamento-sheet.png",count:3,fps:3,drawW:209,offY:43,offX:2}, // Fábrica de Armamento (la forja de ladrillo)
-  // sin usar por ahora: casa_de_jipies_magos_png_67.png (la casa verde de los magos), robot_malo.png,
-  //   castillo_para_paladines.png (era el cuartel de la Coalición)
+  // sin usar por ahora: robot_malo.png
   // SIN drawW/offY: el tamaño y la altura se calculan solos (el dibujo ocupa el ancho de la huella y
   // su borde de abajo apoya en la esquina de adelante). escala:1.2 = 20% más grande. ajusteY: baja/sube.
   // Con estados (quieto/entrenando/abriendo/abierta) el tamaño sale siempre del "quieto".
@@ -1168,7 +1167,7 @@ const ARTE_BOTONES={
   "cmd-b-altar":"boton_edificio_herramientas.png",   // Cámara de Reconstrucción  (arriba, 4.ª)
   "cmd-b-sawmill":"",                                // Extractor de Energía      (medio izquierda) — emoji por ahora
   "cmd-b-forge":"boton_edificio_escalera.png",       // Laboratorio de Armamento  (medio)
-  "cmd-b-sanctuary":"",                              // Portal Dimensional        (medio derecha) — emoji por ahora
+  "cmd-b-sanctuary":"",                              // Hogar Mágico        (medio derecha) — emoji por ahora
   "cmd-b-tower":"boton_silueta.png",                 // Torreta de Plasma         (abajo, 3.ª)
   "cmd-b-cancel":"boton_x_rojo.png", "cmd-cancelar-obra":"boton_x_rojo.png",
   // sin usar todavía: boton_vacio.png (botón liso, sin dibujo), boton_edificio_antena.png
@@ -1292,7 +1291,7 @@ const ARTE_RETRATOS={
   "Manipuladora Cuántica":{sheet:"retrato_manipuladora_cuantica-sheet.png",count:3,fps:4,frameW:100,frameH:100,recorte:[14,24,72,52]},
   // ── Dominio Kaelen (tus estructuras) ──
   "Núcleo Central":"", "Forja de Autómatas":"", "Cámara de Reconstrucción":"", "Extractor de Energía":"",
-  "Laboratorio de Armamento":"", "Torreta de Plasma":"", "Generador de Soporte Vital":"", "Portal Dimensional":"",
+  "Laboratorio de Armamento":"", "Torreta de Plasma":"", "Generador de Soporte Vital":"", "Hogar Mágico":"",
   // ── Coalición Terrestre (unidades de la IA) ──
   "General Voss":"", "Ingeniero de Campo":"", "Soldado de Asalto":"", "Francotirador":"", "Médico de Campo":"",
   "Exo-traje Pesado":"", "Comando de Élite":"",
@@ -1389,7 +1388,7 @@ const ENCICLOPEDIA_TEXTOS={
   "Laboratorio de Armamento":"Investiga mejoras de daño para tus tropas y tus torres.",
   "Torreta de Plasma":"Defensa fija que dispara sola a los enemigos cercanos.",
   "Generador de Soporte Vital":"Cada uno permite tener más unidades.",
-  "Portal Dimensional":"Trae a las unidades lanzadoras: Nanoreparación, Manipuladora y Disruptor.",
+  "Hogar Mágico":"Trae a las unidades lanzadoras: Nanoreparación, Manipuladora y Disruptor.",
   "Base de Aterrizaje":"El cohete donde aterrizó la Coalición: de aquí salen sus primeros obreros. Destrúyela para ganar.",
   "Cuartel General":"Donde la Coalición entrena a sus tropas.",
   "Torreta de Defensa":"Las torres humanas que protegen sus bases.",
@@ -1939,7 +1938,7 @@ function datosEnciclopedia(){
       ["Núcleo Central",E_.base,"🏛️","❤️ 500 · 500 🪙"],["Forja de Autómatas",E_.barracks,"⚒️","❤️ 400 · 400 🪙"],
       ["Cámara de Reconstrucción",E_.altar,"✨","❤️ 400 · 400 🪙 · Núcleo nivel 2"],["Extractor de Energía",E_.sawmill,"⚡","❤️ 300 · 250 🪙"],
       ["Laboratorio de Armamento",E_.forge,"🔬","❤️ 350 · 300 🪙 · 100 🔩"],["Torreta de Plasma",E_.tower,"🗼","❤️ 120 · 100 🪙"],
-      ["Generador de Soporte Vital",E_.farm,"🌾","❤️ 200 · 150 🪙 · 50 🔩 · +8 población"],["Portal Dimensional",E_.sanctuary,"🌀","❤️ 380 · 350 🪙 · 60 🔩 · Núcleo nivel 3"],
+      ["Generador de Soporte Vital",E_.farm,"🌾","❤️ 200 · 150 🪙 · 50 🔩 · +8 población"],["Hogar Mágico",E_.sanctuary,"🌀","❤️ 380 · 350 🪙 · 60 🔩 · Núcleo nivel 3"],
       ...Object.entries(IA_EDIFICIOS).map(([k,d])=>[d.name,E_[k+"_enemigo"],"🏢",`❤️ ${d.hp} · de la Coalición`]),
     ],
     "🎒 Objetos":Object.entries(OBJETOS).map(([id,o])=>[o.nombre,ARTE_OBJETOS[id],o.icono,`${o.precio} 🪙 · ${o.tipo==="consumible"?"se usa una vez":"pasivo"}`,o.desc]),
@@ -1955,7 +1954,7 @@ let encCategoria=null,encElegido=null;
 const ENC_NOMBRES_ANIM={idle:"Quieto",walk:"Caminando",attack:"Atacando",work:"Trabajando",taladro:"Taladrando",habilidad:"Habilidad",
   quieto:"Quieto",entrenando:"Entrenando",abriendo:"Abriéndose",abierta:"Abierta"};
 const ENC_EDIF_BOTON={"Núcleo Central":"cmd-b-base","Forja de Autómatas":"cmd-b-barracks","Cámara de Reconstrucción":"cmd-b-altar","Extractor de Energía":"cmd-b-sawmill",
-  "Laboratorio de Armamento":"cmd-b-forge","Torreta de Plasma":"cmd-b-tower","Generador de Soporte Vital":"cmd-b-farm","Portal Dimensional":"cmd-b-sanctuary",
+  "Laboratorio de Armamento":"cmd-b-forge","Torreta de Plasma":"cmd-b-tower","Generador de Soporte Vital":"cmd-b-farm","Hogar Mágico":"cmd-b-sanctuary",
   "Dron Constructor":"cmd-worker","Centinela de Plasma":"cmd-soldier","Emisor de Pulso":"cmd-rifleman","Coloso Blindado":"cmd-knight",
   "Unidad de Nanoreparación":"cmd-priest","Manipuladora Cuántica":"cmd-sorceress","Disruptor de Escudos":"cmd-spellbreaker"};
 const ENC_DETALLE={
@@ -1964,9 +1963,9 @@ const ENC_DETALLE={
   "Centinela de Plasma":{extra:["Se entrena en la Forja de Autómatas"]},
   "Emisor de Pulso":{extra:["Se entrena en la Forja de Autómatas","Requiere el Laboratorio de Armamento","Alcance: 180"]},
   "Coloso Blindado":{extra:["Se entrena en la Forja de Autómatas","Requiere investigar Caballería en el Núcleo Central"]},
-  "Unidad de Nanoreparación":{extra:["Se entrena en el Portal Dimensional","Sanar: cura sola al aliado más herido cercano"]},
-  "Manipuladora Cuántica":{extra:["Se entrena en el Portal Dimensional","Ralentizar · Polimorfia · Invisibilidad"]},
-  "Disruptor de Escudos":{extra:["Se entrena en el Portal Dimensional","Robar Hechizos · Resistencia Mágica · Retroalimentación"]},
+  "Unidad de Nanoreparación":{extra:["Se entrena en el Hogar Mágico","Sanar: cura sola al aliado más herido cercano"]},
+  "Manipuladora Cuántica":{extra:["Se entrena en el Hogar Mágico","Ralentizar · Polimorfia · Invisibilidad"]},
+  "Disruptor de Escudos":{extra:["Se entrena en el Hogar Mágico","Robar Hechizos · Resistencia Mágica · Retroalimentación"]},
   "General Voss":{rol:"Héroe enemigo",extra:["Granada: daño en área si tiene 3 o más de tus tropas cerca","Sube de nivel limpiando campamentos neutrales","Compra objetos al Mercader Errante y los usa en combate"]},
   "Ingeniero de Campo":{rol:"Obrero enemigo",extra:["Mina cristal, pica metal de las rocas y construye la base de la Coalición","Al principio de la partida, uno sale a explorar tu base"]},
   "Soldado de Asalto":{rol:"Infantería cuerpo a cuerpo",extra:["Se entrena en el Cuartel General"]},
@@ -3265,7 +3264,7 @@ const TECLAS_BOTONES={
   "cmd-worker":"p", "cmd-up-base-tier":"u", "cmd-up-cavalry":"c",
   // Forja de Autómatas
   "cmd-soldier":"f", "cmd-rifleman":"r", "cmd-knight":"k",
-  // Portal Dimensional
+  // Hogar Mágico
   "cmd-priest":"p", "cmd-sorceress":"s", "cmd-spellbreaker":"b",
   // Laboratorio y Extractor (mejoras)
   "cmd-up-melee":"w", "cmd-up-range":"g", "cmd-up-lumber":"l", "cmd-up-tower-dmg":"t", "cmd-up-tower-hp":"m",
@@ -3351,10 +3350,10 @@ atajosAyuda.innerHTML=`<div class="aa-caja"><div class="aa-cab">⌨️ Atajos de
 <b>Edificios y obrero</b>
 <p>Núcleo: <kbd>P</kbd> dron · <kbd>U</kbd> mejorar · <kbd>C</kbd> caballería</p>
 <p>Forja: <kbd>F</kbd> Centinela · <kbd>R</kbd> Emisor · <kbd>K</kbd> Coloso</p>
-<p>Portal: <kbd>P</kbd> Nanoreparación · <kbd>S</kbd> Manipuladora · <kbd>B</kbd> Disruptor</p>
+<p>Hogar Mágico: <kbd>P</kbd> Nanoreparación · <kbd>S</kbd> Manipuladora · <kbd>B</kbd> Disruptor</p>
 <p>Laboratorio: <kbd>W</kbd> cuerpo a cuerpo · <kbd>G</kbd> distancia · Extractor: <kbd>L</kbd> carga · Torreta: <kbd>T</kbd> daño · <kbd>M</kbd> vida</p>
 <p>Cámara de Reconstrucción: <kbd>R</kbd> revivir al héroe</p>
-<p>Obrero: <kbd>B</kbd> construir → <kbd>H</kbd> Núcleo · <kbd>B</kbd> Forja · <kbd>A</kbd> Cámara · <kbd>L</kbd> Extractor · <kbd>S</kbd> Laboratorio · <kbd>T</kbd> Torreta · <kbd>F</kbd> Generador · <kbd>R</kbd> Portal</p>
+<p>Obrero: <kbd>B</kbd> construir → <kbd>H</kbd> Núcleo · <kbd>B</kbd> Forja · <kbd>A</kbd> Cámara · <kbd>L</kbd> Extractor · <kbd>S</kbd> Laboratorio · <kbd>T</kbd> Torreta · <kbd>F</kbd> Generador · <kbd>R</kbd> Hogar Mágico</p>
 <b>Objetos y menú</b>
 <p>Teclado numérico <kbd>7</kbd><kbd>8</kbd> <kbd>4</kbd><kbd>5</kbd> <kbd>1</kbd><kbd>2</kbd>: usar los objetos del héroe (dos veces la misma tecla: usarlo en el héroe)</p>
 <p><b>Clic</b> en un objeto del héroe y luego <b>clic</b> en una unidad aliada (o en el mapa, la granada) · clic derecho o <kbd>Esc</kbd> cancela</p>
@@ -5832,7 +5831,7 @@ function snapBuildPos(centerX,centerY,size){
 }
 
 // ═══════════════ UI FUNCTIONS ═══════════════
-const PORTRAITS={"Aeon Thraze":"👑","Dron Constructor":"⛏️","Centinela de Plasma":"⚡","Emisor de Pulso":"🔫","Coloso Blindado":"🛡️","Núcleo Central":"🏰","Forja de Autómatas":"⚔️","Cámara de Reconstrucción":"🌟","Extractor de Energía":"🔩","Laboratorio de Armamento":"🔨","Torreta de Plasma":"🗼","Generador de Soporte Vital":"🌾","Base de Aterrizaje":"💀","Cuartel General":"☠️","Torreta de Defensa":"🗼","Depósito de Suministros":"🌾","Fábrica de Armamento":"🔨","Portal Dimensional":"🔮","Unidad de Nanoreparación":"🔧","Manipuladora Cuántica":"⚛️","Disruptor de Escudos":"🌀","General Voss":"⚔️","Reptante Infectado":"🐗","Gatoide Infectado":"🐺","Slime Blindado":"🐻","Titán Obeso":"👹","Puesto del Mercader Errante":"🛒"};
+const PORTRAITS={"Aeon Thraze":"👑","Dron Constructor":"⛏️","Centinela de Plasma":"⚡","Emisor de Pulso":"🔫","Coloso Blindado":"🛡️","Núcleo Central":"🏰","Forja de Autómatas":"⚔️","Cámara de Reconstrucción":"🌟","Extractor de Energía":"🔩","Laboratorio de Armamento":"🔨","Torreta de Plasma":"🗼","Generador de Soporte Vital":"🌾","Base de Aterrizaje":"💀","Cuartel General":"☠️","Torreta de Defensa":"🗼","Depósito de Suministros":"🌾","Fábrica de Armamento":"🔨","Hogar Mágico":"🏡","Unidad de Nanoreparación":"🔧","Manipuladora Cuántica":"⚛️","Disruptor de Escudos":"🌀","General Voss":"⚔️","Reptante Infectado":"🐗","Gatoide Infectado":"🐺","Slime Blindado":"🐻","Titán Obeso":"👹","Puesto del Mercader Errante":"🛒"};
 
 function renderQueue(str){queueBox.innerHTML="";if(!str.queue||str.queue.length===0)return;str.queue.forEach((item,i)=>{let sl=document.createElement("div");sl.className="queue-slot";sl.textContent=item.name;sl.onclick=ev=>{ev.stopPropagation();cancelQueueItem(str,i);};queueBox.appendChild(sl);});}
 function cancelQueueItem(str,i){let c=str.queue.splice(i,1)[0];gold+=c.goldCost||0;lumber+=c.lumberCost||0;if(i===0)str.trainingProgress=0;updateBottomUI();}
@@ -6049,7 +6048,7 @@ function updateBottomUIPanel(){
     cmdPriest.style.display="flex";cmdPriest.disabled=cur.queue.length>=5||gold<100||population>=maxPopulation;
     cmdSorceress.style.display="flex";cmdSorceress.disabled=cur.queue.length>=5||gold<140||lumber<20||population>=maxPopulation;
     cmdSpellbreaker.style.display="flex";cmdSpellbreaker.disabled=cur.queue.length>=5||gold<130||lumber<20||population>=maxPopulation;
-    skillDesc.textContent="Portal Dimensional · Clic derecho = punto de reunión";return;}
+    skillDesc.textContent="Hogar Mágico · Clic derecho = punto de reunión";return;}
   if(cur.type==="altar"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}if(!soldiers.includes(hero)){cmdResurrect.style.display="flex";cmdResurrect.disabled=cur.queue.length>=5||gold<150;}skillDesc.textContent=soldiers.includes(hero)?"Héroe vivo · Clic derecho = punto reunión":"Héroe caído — revívelo aquí";return;}
   if(cur.type==="sawmill"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}cmdUpLumber.style.display="flex";cmdUpLumber.disabled=cur.queue.length>=5||gold<100||lumber<50||cargaMetal>=METAL_CARGA_MEJORADA;cmdUpLumber.innerHTML=cargaMetal>=METAL_CARGA_MEJORADA?`${btnIconHTML('cmd-up-lumber','🪓')}Carga×2<br><small>✅ Listo</small>`:`${btnIconHTML('cmd-up-lumber','🪓')}Carga×2<br><small>100🪙 50🔩</small>`;skillDesc.textContent="Extractor de Energía — mejora recolección";return;}
   if(cur.type==="forge"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}uiStats.textContent=`⚔️ Cuerpo a cuerpo Nv ${techMeleeLevel/4}/${ARMAS_NIVEL_MAX} · 💥 Distancia Nv ${techRangeLevel/5}/${ARMAS_NIVEL_MAX}`;for(const [b,t,ic,nom] of [[cmdUpMelee,"melee","⚔️","Aleación +4"],[cmdUpRange,"range","💥","Plasma+5"]]){const nv=nivelArmas(t),tope=nv>=ARMAS_NIVEL_MAX;b.style.display="flex";b.disabled=tope||cur.queue.length>=5||gold<costoArmas(t);b.innerHTML=`${btnIconHTML(b.id,ic)}${nom}<br><small>${tope?`✅ Nv ${ARMAS_NIVEL_MAX}/${ARMAS_NIVEL_MAX}`:`Nv ${nv+1}/${ARMAS_NIVEL_MAX} · ${costoArmas(t)}🪙`}</small>`;}skillDesc.textContent="Laboratorio de Armamento — mejora armas";return;}
@@ -6066,7 +6065,7 @@ cmdBSawmill.onclick=()=>{if(gold>=250)currentBuildStructure={type:"sawmill",name
 cmdBForge.onclick=()=>{if(gold>=300&&lumber>=100)currentBuildStructure={type:"forge",name:"Laboratorio de Armamento",size:TILE*2,cost:300,lumberCost:100,hp:350};};
 cmdBTower.onclick=()=>{if(gold>=100)currentBuildStructure={type:"tower",name:"Torreta de Plasma",size:TILE*2,cost:100,lumberCost:0,hp:120+techTowerHp,maxHp:120+techTowerHp};};
 cmdBFarm.onclick=()=>{if(gold>=150&&lumber>=50)currentBuildStructure={type:"farm",name:"Generador de Soporte Vital",size:TILE*1,cost:150,lumberCost:50,hp:200};};
-cmdBSanctuary.onclick=()=>{const pb=getPlayerBase();if(pb&&(pb.tier||1)>=3&&gold>=350&&lumber>=60)currentBuildStructure={type:"sanctuary",name:"Portal Dimensional",size:TILE*2,cost:350,lumberCost:60,hp:380};};
+cmdBSanctuary.onclick=()=>{const pb=getPlayerBase();if(pb&&(pb.tier||1)>=3&&gold>=350&&lumber>=60)currentBuildStructure={type:"sanctuary",name:"Hogar Mágico",size:TILE*2,cost:350,lumberCost:60,hp:380};};
 cmdUpCavalry.onclick=()=>{if(!techCavalry&&gold>=300&&lumber>=150&&selected&&selected.type==="base"&&selected.queue.length<5){gold-=300;lumber-=150;selected.queue.push({name:"Caballería",type:"tech",techType:"cavalry",goldCost:300,lumberCost:150});updateBottomUI();}};
 cmdUpAge.onclick=()=>{
   if(!selected||selected.type!=="base"||selected.queue.length>=5)return;
@@ -9168,7 +9167,7 @@ function renderTechTree(){
     !hasAltar?ttRow("Estado",tier>=2?ttLocked("aún no construido"):ttLocked("requiere Núcleo Nv.2")):
     ttRow("Héroe",ttDone("Disponible"))
   );
-  html+=ttCard("🔮","Portal Dimensional",
+  html+=ttCard("🔮","Hogar Mágico",
     !hasSanctuary?ttRow("Estado",tier>=3?ttLocked("aún no construido"):ttLocked("requiere Núcleo Nv.3")):
     ttRow("Unidad de Nanoreparación / Manipuladora Cuántica / Disruptor de Escudos",ttDone("Disponibles"))
   );
