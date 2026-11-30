@@ -1152,26 +1152,26 @@ const ARTE_OBJETOS={
 // aparece al pasar el mouse siguen funcionando igual.
 const ARTE_BOTONES={
   // (cada botón es un recorte de botones_pros.png, 42x42; el nombre dice qué dibujo es)
-  "cmd-move":"", "cmd-stop":"", "cmd-patrol":"boton_flechas_giro.png", "cmd-attack":"boton_espadas.png",
+  "cmd-move":"", "cmd-stop":"boton_mano.png", "cmd-patrol":"boton_flechas_giro.png", "cmd-attack":"boton_espadas.png",
   "spell-q":"boton_corazon.png",   // Luz Sagrada
   "spell-w":"boton_escudo.png",    // Escudo Divino
   "spell-e":"boton_ave.png",       // Aura Devota (+velocidad)
   "spell-r":"boton_cruz.png",      // Resurrección
-  "hab-sanar":"boton_mas_verde.png", "hab-polimorfia":"boton_espiral.png", "hab-robar":"",   // [Q] de Nanoreparación, Manipuladora y Disruptor
+  "hab-sanar":"boton_mas_verde.png", "hab-polimorfia":"boton_espiral.png", "hab-robar":"boton_destello.png",   // [Q] de Nanoreparación, Manipuladora y Disruptor
   "cmd-soldier":"", "cmd-rifleman":"", "cmd-knight":"",
   "cmd-priest":"", "cmd-sorceress":"icono_manipuladora_cuantica.png", "cmd-spellbreaker":"",
   "cmd-worker":"", "cmd-up-cavalry":"", "cmd-up-base-tier":"boton_flecha_arriba.png", "cmd-resurrect":"boton_cruz.png",
   "cmd-up-melee":"boton_espadas.png", "cmd-up-range":"boton_rayos_azul.png", "cmd-up-lumber":"",
   "cmd-up-tower-dmg":"", "cmd-up-tower-hp":"",
   "cmd-formacion":"", "cmd-reparar":"boton_martillo.png",   // el martillo es para reparar
-  "cmd-build-menu":"",
+  "cmd-build-menu":"boton_llave.png",   // la llave: abrir el menú de construir
   "cmd-b-base":"boton_edificio_cupula.png",          // Núcleo Central            (arriba izquierda)
   "cmd-b-farm":"boton_edificio_columna.png",         // Generador de Soporte Vital (arriba, 2.ª)
   "cmd-b-barracks":"boton_edificio_espiral.png",     // Forja de Autómatas        (arriba, 3.ª)
   "cmd-b-altar":"boton_edificio_herramientas.png",   // Cámara de Reconstrucción  (arriba, 4.ª)
-  "cmd-b-sawmill":"",                                // Extractor de Energía      (medio izquierda) — emoji por ahora
+  "cmd-b-sawmill":"boton_edificio_torre.png",        // Extractor de Energía      (medio izquierda)
   "cmd-b-forge":"boton_edificio_escalera.png",       // Laboratorio de Armamento  (medio)
-  "cmd-b-sanctuary":"",                              // Hogar Mágico        (medio derecha) — emoji por ahora
+  "cmd-b-sanctuary":"boton_edificio_mago.png",       // Hogar Mágico              (medio derecha): el mago encapuchado
   "cmd-b-tower":"boton_silueta.png",                 // Torreta de Plasma         (abajo, 3.ª)
   "cmd-b-cancel":"boton_x_rojo.png", "cmd-cancelar-obra":"boton_x_rojo.png",
   // sin usar todavía: boton_vacio.png (botón liso, sin dibujo), boton_edificio_antena.png
@@ -1184,15 +1184,17 @@ const ARTE_INTERFAZ={
                          //   repetir:N = la tira se repite N veces (la última se desvanece). cuadros = orden de los cuadros.
                          //   Si es una tira, se reproduce UNA vez y desaparece. Ej.: {sheet:"clic-sheet.png",count:6,fps:15,drawW:48}
   clic_atacar:     {sheet:"clic_atacar.png",count:3,cuadros:[0,1,2,1],fps:10,repetir:3,drawW:110,offY:-18},   // "aquí puedes atacar": la espada
+  construir_si:    {sheet:"construir_si-sheet.png",count:2,fps:3},   // al poner un edificio: aquí SÍ se puede (cubo verde con ✔)
+  construir_no:    {sheet:"construir_no-sheet.png",count:2,fps:3},   //                       aquí NO se puede (cubo rojo con ✘)
   clic_recolectar: {sheet:"clic_minar.png",count:3,cuadros:[0,1,2,1],fps:10,repetir:3,drawW:110,offY:-18},    // "selecciona dónde minarás": el pico (minas y rocas)
 };
 
 // ── PROYECTILES ── (lo que vuela desde la unidad que dispara hasta su objetivo)
 // La clave es la casilla de ARTE_UNIDADES de quien dispara. Mismos 3 formatos.
-// girar:true = el dibujo se gira hacia donde vuela (se supone que en el PNG apunta hacia ARRIBA).
+// girar:true = el dibujo se gira hacia donde vuela (en el PNG apunta hacia ARRIBA, salvo que digas apunta:"derecha" o "izquierda").
 const ARTE_PROYECTILES={
   enemigo_cazador: "",   // disparo del Francotirador (si queda vacío, es la bolita de color de siempre)
-  fusilero:        "",   // Emisor de Pulso
+  fusilero:        {sheet:"flecha_alien-sheet.png",count:5,fps:12,drawW:90,girar:true,apunta:"derecha"},   // Emisor de Pulso: la flecha alien en llamas
   torre:           {sheet:"rayo_plasma.png",count:1,drawW:16,girar:true},   // Torreta de Plasma (tuya)
   torre_enemigo:   {sheet:"misil_torreta.png",count:1,drawW:40,girar:true,  // Torreta de Defensa (misil)
                     impacto:{sheet:"impacto_misil.png",count:1,drawW:38}},  //   impacto = lo que queda un instante donde pega
@@ -1295,7 +1297,8 @@ const ARTE_RETRATOS={
   "Manipuladora Cuántica":{sheet:"retrato_manipuladora_cuantica-sheet.png",count:3,fps:4,frameW:100,frameH:100,recorte:[14,24,72,52]},
   // ── Dominio Kaelen (tus estructuras) ──
   "Núcleo Central":"", "Forja de Autómatas":"", "Cámara de Reconstrucción":"", "Extractor de Energía":"",
-  "Laboratorio de Armamento":"", "Torreta de Plasma":"", "Generador de Soporte Vital":"", "Hogar Mágico":"",
+  "Laboratorio de Armamento":"", "Torreta de Plasma":"", "Hogar Mágico":"",
+  "Generador de Soporte Vital":{sheet:"retrato_generador_soporte-sheet.png",count:4,fps:5,frameW:100,frameH:100,recorte:[14,24,72,52]},   // la ramita en la pantalla
   // ── Coalición Terrestre (unidades de la IA) ──
   "General Voss":"", "Ingeniero de Campo":"", "Soldado de Asalto":"", "Francotirador":"", "Médico de Campo":"",
   "Exo-traje Pesado":"", "Comando de Élite":"",
@@ -8300,7 +8303,7 @@ function dibujarProyectilPNG(p,sp){
   p._ang=ang;
   const w=fr.drawW||24;
   ctx.save();ctx.translate(sp.x,sp.y-alto);
-  if(typeof e==="object"&&e.girar)ctx.rotate(ang);
+  if(typeof e==="object"&&e.girar)ctx.rotate(ang+({derecha:-Math.PI/2,izquierda:Math.PI/2}[e.apunta]||0));
   drawAnimFrame({...fr,offX:0},0,0,w,0.5);
   ctx.restore();
   return true;
@@ -8836,8 +8839,11 @@ function draw(){
     const blocked=checkCollisionHitbox(sp.x,sp.y,cs.size);
     const centerP=worldToIso(sp.x+cs.size/2,sp.y+cs.size/2);
     const ox=centerP.x-cs.size/2,oy=centerP.y-cs.size/2;
-    ctx.fillStyle=blocked?"rgba(255,0,0,0.25)":"rgba(0,255,200,0.2)";ctx.strokeStyle=blocked?"red":"#00ffcc";ctx.lineWidth=2;
-    ctx.fillRect(ox,oy,cs.size,cs.size);ctx.strokeRect(ox,oy,cs.size,cs.size);
+    // la huella en el piso (rombo) y tu cubo de rayitas: verde con ✔ = aquí sí; rojo con ✘ = aquí no
+    ctx.save();rumboHuella(ctx,centerP,cs.size);ctx.fillStyle=blocked?"rgba(255,40,40,0.22)":"rgba(90,200,40,0.2)";ctx.fill();ctx.restore();
+    const ind=sceneryFrame(blocked?ARTE_INTERFAZ.construir_no:ARTE_INTERFAZ.construir_si);
+    if(ind){const w=cs.size*ISO_KX*2*1.08;drawAnimFrame(ind,centerP.x,centerP.y+cs.size*ISO_KY+w*0.05,w,1);}
+    else{ctx.fillStyle=blocked?"rgba(255,0,0,0.25)":"rgba(0,255,200,0.2)";ctx.strokeStyle=blocked?"red":"#00ffcc";ctx.lineWidth=2;ctx.fillRect(ox,oy,cs.size,cs.size);ctx.strokeRect(ox,oy,cs.size,cs.size);}
   }
 
   // drag select — vive en coordenadas de pantalla, así que se dibuja directo,
