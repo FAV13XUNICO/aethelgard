@@ -487,12 +487,26 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #informante.apagando{animation:inf-apaga .3s steps(6) both;}
 @keyframes inf-prende{0%{transform:scaleY(.04) scaleX(1.05);filter:brightness(3);opacity:.6;}60%{transform:scaleY(1) scaleX(1);filter:brightness(1.6);}100%{transform:none;filter:none;opacity:1;}}
 @keyframes inf-apaga{0%{transform:none;opacity:1;}60%{transform:scaleY(.06) scaleX(1.03);filter:brightness(2.5);opacity:1;}100%{transform:scaleY(0) scaleX(.2);opacity:0;}}
-#inf-dialogo{position:relative;width:calc(var(--ki) * 263px);height:calc(var(--ki) * 111px);background:var(--inf-dialogo) 0 0/100% 100% no-repeat;image-rendering:pixelated;}
-#inf-texto{position:absolute;left:calc(var(--ki) * 15px);right:calc(var(--ki) * 16px);top:calc(var(--ki) * 12px);bottom:calc(var(--ki) * 9px);overflow:hidden;
+#inf-dialogo{position:relative;width:calc(var(--ki) * 263px);height:calc(var(--ki) * 111px);}
+/* como la pantalla del medio del HUD: el fondo azul va DETRÁS de tu marco (su interior es transparente),
+   con rayitas de tele, una línea de luz que baja y un leve parpadeo */
+#informante .inf-hueco{position:absolute;z-index:0;background:radial-gradient(ellipse at 75% 45%,#0d2a5c 0%,#061632 45%,#02060f 100%);}
+#informante .inf-hueco::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--ki)*2px),rgba(70,150,255,.07) calc(var(--ki)*2px) calc(var(--ki)*3px));}
+#informante .inf-marco,#inf-senal{position:absolute;inset:0;z-index:1;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;}
+#informante .inf-marco{background-image:var(--inf-dialogo);}
+#informante .inf-tv{position:absolute;z-index:2;overflow:hidden;pointer-events:none;border-radius:8%;}
+#informante .inf-tv::before{content:"";position:absolute;left:0;right:0;height:16%;top:0;will-change:transform;
+  background:linear-gradient(180deg,transparent,rgba(160,205,255,.10) 35%,rgba(225,240,255,.30) 50%,rgba(160,205,255,.10) 65%,transparent);animation:tv-linea 3.4s linear infinite;}
+#informante .inf-tv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--ki)*2px),rgba(0,0,0,.10) calc(var(--ki)*2px) calc(var(--ki)*3px));animation:tv-parpadeo 0.18s steps(2) infinite;will-change:opacity;}
+#inf-dialogo .inf-hueco,#inf-dialogo .inf-tv{left:calc(var(--ki)*9px);top:calc(var(--ki)*7px);right:calc(var(--ki)*8px);bottom:calc(var(--ki)*6px);}
+#inf-retrato .inf-hueco,#inf-retrato .inf-tv{left:calc(var(--ki)*12px);top:calc(var(--ki)*29px);right:calc(var(--ki)*13px);bottom:calc(var(--ki)*11px);}
+#inf-dialogo .inf-tv{border-radius:7%/14%;}
+#inf-texto{position:absolute;z-index:3;left:calc(var(--ki) * 15px);right:calc(var(--ki) * 16px);top:calc(var(--ki) * 12px);bottom:calc(var(--ki) * 9px);overflow:hidden;
   font-size:calc(var(--ki) * 14.2857px);line-height:calc(var(--ki) * 17px);color:#fff;text-align:left;word-wrap:break-word;}
 #inf-texto .inf-cursor{display:inline-block;width:calc(var(--ki) * 6px);height:calc(var(--ki) * 11px);background:#ffe94a;margin-left:2px;animation:inf-cursor .6s steps(1) infinite;}
 @keyframes inf-cursor{50%{opacity:0;}}
-#inf-retrato{width:calc(var(--ki) * 115px);height:calc(var(--ki) * 125px);background:var(--inf-retrato) 0 0/300% 100% no-repeat;image-rendering:pixelated;}
+#inf-retrato{position:relative;width:calc(var(--ki) * 115px);height:calc(var(--ki) * 125px);}
+#inf-senal{background-image:var(--inf-retrato);background-size:300% 100%;background-position:0 0;}
 /* tutorial: recuadro amarillo que parpadea alrededor de lo que se explica + flecha que salta */
 #tut-marco{display:none;position:fixed;z-index:2100;pointer-events:none;border:3px solid #ffd700;border-radius:6px;box-shadow:0 0 10px #ffd700,inset 0 0 8px rgba(255,215,0,.5);animation:tut-parpadeo .5s steps(1) infinite;}
 #tut-flecha{display:none;position:fixed;z-index:2101;pointer-events:none;width:33px;height:36px;animation:tut-salto .6s ease-in-out infinite alternate;}
@@ -887,8 +901,8 @@ body.sin-teclas .btn-hotkey{display:none!important;}
 
 <!-- EL INFORMANTE: su tele con la señal + el cuadro de diálogo, arriba del alien del HUD -->
 <div id="informante" class="no-ajustar" title="Clic: seguir">
-  <div id="inf-dialogo"><div id="inf-texto"></div></div>
-  <div id="inf-retrato"></div>
+  <div id="inf-dialogo"><div class="inf-hueco"></div><div class="inf-marco"></div><div class="inf-tv"></div><div id="inf-texto"></div></div>
+  <div id="inf-retrato"><div class="inf-hueco"></div><div id="inf-senal"></div><div class="inf-tv"></div></div>
 </div>
 
 <!-- TUTORIAL: la flecha y el recuadro que señalan una parte de la pantalla -->
@@ -3702,9 +3716,9 @@ const informante={el:null,txt:null,ret:null,paginas:[],pag:0,letras:0,espera:0,h
 function infInit(){
   if(informante.el)return true;
   const el=document.getElementById("informante");if(!el)return false;
-  informante.el=el;informante.txt=document.getElementById("inf-texto");informante.ret=document.getElementById("inf-retrato");
-  el.style.setProperty("--inf-dialogo",`url('${rutaArte("informante_dialogo.png")}')`);
-  el.style.setProperty("--inf-retrato",`url('${rutaArte("informante-sheet.png")}')`);
+  informante.el=el;informante.txt=document.getElementById("inf-texto");informante.ret=document.getElementById("inf-senal");
+  el.style.setProperty("--inf-dialogo",`url('${rutaArte("informante_dialogo_tv.png")}')`);
+  el.style.setProperty("--inf-retrato",`url('${rutaArte("informante_tv-sheet.png")}')`);
   el.addEventListener("pointerdown",e=>{e.stopPropagation();infClic();});
   addEventListener("resize",infUbicar);
   return true;
