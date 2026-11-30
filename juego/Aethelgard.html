@@ -938,9 +938,9 @@ body.sin-teclas .btn-hotkey{display:none!important;}
      <!--(aqui se colocan futuras unidades aereas) -->
 
     <!-- Unidades ayuntamiento (fila 2) -->
-    <button class="command-btn" id="cmd-worker" style="grid-column:1;grid-row:2;"><span class="btn-icon">⛏️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Dron Constructor</strong><br>Recolecta recursos · 50 🪙</span></button>
-    <button class="command-btn spell-btn" id="cmd-up-cavalry" style="grid-column:2;grid-row:2;"><span class="btn-icon">🐴</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Caballería</strong><br>Desbloquea Coloso Blindados<br>300 🪙 · 150 🔩</span></button>
-    <button class="command-btn spell-btn" id="cmd-up-base-tier" style="grid-column:3;grid-row:2;"><span class="btn-icon">🏛️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Mejorar Núcleo Central</strong><br>Más vida y desbloquea la Cámara / el Hogar Mágico<br><span id="cmd-up-base-tier-cost"></span></span></button>
+    <button class="command-btn" id="cmd-worker" style="grid-column:1;grid-row:1;"><span class="btn-icon">⛏️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Dron Constructor</strong><br>Recolecta recursos · 50 🪙</span></button>
+    <button class="command-btn spell-btn" id="cmd-up-cavalry" style="grid-column:2;grid-row:1;"><span class="btn-icon">🐴</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Caballería</strong><br>Desbloquea Coloso Blindados<br>300 🪙 · 150 🔩</span></button>
+    <button class="command-btn spell-btn" id="cmd-up-base-tier" style="grid-column:4;grid-row:3;"><span class="btn-icon">🏛️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Mejorar Núcleo Central</strong><br>Más vida y desbloquea la Cámara / el Hogar Mágico<br><span id="cmd-up-base-tier-cost"></span></span></button>
 
     <!-- Altar (fila 3) -->
     <button class="command-btn" id="cmd-resurrect" style="grid-column:1;grid-row:3;"><span class="btn-icon">✨</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Revivir Héroe</strong><br>Resucita a Aeon Thraze · 150 🪙</span></button>
@@ -1341,8 +1341,9 @@ const ARTE_RETRATOS={
   "Coloso Blindado":      {sheet:"retrato_coloso_blindado-sheet.png",count:13,fps:9,frameW:100,frameH:100,recorte:[14,24,72,52]},
   "Manipuladora Cuántica":{sheet:"retrato_manipuladora_cuantica-sheet.png",count:3,fps:4,frameW:100,frameH:100,recorte:[14,24,72,52]},
   // ── Dominio Kaelen (tus estructuras) ──
-  "Núcleo Central":"", "Forja de Autómatas":"", "Cámara de Reconstrucción":"", "Extractor de Energía":"",
-  "Laboratorio de Armamento":"", "Torreta de Plasma":"", "Hogar Mágico":"",
+  // la IA en la tele (como el consejero de StarCraft): sale al elegir cualquiera de tus estructuras
+  "Núcleo Central":"ia", "Forja de Autómatas":"ia", "Cámara de Reconstrucción":"ia", "Extractor de Energía":"ia",
+  "Laboratorio de Armamento":"ia", "Torreta de Plasma":"ia", "Hogar Mágico":"ia",
   "Generador de Soporte Vital":{sheet:"retrato_generador_soporte-sheet.png",count:4,fps:5,frameW:100,frameH:100,recorte:[14,24,72,52]},   // la ramita en la pantalla
   // ── Coalición Terrestre (unidades de la IA) ──
   "General Voss":"", "Ingeniero de Campo":"", "Soldado de Asalto":"", "Francotirador":"", "Médico de Campo":"",
@@ -1353,6 +1354,8 @@ const ARTE_RETRATOS={
   "Reptante Infectado":"", "Gatoide Infectado":"", "Slime Blindado":"", "Titán Obeso":"",
   "Puesto del Mercader Errante":"",
 };
+{const IA={sheet:"retrato_ia_estructuras-sheet.png",count:5,fps:5,frameW:100,frameH:100,recorte:[14,24,72,52]};
+ for(const k in ARTE_RETRATOS)if(ARTE_RETRATOS[k]==="ia")ARTE_RETRATOS[k]=IA;}
 // ── MÚSICA ── (archivos .mp3/.ogg/.wav en la misma carpeta que este HTML)
 // Como en WC3 o Age of Empires: al empezar la partida suena SÍ O SÍ la de "inicio";
 // después hay un rato de silencio y vuelve a sonar una de la lista "partida" al azar.
@@ -6258,7 +6261,7 @@ function updateBottomUIPanel(){
   }
   if(structures.includes(cur))uiStats.textContent=""; // que no quede el texto del edificio anterior
   if(cur.team==="player"&&cur.isUnderConstruction&&structures.includes(cur)){cmdCancelarObra.style.display="flex";uiStats.textContent=`En construcción... ${Math.floor(cur.progress||0)}%`;skillDesc.textContent="Esc o ✖️ = cancelar la obra (vuelve el 75%)";return;}
-  if(cur.type==="base"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}const tier=cur.tier||1;uiStats.textContent=`🏛️ ${BASE_TIER_NAMES[tier]} · Caballería: ${techCavalry?"✅ Desbloqueada":"❌ No disponible"}`;cmdWorker.style.display="flex";cmdWorker.disabled=cur.queue.length>=5||gold<50||population>=maxPopulation;cmdUpCavalry.style.display="flex";cmdUpCavalry.disabled=techCavalry||cur.queue.length>=5||gold<300||lumber<150;cmdUpCavalry.innerHTML=techCavalry?`${btnIconHTML('cmd-up-cavalry','🐴')}Caballería<br><small>✅ Lista</small>`:`${btnIconHTML('cmd-up-cavalry','🐴')}Caballería<br><small>300🪙 150🔩</small>`;
+  if(cur.type==="base"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}const tier=cur.tier||1;uiStats.textContent=`🏛️ ${BASE_TIER_NAMES[tier]} · Caballería: ${techCavalry?"✅ Desbloqueada":"❌ No disponible"}`;cmdWorker.style.display="flex";cmdWorker.disabled=cur.queue.length>=5||gold<50||population>=maxPopulation;cmdUpCavalry.style.display=techCavalry?"none":"flex";cmdUpCavalry.disabled=techCavalry||cur.queue.length>=5||gold<300||lumber<150;cmdUpCavalry.innerHTML=techCavalry?`${btnIconHTML('cmd-up-cavalry','🐴')}Caballería<br><small>✅ Lista</small>`:`${btnIconHTML('cmd-up-cavalry','🐴')}Caballería<br><small>300🪙 150🔩</small>`;
     if(tier>=3){cmdUpAge.style.display="none";}
     else{
       const tc=BASE_TIER_COST[tier+1];
