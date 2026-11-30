@@ -481,12 +481,27 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hero-icon-mp-fill{height:100%;background:#f80000;width:100%;}
 
 /* el informante: tus dibujos agrandados --ki veces (1 en 1366, 1,5 en 1920) */
-#informante{display:none;position:fixed;z-index:1500;--ki:1;align-items:flex-start;gap:calc(var(--ki) * 3px);cursor:pointer;pointer-events:auto;transform-origin:50% 0;}
+#informante{display:none;position:fixed;right:0;z-index:1500;--ki:1;align-items:flex-start;gap:calc(var(--ki) * 3px);cursor:pointer;pointer-events:auto;
+  padding:0 10px calc(var(--ki) * 4px) 0;overflow:hidden;}
+#inf-retrato{z-index:2;}  #inf-dialogo{z-index:1;}   /* el diálogo va DETRÁS de la tele: sale de atrás de ella */
 #inf-dialogo{margin-top:calc(var(--ki) * 14px);}   /* alineado con la pantalla de la tele (la antena sobresale arriba) */
-#informante.visible{display:flex;animation:inf-prende .28s steps(6) both;}
-#informante.apagando{animation:inf-apaga .3s steps(6) both;}
-@keyframes inf-prende{0%{transform:scaleY(.04) scaleX(1.05);filter:brightness(3);opacity:.6;}60%{transform:scaleY(1) scaleX(1);filter:brightness(1.6);}100%{transform:none;filter:none;opacity:1;}}
-@keyframes inf-apaga{0%{transform:none;opacity:1;}60%{transform:scaleY(.06) scaleX(1.03);filter:brightness(2.5);opacity:1;}100%{transform:scaleY(0) scaleX(.2);opacity:0;}}
+#informante.visible{display:flex;}
+/* ENTRA: la tele llega desde la derecha (con estática) y después el diálogo sale de atrás de ella, hacia la izquierda */
+#informante.entrando #inf-retrato{animation:inf-tele .38s cubic-bezier(.2,.9,.3,1.15) both;}
+#informante.entrando #inf-dialogo{animation:inf-dialogo .32s ease-out .42s both;}
+/* SALE: al revés: el diálogo se esconde atrás de la tele y la tele se va por la derecha */
+#informante.saliendo #inf-dialogo{animation:inf-dialogo .26s ease-in reverse both;}
+#informante.saliendo #inf-retrato{animation:inf-tele .32s ease-in .24s reverse both;}
+@keyframes inf-tele{from{transform:translateX(calc(var(--ki) * 135px));}to{transform:none;}}
+@keyframes inf-dialogo{from{transform:translateX(calc(var(--ki) * 266px));clip-path:inset(0 calc(var(--ki) * 263px) 0 0);}to{transform:none;clip-path:inset(0 0 0 0);}}
+/* estática en la pantalla de la tele: al entrar, al salir y cuando cambia de mensaje */
+#informante .inf-estatica{position:absolute;z-index:3;left:calc(var(--ki)*12px);top:calc(var(--ki)*29px);right:calc(var(--ki)*13px);bottom:calc(var(--ki)*11px);
+  background:var(--inf-estatica) 0 0/400% 100% no-repeat;image-rendering:pixelated;opacity:0;pointer-events:none;animation:inf-ruido .24s steps(1) infinite;}
+#informante.entrando .inf-estatica{animation:inf-ruido .24s steps(1) infinite,inf-ruido-fin .75s steps(1) both;}
+#informante.saliendo .inf-estatica,#informante.cambiando .inf-estatica{opacity:1;}
+@keyframes inf-ruido{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.666% 0}75%{background-position:100% 0}}
+@keyframes inf-ruido-fin{0%{opacity:1}100%{opacity:0}}
+#informante.cambiando #inf-texto{opacity:.35;}
 #inf-dialogo{position:relative;width:calc(var(--ki) * 263px);height:calc(var(--ki) * 111px);}
 /* como la pantalla del medio del HUD: el fondo azul va DETRÁS de tu marco (su interior es transparente),
    con rayitas de tele, una línea de luz que baja y un leve parpadeo */
@@ -902,7 +917,7 @@ body.sin-teclas .btn-hotkey{display:none!important;}
 <!-- EL INFORMANTE: su tele con la señal + el cuadro de diálogo, arriba del alien del HUD -->
 <div id="informante" class="no-ajustar" title="Clic: seguir">
   <div id="inf-dialogo"><div class="inf-hueco"></div><div class="inf-marco"></div><div class="inf-tv"></div><div id="inf-texto"></div></div>
-  <div id="inf-retrato"><div class="inf-hueco"></div><div id="inf-senal"></div><div class="inf-tv"></div></div>
+  <div id="inf-retrato"><div class="inf-hueco"></div><div id="inf-senal"></div><div class="inf-tv"></div><div class="inf-estatica"></div></div>
 </div>
 
 <!-- TUTORIAL: la flecha y el recuadro que señalan una parte de la pantalla -->
@@ -3712,13 +3727,14 @@ document.documentElement.style.setProperty("--marco-info",`url('${rutaArte("info
 // Clic sobre él: termina de escribir la página / pasa a la siguiente.
 const INF_VEL=38;            // letras por segundo
 const INF_LECTURA=[1.6,0.045];// cada página queda a la vista: 1,6 s + 0,045 s por letra
-const informante={el:null,txt:null,ret:null,paginas:[],pag:0,letras:0,espera:0,hablando:false,cola:[],alTerminar:null,cuadro:0,tCuadro:0,apagando:0};
+const informante={el:null,txt:null,ret:null,paginas:[],pag:0,letras:0,espera:0,hablando:false,cola:[],alTerminar:null,cuadro:0,tCuadro:0,apagando:0,anim:0,animClase:"",quedarse:false};
 function infInit(){
   if(informante.el)return true;
   const el=document.getElementById("informante");if(!el)return false;
   informante.el=el;informante.txt=document.getElementById("inf-texto");informante.ret=document.getElementById("inf-senal");
   el.style.setProperty("--inf-dialogo",`url('${rutaArte("informante_dialogo_tv.png")}')`);
   el.style.setProperty("--inf-retrato",`url('${rutaArte("informante_tv-sheet.png")}')`);
+  el.style.setProperty("--inf-estatica",`url('${rutaArte("informante_estatica.png")}')`);
   el.addEventListener("pointerdown",e=>{e.stopPropagation();infClic();});
   addEventListener("resize",infUbicar);
   return true;
@@ -3729,7 +3745,7 @@ function infUbicar(){
   const ki=innerWidth>=1700?1.5:1;el.style.setProperty("--ki",ki);
   const W=(263+3+115)*ki,kt=innerWidth/1000;
   const tb=document.getElementById("top-bar"),arriba=document.body.classList.contains("barra-dibujada")?kt*46+6:(tb?tb.getBoundingClientRect().bottom+6:60);
-  el.style.left=Math.round(innerWidth-W-10)+"px";el.style.top=Math.round(arriba)+"px";
+  el.style.left="auto";el.style.top=Math.round(arriba)+"px";
 }
 // separa el texto en páginas que entren en el cuadro
 function infPaginar(texto){
@@ -3740,17 +3756,22 @@ function infPaginar(texto){
   }
   if(act)pags.push(act);t.textContent="";return pags;
 }
-// decir(texto | [texto, texto…], alTerminar): si ya está hablando, se pone en la cola
-function infDecir(textos,alTerminar){
+// decir(texto | [texto, texto…], alTerminar, {quedarse}): si ya está hablando, se pone en la cola.
+// quedarse:true = al terminar NO se va: queda a la vista con su mensaje (hasta el próximo decir o infApagar)
+const INF_ENTRADA=0.75,INF_SALIDA=0.58,INF_CAMBIO=0.22;   // segundos de cada animación
+function infDecir(textos,alTerminar,op){
   if(!infInit()){if(alTerminar)alTerminar();return;}
   textos=Array.isArray(textos)?textos:[textos];
-  if(informante.hablando||informante.apagando){informante.cola.push([textos,alTerminar]);return;}
-  const el=informante.el;
-  el.classList.remove("apagando");el.classList.add("visible");infUbicar();void el.offsetWidth;
+  if(informante.hablando||informante.apagando){informante.cola.push([textos,alTerminar,op]);return;}
+  const el=informante.el,yaEsta=el.classList.contains("visible");
+  el.classList.remove("saliendo","cambiando","entrando");
   if(typeof sonarEfecto==="function")sonarEfecto("estatica",0.7,200);
+  if(yaEsta){void el.offsetWidth;el.classList.add("cambiando");informante.anim=INF_CAMBIO;informante.animClase="cambiando";}   // ya estaba: solo un golpe de estática
+  else{el.classList.add("visible");infUbicar();void el.offsetWidth;el.classList.add("entrando");informante.anim=INF_ENTRADA;informante.animClase="entrando";}
   informante.paginas=[];for(const t of textos)informante.paginas.push(...infPaginar(t));
   informante.pag=0;informante.letras=0;informante.espera=0;informante.hablando=true;informante.alTerminar=alTerminar||null;
-  infPintar();
+  informante.quedarse=!!(op&&op.quedarse);informante.fijo=op&&op.fijo||"";
+  informante.txt.textContent="";
 }
 function infPintar(){
   const pg=informante.paginas[informante.pag]||"",n=Math.floor(informante.letras);
@@ -3758,20 +3779,30 @@ function infPintar(){
   if(n<pg.length){const c=document.createElement("span");c.className="inf-cursor";t.appendChild(c);}
 }
 function infClic(){
-  if(!informante.hablando)return;
+  if(!informante.hablando||informante.anim>0)return;
   const pg=informante.paginas[informante.pag]||"";
   if(informante.letras<pg.length){informante.letras=pg.length;informante.espera=0;infPintar();}
   else infSiguientePagina();
 }
 function infSiguientePagina(){
+  if(informante.pag>=informante.paginas.length-1){   // era la última página
+    informante.hablando=false;
+    const fin=informante.alTerminar;informante.alTerminar=null;
+    if(!informante.quedarse)infApagar();
+    else if(informante.fijo){informante.txt.textContent=informante.fijo;}   // mientras espera, queda a la vista la indicación corta
+    if(fin)fin();
+    if(informante.quedarse&&!informante.hablando&&informante.cola.length){const sig=informante.cola.shift();infDecir(sig[0],sig[1],sig[2]);}
+    return;
+  }
   informante.pag++;informante.letras=0;informante.espera=0;
-  if(informante.pag>=informante.paginas.length){infApagar();return;}
   infPintar();
 }
+// se va: el diálogo se esconde atrás de la tele y la tele sale por la derecha
 function infApagar(){
-  const el=informante.el;informante.hablando=false;
-  el.classList.add("apagando");informante.apagando=0.3;
-  const fin=informante.alTerminar;informante.alTerminar=null;if(fin)fin();
+  const el=informante.el;if(!el||!el.classList.contains("visible")||informante.apagando)return;
+  informante.hablando=false;informante.quedarse=false;
+  el.classList.remove("entrando","cambiando");void el.offsetWidth;el.classList.add("saliendo");informante.apagando=INF_SALIDA;
+  if(typeof sonarEfecto==="function")sonarEfecto("estatica",0.5,200);
 }
 // avanza con el reloj del juego (en pausa se queda quieto)
 function tickInformante(dt){
@@ -3779,10 +3810,12 @@ function tickInformante(dt){
   const s=dt/1000;
   if(informante.apagando>0){
     informante.apagando-=s;
-    if(informante.apagando<=0){informante.apagando=0;informante.el.classList.remove("visible","apagando");
-      const sig=informante.cola.shift();if(sig)infDecir(sig[0],sig[1]);}
+    if(informante.apagando<=0){informante.apagando=0;informante.el.classList.remove("visible","saliendo");
+      const sig=informante.cola.shift();if(sig)infDecir(sig[0],sig[1],sig[2]);}
     return;
   }
+  // mientras entra (o cambia de mensaje con estática) todavía no escribe
+  if(informante.anim>0){informante.anim-=s;if(informante.anim<=0){informante.anim=0;informante.el.classList.remove(informante.animClase);infPintar();}return;}
   if(!informante.hablando)return;
   const pg=informante.paginas[informante.pag]||"";
   // la señal late mientras escribe; con la página completa queda en el cuadro del medio
@@ -3793,7 +3826,7 @@ function tickInformante(dt){
   if(escribiendo){const antes=Math.floor(informante.letras);informante.letras=Math.min(pg.length,informante.letras+INF_VEL*s);if(Math.floor(informante.letras)!==antes)infPintar();}
   else{informante.espera+=s;if(informante.espera>=INF_LECTURA[0]+INF_LECTURA[1]*pg.length)infSiguientePagina();}
 }
-function infCallar(){informante.cola.length=0;informante.alTerminar=null;informante.hablando=false;informante.apagando=0;if(informante.el)informante.el.classList.remove("visible","apagando");}
+function infCallar(){informante.cola.length=0;informante.alTerminar=null;informante.hablando=false;informante.quedarse=false;informante.apagando=0;informante.anim=0;if(informante.el)informante.el.classList.remove("visible","saliendo","entrando","cambiando");}
 
 // ═══════════════ TUTORIAL ═══════════════
 // Partida guiada por el informante: la Coalición no se mueve hasta el final. Cada paso
@@ -3881,7 +3914,7 @@ function tutIrA(i){
   TUTORIAL.paso=i;TUTORIAL.ok=false;TUTORIAL.dijo=false;TUTORIAL.tAviso=0;TUTORIAL.datos={};
   const p=TUT_PASOS[i];if(!p)return;
   if(p.entrar)p.entrar(TUTORIAL.datos);
-  infDecir(p.texto,()=>{TUTORIAL.dijo=true;});
+  infDecir(p.texto,()=>{TUTORIAL.dijo=true;},{quedarse:i<TUT_PASOS.length-1,fijo:p.recordar});
 }
 // cada cuadro del juego (desde processAI)
 function tutorialPaso(dt){
@@ -3893,7 +3926,7 @@ function tutorialPaso(dt){
     tutIrA(TUTORIAL.paso+1);return;
   }
   TUTORIAL.tAviso+=dt/1000;
-  if(TUTORIAL.tAviso>TUT_RECORDAR&&p.recordar&&!informante.hablando){TUTORIAL.tAviso=0;infDecir(p.recordar);}
+  if(TUTORIAL.tAviso>TUT_RECORDAR&&p.recordar&&!informante.hablando){TUTORIAL.tAviso=0;infDecir(p.recordar,null,{quedarse:true});}
 }
 // ── SEÑALES ── lo que el informante está explicando parpadea en amarillo
 function minaCercana(){const b=getPlayerBase();if(!b)return mines[0];return mines.slice().sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];}
