@@ -141,7 +141,7 @@ body:not(.cargando-menu) #carga-inicial{opacity:0;}
 .menu-btn:hover{border-color:var(--gold);color:var(--gold-bright);background:linear-gradient(180deg,#4a3010,#2a1a08);box-shadow:0 0 16px rgba(200,168,75,.3);}
 .menu-btn.principal{border-color:var(--gold);color:var(--gold-bright);background:linear-gradient(180deg,#4a3010,#2a1a08);font-size:clamp(13px,1.9vw,17px);padding:14px 18px;}
 .menu-btn.principal:hover{background:linear-gradient(180deg,#6a4820,#3a2610);box-shadow:0 0 22px rgba(200,168,75,.45);}
-.menu-btn .menu-cuenta{font-size:10px;color:var(--text-dim);letter-spacing:1px;}
+.menu-btn .menu-cuenta{font-size:14.2857px;color:#fff;letter-spacing:0;}
 .menu-titulo{font-size:clamp(18px,3vw,28px);font-weight:700;color:var(--gold-bright);letter-spacing:5px;text-shadow:0 0 24px rgba(200,168,75,.6);text-align:center;}
 .menu-caja{background:linear-gradient(180deg,#1a1208,#0e0c08);border:1px solid var(--border-outer);padding:16px 20px;display:flex;flex-direction:column;gap:12px;width:min(560px,calc(100vw - 32px));box-sizing:border-box;max-height:min(60vh,520px);overflow-y:auto;}
 .menu-fila{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
@@ -394,7 +394,7 @@ body.fuente-dibujada :is(.po-titulo,.menu-titulo,.repe-titulo,#end-title,h1,h2){
 #luz-roja-der.prendida,#luz-roja.prendida{opacity:1;filter:drop-shadow(0 0 3px #ff2a2a) drop-shadow(0 0 6px rgba(255,40,40,.7));}
 /* con la barra dibujada, el héroe y los avisos bajan para no quedar debajo de ella */
 body.barra-dibujada #hero-icon{top:calc(var(--kt,1.366) * 46px + 4px);}
-body.barra-dibujada #alert-box{top:calc(var(--kt,1.366) * 46px + 70px);}
+body.barra-dibujada #alert-box{top:calc(var(--kt,1.366) * 46px + 12px + var(--kh-tarjeta,2) * 48px);}
 #ai-phase-bar{font-size:9px;color:#e08080;letter-spacing:.3px;text-shadow:0 0 6px rgba(200,64,64,.4);}
 
 /* ALERTS */
@@ -470,30 +470,15 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #idle-worker-icon span:first-child{font-size:14px;}
 @keyframes idlePulse{0%,100%{box-shadow:0 2px 6px rgba(0,0,0,.6);}50%{box-shadow:0 0 10px rgba(255,215,0,.7);}}
 
-#hero-icon{
-  display:none;position:fixed;top:8px;left:8px;z-index:200;
-  align-items:center;gap:6px;padding:4px;cursor:pointer;
-  background:linear-gradient(180deg,rgba(30,22,8,.97),rgba(20,14,4,.95));
-  border:2px solid var(--border-outer);border-radius:4px;
-}
-#hero-icon:hover{border-color:var(--gold);}
-#hero-icon-portrait{
-  width:44px;height:44px;font-size:26px;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 35% 30%,#3a3020,#14100a);
-  border:2px solid var(--gold-dark);border-radius:3px;
-}
-#hero-icon-lvl{
-  position:absolute;top:26px;left:26px;min-width:14px;text-align:center;
-  background:var(--gold-dark);color:#1a1208;border-radius:50%;
-  font-family:'Cinzel',serif;font-size:9px;font-weight:700;line-height:14px;
-  border:1px solid #1a1208;
-}
-#hero-icon-bars{display:flex;flex-direction:column;gap:3px;width:90px;}
-.hero-icon-bar{position:relative;height:12px;background:#300;border:1px solid #000;border-radius:2px;overflow:hidden;}
-.hero-icon-bar.hero-icon-mp{background:#003040;}
-#hero-icon-hp-fill{height:100%;background:linear-gradient(180deg,#4c2,#2a0);width:100%;}
-#hero-icon-mp-fill{height:100%;background:linear-gradient(180deg,#3af,#06c);width:100%;}
-.hero-icon-bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;text-shadow:0 1px 1px #000;font-family:'Cinzel',serif;}
+/* la tarjeta del héroe (tu dibujo, 36x48) agrandada "a lo píxel" (--kh veces); las barras van detrás de sus dos huecos */
+#hero-icon{display:none;position:fixed;top:8px;left:8px;z-index:200;cursor:pointer;--kh:2;width:calc(var(--kh) * 36px);height:calc(var(--kh) * 48px);}
+#hero-icon:hover{filter:brightness(1.15);}
+#hero-tarjeta{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;}
+.hero-icon-bar{position:absolute;left:calc(var(--kh) * 4px);width:calc(var(--kh) * 28px);height:calc(var(--kh) * 2px);background:#141820;overflow:hidden;}
+.hero-icon-bar.hero-icon-hp{top:calc(var(--kh) * 36px);}
+.hero-icon-bar.hero-icon-mp{top:calc(var(--kh) * 42px);}
+#hero-icon-hp-fill{height:100%;background:#58c000;width:100%;}
+#hero-icon-mp-fill{height:100%;background:#f80000;width:100%;}
 
 /* HUD CENTER */
 #hud-center{
@@ -641,11 +626,13 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hud-dibujo .hd-retrato #unit-portrait-icon{width:100%!important;height:100%!important;font-size:calc(var(--k) * 34px)!important;background:none;}
 #hud-dibujo .hd-retrato #unit-portrait-icon::after,#hud-dibujo .hd-retrato #unit-portrait-icon::before{display:none;}
 #hud-dibujo .hd-barra>*{width:100%!important;height:100%!important;border-width:1px!important;margin:0!important;}
-#hud-dibujo .hd-barra .hp-text{font-size:calc(var(--k) * 5.5px);}
+#hud-dibujo .hd-barra .hp-text{font-size:14.2857px;line-height:1;text-shadow:none;}
+#hud-dibujo .hd-barra,#hud-dibujo .hd-barra>*{overflow:visible!important;}
 #hud-dibujo .hd-nombre .unit-name{font-size:calc(var(--k) * 9px);margin:0;padding:0 calc(var(--k) * 4px);line-height:1;width:100%;}
 #hud-dibujo .hd-texto{background:transparent;overflow-y:auto!important;scrollbar-width:none;border-radius:calc(var(--k) * 4px);align-items:flex-start;justify-content:flex-start;padding:calc(var(--k) * 2px) calc(var(--k) * 4px);}
 #hud-dibujo .hd-texto #unit-info{font-size:calc(var(--k) * 6px);line-height:1.3;}
 #hud-dibujo .hd-texto #ui-stats{grid-template-columns:1fr;gap:0;margin-top:2px;}   /* una sola columna: con las letras grandes no entran dos */
+#hud-dibujo .hd-texto .unit-subname{text-transform:none;}
 #hud-dibujo .hd-texto .unit-subname,#hud-dibujo .hd-texto #ui-stats,#hud-dibujo .hd-texto #skill-desc,#hud-dibujo .hd-texto .xp-label,#hud-dibujo .hd-texto .training-label,#hud-dibujo .hd-texto .stat-row{font-size:calc(var(--k) * 6px)!important;margin:0 0 calc(var(--k) * 1px)!important;}
 #hud-dibujo .hd-grupo{pointer-events:none;}
 #hud-dibujo .hd-grupo #group-strip{pointer-events:auto;background:transparent;height:100%;width:100%;overflow:hidden!important;align-content:start;grid-auto-rows:calc(var(--k) * 24px);grid-template-columns:repeat(8,1fr);gap:calc(var(--k) * 2px);padding:calc(var(--k) * 2px);}
@@ -665,7 +652,7 @@ body.cursor-juego :is(#map-wrapper,#top-bar,#hero-icon,#control-group-bar,#idle-
 #hud-dibujo #hud-commands .command-btn:has(img){overflow:visible;}
 #hud-dibujo #hud-commands .btn-icon:has(img){position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
 #hud-dibujo #hud-commands .btn-icon:has(img) img{width:auto;height:var(--tam-boton,118%);aspect-ratio:1;max-width:none;} /* --tam-boton: tamaño del dibujo respecto al hueco */
-#hud-dibujo #hud-commands .btn-hotkey{font-size:calc(var(--k) * 5px);top:0;right:1px;}
+#hud-dibujo #hud-commands .btn-hotkey{font-size:14.2857px;line-height:1;top:calc(var(--k) * -1px);right:calc(var(--k) * 1px);color:#fff;opacity:1;text-shadow:none;}   /* 1 píxel de la letra = 1 píxel: se lee */
 #hud-dibujo #hud-inventory{padding:0;background:none!important;border:none;width:auto;}
 #hud-dibujo #hud-inventory .inv-label{display:none;}
 #hud-dibujo #hud-inventory .inv-slot{pointer-events:auto;cursor:pointer;} /* antes el panel tapaba las casillas y no se podían cliquear */
@@ -859,12 +846,9 @@ body.sin-teclas .btn-hotkey{display:none!important;}
 
 <!-- HERO ICON (estilo Warcraft 3: retrato + vida/maná siempre visibles, arriba a la izquierda) -->
 <div id="hero-icon" title="Héroe (F1)">
-  <div id="hero-icon-portrait">✝️</div>
-  <div id="hero-icon-lvl">1</div>
-  <div id="hero-icon-bars">
-    <div class="hero-icon-bar"><div id="hero-icon-hp-fill"></div><span id="hero-icon-hp-txt"></span></div>
-    <div class="hero-icon-bar hero-icon-mp"><div id="hero-icon-mp-fill"></div><span id="hero-icon-mp-txt"></span></div>
-  </div>
+  <div class="hero-icon-bar hero-icon-hp"><div id="hero-icon-hp-fill"></div></div>
+  <div class="hero-icon-bar hero-icon-mp"><div id="hero-icon-mp-fill"></div></div>
+  <img id="hero-tarjeta" alt="">
 </div>
 
 <!-- ALERTS -->
@@ -2169,6 +2153,14 @@ const ARTE_BOTONES_MENU={gris:"ui_boton_gris.png",verde:"ui_boton_verde.png",roj
 for(const [k,f] of Object.entries(ARTE_BOTONES_MENU))document.documentElement.style.setProperty("--boton-"+k,`url('${rutaArte(f)}')`);
 // Íconos chicos de unidades: se usan en el retrato y en las tarjetas del grupo cuando la unidad no tiene retrato dibujado
 const ARTE_ICONOS_UNIDAD={
+  "Aeon Thraze":"icono_unidad_aeon_thraze.png",
+  "Dron Constructor":"icono_unidad_dron_constructor.png",
+  "Centinela de Plasma":"icono_unidad_centinela_plasma.png",
+  "Coloso Blindado":"icono_unidad_coloso_blindado.png",
+  "Manipuladora Cuántica":"icono_unidad_manipuladora_cuantica.png",
+  "Unidad de Nanoreparación":"icono_unidad_nanoreparacion.png",
+  "Disruptor de Escudos":"icono_unidad_disruptor_escudos.png",
+  "Emisor de Pulso":"icono_unidad_emisor_pulso.png",
 };
 const iconoUnidadHTML=n=>ARTE_ICONOS_UNIDAD[n]?`<img class="ico-unidad" src="${rutaArte(ARTE_ICONOS_UNIDAD[n])}" alt="">`:null;
 for(const [k,f] of Object.entries(ARTE_ICONOS))document.documentElement.style.setProperty(k.startsWith("panel")?"--"+k.replace("_","-"):"--ico-"+k,`url('${rutaArte(f)}')`);
@@ -3648,6 +3640,21 @@ function selectHero(){
   centerCameraOn(hero.x,hero.y);
 }
 document.getElementById("hero-icon").onclick=selectHero;
+document.getElementById("hero-tarjeta").src=rutaArte("tarjeta_heroe.png");
+// Cuadro de texto del panel de abajo: si lo que dice no entra, sube y baja despacito solo
+// (como un teleprompter de tele vieja), con una pausa arriba y abajo. Así no se corta ninguna línea.
+{let sel=null,t=0;
+ setInterval(()=>{
+   const z=document.querySelector("#hud-dibujo .hd-texto");if(!z)return;
+   if(selected!==sel){sel=selected;t=0;if(z.scrollTop)z.scrollTop=0;}
+   const max=z.scrollHeight-z.clientHeight;
+   if(max<=1){if(z.scrollTop)z.scrollTop=0;t=0;return;}
+   t+=0.05;
+   const PAUSA=2,VEL=16,dur=max/VEL,ciclo=2*PAUSA+2*dur,c=t%ciclo;
+   const y=c<PAUSA?0:c<PAUSA+dur?(c-PAUSA)*VEL:c<2*PAUSA+dur?max:max-(c-2*PAUSA-dur)*VEL;
+   const yr=Math.round(y);if(z.scrollTop!==yr)z.scrollTop=yr;
+ },50);}
+{const tam=()=>{const k=Math.max(2,Math.round(innerWidth/683));document.getElementById("hero-icon").style.setProperty("--kh",k);document.documentElement.style.setProperty("--kh-tarjeta",k);};tam();addEventListener("resize",tam);}
 
 // Refresca los indicadores numéricos del HUD que muestran qué grupos tienen unidades vivas
 function miembroVivo(u){return soldiers.includes(u)||workers.includes(u)||(structures.includes(u)&&u.team==="player");}
@@ -6019,6 +6026,7 @@ const PORTRAITS={"Aeon Thraze":"👑","Dron Constructor":"⛏️","Centinela de 
 // La cola de un edificio: solo el ícono de cada cosa (el nombre sale al pasar el mouse). Clic = cancelar.
 const COLA_BOTON_TEC={melee:"cmd-up-melee",range:"cmd-up-range",cavalry:"cmd-up-cavalry",base_tier:"cmd-up-base-tier",lumber:"cmd-up-lumber",tower_dmg:"cmd-up-tower-dmg",tower_hp:"cmd-up-tower-hp"};
 function iconoDeCola(item){
+  const iu=iconoUnidadHTML(item.name==="Héroe"?"Aeon Thraze":item.name);if(iu)return iu;
   const id=item.techType?COLA_BOTON_TEC[item.techType]:(item.name==="Héroe"?"cmd-resurrect":ENC_EDIF_BOTON[item.name]);
   const b=id&&document.getElementById(id),ic=b&&b.querySelector(".btn-icon");
   return ic?ic.innerHTML:(PORTRAITS[item.name]||"⚙️");
@@ -6058,11 +6066,11 @@ function updateTopUI(){
   const heroDeployed=soldiers.includes(hero)&&hero.hp>0;
   const disp=heroDeployed?"flex":"none";if(heroIcon.style.display!==disp)heroIcon.style.display=disp;
   if(heroDeployed){
-    ponerTexto("hero-icon-lvl",hero.level);
     ponerAncho("hero-icon-hp-fill",Math.max(0,hero.hp/hero.maxHp*100));
-    ponerTexto("hero-icon-hp-txt",`${Math.floor(hero.hp)}/${hero.maxHp}`);
     ponerAncho("hero-icon-mp-fill",Math.max(0,hero.mana/hero.maxMana*100));
-    ponerTexto("hero-icon-mp-txt",`${Math.floor(hero.mana)}/${hero.maxMana}`);
+    // los números van en el cartelito al pasar el mouse (en la tarjeta no hay lugar para letras)
+    const tit=`Aeon Thraze · Nivel ${hero.level}\nVida: ${Math.floor(hero.hp)}/${hero.maxHp} · Maná: ${Math.floor(hero.mana)}/${hero.maxMana}\nClic o F1: elegir al héroe`;
+    if(heroIcon.title!==tit)heroIcon.title=tit;
   }
   {const pb=getPlayerBase();ponerTexto("age-val",BASE_TIER_NAMES[pb?(pb.tier||1):1]);}
   if(document.getElementById("tech-tree-overlay").style.display==="flex"&&performance.now()-_arbolUlt>500){_arbolUlt=performance.now();renderTechTree();}   // el árbol: 2 veces por segundo
@@ -6108,7 +6116,7 @@ function updateBottomUIPanel(){
       let card=document.createElement("div");
       let cls="gi-card"+(u===hero?" gi-hero":u.name==="Coloso Blindado"?" gi-knight":"")+(u.name===act.name?" gi-focused":"")+(u===act?" gi-activa":"");
       card.className=cls;
-      let ico=retratoHTML(u.name,false)||iconoUnidadHTML(u.name)||PORTRAITS[u.name]||"🗡️";
+      let ico=iconoUnidadHTML(u.name)||retratoHTML(u.name,false)||PORTRAITS[u.name]||"🗡️";
       let hpPct=Math.floor((u.hp/u.maxHp)*100);
       card.innerHTML=`<span class="gi-ico">${ico}</span><div class="gi-hp"><div class="gi-hp-fill" style="width:${hpPct}%"></div></div>`;
       card.title=`${u.nombre?nombreCompleto(u)+" ("+u.name+")":u.name} — ${Math.floor(u.hp)}/${u.maxHp} HP\nClic: ver sus órdenes · Doble clic: elegir solo esta · Shift+clic: quitar del grupo`;
@@ -6181,8 +6189,8 @@ function updateBottomUIPanel(){
   if(cur.name==="Aeon Thraze"){
     buildMenuOpen=false;
     hudInventory.style.display="flex";
-    uiSubname.textContent=`Nivel ${cur.level} · Aeon Thraze`;
-    uiStats.textContent=`Nv${cur.level} · Aura +25%Vel · Maná: ${Math.floor(cur.mana)}/${cur.maxMana}`;
+    uiSubname.textContent="";   // el nombre ya está arriba y el nivel en la línea de experiencia
+    uiStats.textContent=`Aura +25% Vel · Maná: ${Math.floor(cur.mana)}/${cur.maxMana}`;
     uiHeroXp.style.display="block";heroLvl.textContent=cur.level;
     heroXpFill.style.width=`${(cur.xp/cur.xpNeeded)*100}%`;
     // Fila 1: movimiento
@@ -6257,13 +6265,13 @@ function updateBottomUIPanel(){
       cmdUpAge.style.display="flex";cmdUpAge.disabled=cur.queue.length>=5||gold<tc.gold||lumber<tc.lumber;
       cmdUpAge.innerHTML=`${btnIconHTML('cmd-up-base-tier','🏛️')}Mejorar Núcleo Central<br><small>${tc.gold}🪙 ${tc.lumber}🔩</small>`;
     }
-    skillDesc.textContent="Núcleo Central · Clic derecho = punto de reunión";return;}
+    skillDesc.textContent="Clic derecho = punto de reunión";return;}
   if(cur.type==="barracks"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}cmdSoldier.style.display="flex";cmdSoldier.disabled=cur.queue.length>=5||gold<80||population>=maxPopulation;cmdRifleman.style.display="flex";if(!hasForge()){cmdRifleman.disabled=true;cmdRifleman.innerHTML=`${btnIconHTML('cmd-rifleman','🔫')}Emisor de Pulso<br><small>Req.Laboratorio de Armamento</small>`;}else{cmdRifleman.disabled=cur.queue.length>=5||gold<80||lumber<40||population>=maxPopulation;cmdRifleman.innerHTML=`${btnIconHTML('cmd-rifleman','🔫')}Emisor de Pulso<br><small>80🪙 40🔩</small>`;}cmdKnight.style.display="flex";if(!techCavalry){cmdKnight.disabled=true;cmdKnight.innerHTML=`${btnIconHTML('cmd-knight','🛡️')}Coloso Blindado<br><small>Req.Caballería</small>`;}else{cmdKnight.disabled=cur.queue.length>=5||gold<120||lumber<20||population>=maxPopulation;cmdKnight.innerHTML=`${btnIconHTML('cmd-knight','🛡️')}Coloso Blindado<br><small>120🪙 20🔩</small>`;}skillDesc.textContent="Forja de Autómatas · Clic derecho = punto de reunión";return;}
   if(cur.type==="sanctuary"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}
     cmdPriest.style.display="flex";cmdPriest.disabled=cur.queue.length>=5||gold<100||population>=maxPopulation;
     cmdSorceress.style.display="flex";cmdSorceress.disabled=cur.queue.length>=5||gold<140||lumber<20||population>=maxPopulation;
     cmdSpellbreaker.style.display="flex";cmdSpellbreaker.disabled=cur.queue.length>=5||gold<130||lumber<20||population>=maxPopulation;
-    skillDesc.textContent="Hogar Mágico · Clic derecho = punto de reunión";return;}
+    skillDesc.textContent="Clic derecho = punto de reunión";return;}
   if(cur.type==="altar"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}if(!soldiers.includes(hero)){cmdResurrect.style.display="flex";cmdResurrect.disabled=cur.queue.length>=5||gold<150;}skillDesc.textContent=soldiers.includes(hero)?"Héroe vivo · Clic derecho = punto reunión":"Héroe caído — revívelo aquí";return;}
   if(cur.type==="sawmill"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}cmdUpLumber.style.display="flex";cmdUpLumber.disabled=cur.queue.length>=5||gold<100||lumber<50||cargaMetal>=METAL_CARGA_MEJORADA;cmdUpLumber.innerHTML=cargaMetal>=METAL_CARGA_MEJORADA?`${btnIconHTML('cmd-up-lumber','🪓')}Carga×2<br><small>✅ Listo</small>`:`${btnIconHTML('cmd-up-lumber','🪓')}Carga×2<br><small>100🪙 50🔩</small>`;skillDesc.textContent="Extractor de Energía — mejora recolección";return;}
   if(cur.type==="forge"){if(cur.isUnderConstruction){uiStats.textContent="En construcción...";return;}uiStats.textContent=`⚔️ Cuerpo a cuerpo Nv ${techMeleeLevel/4}/${ARMAS_NIVEL_MAX} · 💥 Distancia Nv ${techRangeLevel/5}/${ARMAS_NIVEL_MAX}`;for(const [b,t,ic,nom] of [[cmdUpMelee,"melee","⚔️","Aleación +4"],[cmdUpRange,"range","💥","Plasma+5"]]){const nv=nivelArmas(t),tope=nv>=ARMAS_NIVEL_MAX;b.style.display="flex";b.disabled=tope||cur.queue.length>=5||gold<costoArmas(t);b.innerHTML=`${btnIconHTML(b.id,ic)}${nom}<br><small>${tope?`✅ Nv ${ARMAS_NIVEL_MAX}/${ARMAS_NIVEL_MAX}`:`Nv ${nv+1}/${ARMAS_NIVEL_MAX} · ${costoArmas(t)}🪙`}</small>`;}skillDesc.textContent="Laboratorio de Armamento — mejora armas";return;}
@@ -8309,7 +8317,7 @@ function update(dt){
   }
   if(selected&&selected.mana!=null&&selected.maxMana){
     if(manaBarFill)manaBarFill.style.width=Math.max(0,Math.min(100,(selected.mana/selected.maxMana)*100))+"%";
-    if(selected.name==="Aeon Thraze"&&uiStats)uiStats.textContent=`Nv${selected.level} · Aura +25%Vel · Maná: ${Math.floor(selected.mana)}/${selected.maxMana}`;
+    if(selected.name==="Aeon Thraze"&&uiStats)uiStats.textContent=`Aura +25% Vel · Maná: ${Math.floor(selected.mana)}/${selected.maxMana}`;
   }
 }
 
