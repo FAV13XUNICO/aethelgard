@@ -1036,7 +1036,8 @@ const ARTE_UNIDADES={
                   habilidad:{sheet:"disruptor_escudos-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:7,drawW:74,offX:-4}},   // Disruptor de Escudos, el Burbujeante (filas: chupando magia · caminando · pegando; habilidad = Robar Hechizos)
   // — Coalición Terrestre (IA) —
   heroe_enemigo:     {idle:  {sheet:"general_voss-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:7,drawW:96,offY:16,offX:6},
-                      walk:  {sheet:"general_voss-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:10,drawW:96,offY:16,offX:6}},   // General Voss (filas: quieto · caminando) — falta su dibujo atacando
+                      walk:  {sheet:"general_voss-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:10,drawW:96,offY:16,offX:6},
+                      attack:{sheet:"general_voss-sheet.png",fila:2,count:8,frameW:100,frameH:100,fps:12,disparoEn:5,drawW:96,offY:16,offX:8}},   // General Voss (filas: quieto · caminando · atacando, el dibujo que era de la Artillería Móvil)
   obrero_enemigo:    {idle:{sheet:"ingeniero_campo-sheet.png",fila:0,count:3,frameW:100,frameH:100,fps:6,drawW:72,offY:13,offX:4},
                       walk:{sheet:"ingeniero_campo-sheet.png",fila:1,count:8,frameW:100,frameH:100,fps:11,drawW:72,offY:13,offX:4},
                       work:{sheet:"ingeniero_campo-sheet.png",fila:2,count:5,frameW:100,frameH:100,fps:10,drawW:72,offY:12,offX:9}},   // Ingeniero de Campo (filas: quieto · caminando · taladrando = trabajando: minar, construir, reparar)
@@ -1048,17 +1049,12 @@ const ARTE_UNIDADES={
   enemigo_trol:      {idle:  {sheet:"exo_traje_pesado-sheet.png",fila:0,count:6,frameW:100,frameH:100,fps:6,drawW:90,offY:19,offX:5},
                       attack:{sheet:"exo_traje_pesado-sheet.png",fila:1,count:11,frameW:100,frameH:100,fps:15,disparoEn:8,drawW:73,offY:4,offX:-15},
                       walk:  {sheet:"exo_traje_pesado-sheet.png",fila:2,count:13,frameW:100,frameH:100,fps:14,drawW:90,offY:18,offX:9}},  // Exo-traje Pesado (fila 0 quieto, fila 1 martillazo)
-  enemigo_mago:      {sheet:"hacker_combate-sheet.png",count:8,fps:7,drawW:72,offY:13,offX:4},   // Hacker de Combate (el mago humano astronauta)
-  enemigo_bestia:    "",   // Tanque Blindado
   enemigo_asesino:   {idle:  {sheet:"comando_elite-sheet.png",fila:0,count:4,frameW:100,frameH:100,fps:6,drawW:72,offY:15,offX:6},
                       walk:  {sheet:"comando_elite-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:13,drawW:72,offY:15,offX:9},
                       attack:{sheet:"comando_elite-sheet.png",fila:2,count:8,frameW:100,frameH:100,fps:18,disparoEn:2,drawW:72,offY:14,offX:9}},   // Comando de Élite (filas: quieto · corriendo · espadazo)
-  enemigo_chaman:    {idle:     {sheet:"medico_campo-sheet.png",fila:0,count:7,frameW:100,frameH:100,cuadros:[0],drawW:72,offY:14,offX:7},
+  enemigo_chaman:    {idle:     {sheet:"medico_campo-sheet.png",fila:2,count:8,frameW:100,frameH:100,fps:7,drawW:72,offY:13,offX:4},   // quieto: la animación que era del Hacker de Combate
                       walk:     {sheet:"medico_campo-sheet.png",fila:0,count:7,frameW:100,frameH:100,fps:10,drawW:72,offY:14,offX:7},
-                      habilidad:{sheet:"medico_campo-sheet.png",fila:1,count:4,frameW:100,frameH:100,fps:8,drawW:72,offY:14,offX:5}},   // Médico de Campo (fila 0 caminando, fila 1 curando)
-  enemigo_catapulta: {idle:  {sheet:"artilleria_movil-sheet.png",fila:0,count:8,frameW:100,frameH:100,cuadros:[0],drawW:96,offX:8},
-                      attack:{sheet:"artilleria_movil-sheet.png",fila:0,count:8,frameW:100,frameH:100,fps:12,disparoEn:5,drawW:96,offX:8},
-                      walk:  {sheet:"artilleria_movil-sheet.png",fila:1,count:5,frameW:100,frameH:100,fps:10,drawW:96,offX:6}},   // Artillería Móvil, el mortero (filas: disparando · caminando con el mortero al hombro)
+                      habilidad:{sheet:"medico_campo-sheet.png",fila:1,count:4,frameW:100,frameH:100,fps:8,drawW:72,offY:14,offX:5}},   // Médico de Campo (fila 0 caminando, fila 1 curando, fila 2 quieto)
   // — Neutrales —
   jabali:    {idle:  {sheet:"reptante_infectado-sheet.png",fila:0,count:5,frameW:100,frameH:100,fps:6,drawW:72,offY:14,offX:3},
               walk:  {sheet:"reptante_infectado-sheet.png",fila:1,count:7,frameW:100,frameH:100,fps:10,drawW:72,offY:15,offX:-1},
@@ -1288,7 +1284,7 @@ const ARTE_RETRATOS={
   "Laboratorio de Armamento":"", "Torreta de Plasma":"", "Generador de Soporte Vital":"", "Portal Dimensional":"",
   // ── Coalición Terrestre (unidades de la IA) ──
   "General Voss":"", "Ingeniero de Campo":"", "Soldado de Asalto":"", "Francotirador":"", "Médico de Campo":"",
-  "Hacker de Combate":"", "Exo-traje Pesado":"", "Tanque Blindado":"", "Artillería Móvil":"", "Comando de Élite":"",
+  "Exo-traje Pesado":"", "Comando de Élite":"",
   // ── Coalición Terrestre (estructuras de la IA) ──
   "Base de Aterrizaje":"", "Cuartel General":"", "Fábrica de Armamento":"", "Torreta de Defensa":"", "Depósito de Suministros":"",
   // ── Neutrales ──
@@ -1792,9 +1788,8 @@ function iniciarSupervivencia(){
 function composicionOleada(n){
   const tipos=["asalto","franco"];
   if(n>=3)tipos.push("exo");
-  if(n>=5)tipos.push("hacker","medico");
-  if(n>=7)tipos.push("tanque");
-  if(n>=9)tipos.push("comando","artilleria");
+  if(n>=5)tipos.push("medico");
+  if(n>=9)tipos.push("comando");
   const cant=Math.min(28,3+Math.round(n*1.6));
   const lista=[];for(let i=0;i<cant;i++)lista.push(tipos[Math.floor(Math.random()*tipos.length)]);
   return lista;
@@ -1926,7 +1921,7 @@ function datosEnciclopedia(){
     "🪖 Coalición Terrestre":[
       ["General Voss",U.heroe_enemigo,"🎖️","❤️ 420 · ⚔️ 32 · Héroe enemigo"],
       ["Ingeniero de Campo",U.obrero_enemigo,"👷","❤️ 40 · obrero"],
-      ...[["asalto","enemigo_bruto","👊"],["franco","enemigo_cazador","🎯"],["exo","enemigo_trol","🦾"],["hacker","enemigo_mago","💻"],["medico","enemigo_chaman","⛑️"],["tanque","enemigo_bestia","🚜"],["comando","enemigo_asesino","🥷"],["artilleria","enemigo_catapulta","💥"]]
+      ...[["asalto","enemigo_bruto","👊"],["franco","enemigo_cazador","🎯"],["exo","enemigo_trol","🦾"],["medico","enemigo_chaman","⛑️"],["comando","enemigo_asesino","🥷"]]
         .map(([k,a,em])=>[ia[k].name,U[a],em,`❤️ ${ia[k].hp} · ⚔️ ${ia[k].damage}${ia[k].range?" a distancia":""} · desde nivel ${ia[k].nivel} de la IA`]),
     ],
     "🏰 Edificios":[
@@ -6942,11 +6937,8 @@ const UNIDADES_IA={
   asalto:  {name:"Soldado de Asalto",subType:"melee", hp:140,damage:16,cooldown:55,costo:80, nivel:1,vel:2.0,velN:0.1},
   franco:  {name:"Francotirador",    subType:"range", hp:90, damage:14,cooldown:65,costo:80, nivel:1,vel:1.9,velN:0.08,range:170},
   exo:     {name:"Exo-traje Pesado", subType:"melee", hp:220,damage:24,cooldown:80,costo:80, nivel:1,vel:1.6,velN:0.06},
-  hacker:  {name:"Hacker de Combate",subType:"range", hp:100,damage:28,cooldown:100,costo:140,madera:20,nivel:2,vel:1.5,velN:0.06,range:260},
   medico:  {name:"Médico de Campo",  subType:"support",hp:120,damage:0,cooldown:90,costo:135,madera:10,nivel:2,vel:1.4,velN:0.05,range:180},
-  tanque:  {name:"Tanque Blindado",  subType:"melee", hp:380,damage:30,cooldown:90,costo:160,madera:40,nivel:2,vel:1.1,velN:0.05},
   comando: {name:"Comando de Élite", subType:"melee", hp:80, damage:22,cooldown:45,costo:140,madera:30,nivel:3,vel:3.2,velN:0.1},
-  artilleria:{name:"Artillería Móvil",subType:"siege",hp:260,damage:35,cooldown:140,costo:170,madera:60,nivel:3,vel:0.9,velN:0.04,range:380},
 };
 function elegirUnidadIA(){
   const melee=soldiers.filter(u=>u.subType==="melee").length;
@@ -6959,11 +6951,8 @@ function elegirUnidadIA(){
     asalto:3+(rango+apoyo>melee?2:0),
     franco:2+(melee>rango+apoyo?2:0),
     exo:1.5+(soldiers.length>=6?1:0),
-    hacker:1+(soldiers.length>=8?2:0),
     medico:medicos<Math.floor(enemies.length/6)+1?3:0,
-    tanque:0.8+(colosos>0||torres>0?1.5:0),
     comando:0.8+(workers.length>=8?1.5:0),
-    artilleria:0.6+(torres>=2?1.5:0),
   };
   const disponible=aiGold-(aiPhase==="defend"?0:aiReserva+aiReservaObj);
   const opciones=Object.keys(UNIDADES_IA).filter(k=>UNIDADES_IA[k].nivel<=aiTier&&UNIDADES_IA[k].costo<=disponible&&(UNIDADES_IA[k].madera||0)<=aiLumber&&peso[k]>0);
