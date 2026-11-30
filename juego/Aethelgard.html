@@ -8665,7 +8665,7 @@ function draw(){
         ctx.fillStyle="#ffd700";ctx.beginPath();ctx.arc(p.x,p.y-6,16,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#fff8";ctx.font=`16px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText("⛏",p.x,p.y-1);
       }
-      if(m.label){ctx.fillStyle="rgba(255,220,100,.85)";ctx.font=`11px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText(m.label,p.x,c4[2].y+12);}
+      // (sin el nombre escrito debajo: se ve al elegirla, en el HUD)
     }});
   }
 
@@ -8710,7 +8710,7 @@ function draw(){
         hasSpr=drawStructureSprite(str,p);
         if(!hasSpr)drawStructureShape(ctx,{...str,x:ox,y:oy,_ref:str},fc);
       }
-      ctx.fillStyle="rgba(255,255,255,0.8)";ctx.font=`10px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText(str.name,p.x,p.y+str.size*ISO_KY+(hasSpr?32:14)); // con PNG, el nombre va debajo del dibujo // nombre completo (antes se cortaba: "Núcleo Ce")
+      // (sin el nombre escrito debajo del edificio: se ve al elegirlo, en el HUD)
       if(str.isUnderConstruction){ctx.fillStyle="rgba(255,200,0,0.8)";ctx.font=`12px ${FUENTE_CANVAS}`;ctx.textAlign="center";ctx.fillText(`${Math.floor(str.progress)}%`,p.x,p.y+4);}
       // barra de vida encima del dibujo (no en el medio)
       if(verBarras&&str.hp<str.maxHp){const by=Math.min(oy,(str._arriba!=null?str._arriba:oy))-10,bx=p.x-str.size/2;ctx.fillStyle="#600";ctx.fillRect(bx,by,str.size,5);ctx.fillStyle=str.isUnderConstruction?"#00a2ff":"#3c0";ctx.fillRect(bx,by,(str.hp/str.maxHp)*str.size,5);}
