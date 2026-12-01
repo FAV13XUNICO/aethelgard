@@ -4485,9 +4485,15 @@ const TAM_LETRA = 1000 / 70,
   TAM_TITULO = 22 / 1.12; // 1 píxel de la letra = 1 píxel de la pantalla
 // Escala real con la que se ve un elemento (si está dentro de algo agrandado, por ejemplo las
 // pantallas del menú, que se escalan para llenar la ventana).
-function escalaEnPantalla(el, r) {
-  const w = el.offsetWidth;
-  return w > 0 && r.width > 0 ? r.width / w : 1;
+function escalaEnPantalla(el) {
+  // exacta: se lee de la transformación de la pantalla del menú que lo contiene (la única que se
+  // agranda). Medirla con anchos redondeados daba 0,997 o 1,005 y el tamaño "temblaba".
+  let k = 1;
+  for (let a = el.closest(".escena"); a; a = a.parentElement && a.parentElement.closest(".escena")) {
+    const m = getComputedStyle(a).transform.match(/matrix\(([^,]+),([^,]+)/);
+    if (m) k *= Math.hypot(parseFloat(m[1]), parseFloat(m[2]));
+  }
+  return k || 1;
 }
 const _textosAfinar = new Set(); // los que se acomodan a píxeles enteros (ver afinarPixeles)
 function ajustarLetras() {
@@ -4522,7 +4528,7 @@ function ajustarLetras() {
     // el tamaño se mide EN PANTALLA: si el texto está dentro de algo agrandado 1,42 veces,
     // se elige un tamaño que, ya agrandado, dé 1, 2, 3… veces tu letra exacta
     // (solo las pantallas del menú están agrandadas: medir todo forzaría al navegador a recalcular mil veces)
-    const S = el.closest(".escena") ? escalaEnPantalla(el, el.getBoundingClientRect()) : 1,
+    const S = escalaEnPantalla(el),
       u = cs.fontFamily.includes("Titulos") ? TAM_TITULO : TAM_LETRA,
       veces = Math.max(1, Math.round((fs * S) / u)),
       nuevo = (veces * u) / S;
@@ -4541,6 +4547,18 @@ function ajustarLetras() {
 // "entre dos píxeles" y se ve borroso. Esto corre cada texto menos de un píxel (con la propiedad
 // translate, que no mueve nada más) para que caiga justo en la grilla de la pantalla. A los
 // títulos con letras dibujadas además les pone la escala entera (--e) según cómo se vean.
+// pone --e para que cada píxel del dibujo ocupe un número ENTERO de píxeles de la pantalla
+function escalaTextoDibujado(el) {
+  const e0 = parseFloat(el.dataset.e) || 1,
+    eAct = parseFloat(el.style.getPropertyValue("--e")) || e0,
+    S = escalaEnPantalla(el),
+    E = Math.max(1, Math.round(e0 * S)),
+    E2 = Math.max(1, Math.round(e0 * 1.35 * S));
+  if (Math.abs(E / S - eAct) > 0.0005) {
+    el.style.setProperty("--e", E / S);
+    el.style.setProperty("--e2", E2 / S);
+  }
+}
 function afinarPixeles() {
   if (!_textosAfinar.size) return;
   const dpr = window.devicePixelRatio || 1;
@@ -4553,20 +4571,7 @@ function afinarPixeles() {
     lista.push(el);
   }
   // 1) escala entera de los títulos dibujados (cambia su tamaño: va antes de medir posiciones)
-  for (const el of lista) {
-    if (!el.classList.contains("txt-dib")) continue;
-    const r = el.getBoundingClientRect();
-    if (r.width < 1) continue;
-    const e0 = parseFloat(el.dataset.e) || 1,
-      eAct = parseFloat(el.style.getPropertyValue("--e")) || e0,
-      S = (r.width / el.offsetWidth || 1) * 1, // escala de lo que lo contiene
-      E = Math.max(1, Math.round(e0 * S)),
-      E2 = Math.max(1, Math.round(e0 * 1.35 * S));
-    if (Math.abs(E / S - eAct) > 0.001) {
-      el.style.setProperty("--e", E / S);
-      el.style.setProperty("--e2", E2 / S);
-    }
-  }
+  for (const el of lista) if (el.classList.contains("txt-dib")) escalaTextoDibujado(el);
   // 2) la barra de arriba: sus textos son dibujos en un lienzo; su tamaño ya es entero (ver pintarTextosBarra)
   // 3) correr cada texto a píxeles enteros (de afuera hacia adentro, sumando lo que se corrió el de afuera)
   const rects = lista.map(el => el.getBoundingClientRect()),
@@ -4591,7 +4596,7 @@ function afinarPixeles() {
       dx = Math.round(x * dpr) / dpr - x,
       dy = Math.round(y * dpr) / dpr - y;
     if (Math.abs(dx) < 0.02 && Math.abs(dy) < 0.02) continue;
-    const S = escalaEnPantalla(el, r);
+    const S = escalaEnPantalla(el);
     el._afx = (el._afx || 0) + dx / S;
     el._afy = (el._afy || 0) + dy / S;
     el.style.translate = `${el._afx.toFixed(3)}px ${el._afy.toFixed(3)}px`;
@@ -4612,7 +4617,15 @@ function afinarPixeles() {
     }, 250);
   };
   const arrancar = () => {
-    new MutationObserver(pedir).observe(document.body, {
+    new MutationObserver(cambios => {
+      for (const c of cambios)
+        for (const n of c.addedNodes) {
+          if (n.nodeType !== 1) continue;
+          if (n.classList.contains("txt-dib")) escalaTextoDibujado(n);
+          for (const t of n.getElementsByClassName("txt-dib")) escalaTextoDibujado(t);
+        }
+      pedir();
+    }).observe(document.body, {
       childList: true,
       subtree: true,
       characterData: true
