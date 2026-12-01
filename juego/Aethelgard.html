@@ -63,7 +63,9 @@ html.tele-apagandose body {
   }
 }
 html.tele-apagada body {
-  visibility: hidden;
+  /* opacity (y no visibility): algunas piezas del HUD tienen visibility:visible propio y quedaban flotando */
+  opacity: 0 !important;
+  pointer-events: none;
 }
 #tele-punto {
   position: fixed;
