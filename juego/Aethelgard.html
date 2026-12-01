@@ -623,17 +623,14 @@ body:not(.cargando-menu) #carga-inicial {
   align-items: flex-end;
 }
 .glifo-tilde .tilde {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  position: absolute; /* su "left" va en píxeles enteros del dibujo (centrar con 50% lo dejaba en medio píxel) */
   display: inline-flex;
 }
+/* signos que no están dibujados en la hoja (. : — …): van con tu fuente, a un tamaño justo */
 .glifo-texto {
-  font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
-  font-weight: 900;
+  font-family: "Aethelgard Letras", sans-serif;
   color: #fff;
   line-height: 1;
-  paint-order: stroke fill;
 }
 .menu-titulo.titulo-dibujado {
   line-height: 0;
@@ -2435,6 +2432,10 @@ body.cursor-juego
   width: 100%;
 }
 
+/* el nivel del héroe va después de un emoji (que mide fracciones de píxel): como bloque se puede alinear */
+#hero-lvl {
+  display: inline-block;
+}
 /* el informante: tus dibujos agrandados --ki veces (1 en 1366, 1,5 en 1920) */
 #informante {
   display: none;
@@ -4448,8 +4449,8 @@ function rutaSonido(f) {
 // Son fuentes de color hechas con sus dibujos (letras.png): el borde negro queda negro y el
 // relleno toma el color del texto. Lo que ya está escrito con letras dibujadas (imágenes) no cambia.
 const FUENTES_DIBUJADAS = {
-  "Aethelgard Letras": "letras_aethelgard.ttf",
-  "Aethelgard Titulos": "titulos_aethelgard.ttf"
+  "Aethelgard Letras": "letras_aethelgard_v2.ttf",
+  "Aethelgard Titulos": "titulos_aethelgard_v2.ttf"
 };
 const FUENTE_CANVAS = `"Aethelgard Letras",Cinzel,serif`;
 let fuenteDibujadaLista = false;
@@ -4481,16 +4482,27 @@ let fuenteDibujadaLista = false;
 // (1, 2, 3… veces el tamaño original) y nunca más chico que el original, para que se lea.
 const TAM_LETRA = 1000 / 70,
   TAM_TITULO = 22 / 1.12; // 1 píxel de la letra = 1 píxel de la pantalla
+// Escala real con la que se ve un elemento (si está dentro de algo agrandado, por ejemplo las
+// pantallas del menú, que se escalan para llenar la ventana).
+function escalaEnPantalla(el, r) {
+  const w = el.offsetWidth;
+  return w > 0 && r.width > 0 ? r.width / w : 1;
+}
+const _textosAfinar = new Set(); // los que se acomodan a píxeles enteros (ver afinarPixeles)
 function ajustarLetras() {
   if (!fuenteDibujadaLista) return;
   for (const el of document.body.getElementsByTagName("*")) {
     if (el._letraOk) continue;
     el._letraOk = true;
+    // los títulos con tus letras dibujadas y los textos de la barra de arriba se afinan aparte
+    if (el.classList.contains("txt-dib") || el.classList.contains("tb-lienzo")) {
+      _textosAfinar.add(el);
+      continue;
+    }
     if (el._letraFuera === undefined)
       el._letraFuera = !!el.closest(
         "#tb-textos,.txt-dib,.txt-comun,canvas,svg,.hd-barra,#hero-icon,.btn-hotkey,.no-ajustar"
       ); // se pregunta una sola vez
-    if (el._letraFuera) continue;
     let tiene = false;
     for (const n of el.childNodes)
       if (n.nodeType === 3 && /\S/.test(n.textContent)) {
@@ -4501,17 +4513,88 @@ function ajustarLetras() {
       el._letraOk = false;
       continue;
     } // puede recibir texto después
-    const cs = getComputedStyle(el),
-      fs = parseFloat(cs.fontSize);
+    const cs = getComputedStyle(el);
+    if (cs.display !== "inline") _textosAfinar.add(el); // (a un texto "en línea" no se le puede correr medio píxel)
+    if (el._letraFuera) continue;
+    const fs = parseFloat(cs.fontSize);
     if (!fs) continue;
-    const u = cs.fontFamily.includes("Titulos") ? TAM_TITULO : TAM_LETRA,
-      nuevo = Math.max(1, Math.round(fs / u)) * u;
-    if (Math.abs(nuevo - fs) > 0.25) {
-      el.style.setProperty("font-size", nuevo + "px", "important");
-      const lh = parseFloat(cs.lineHeight);
-      if (!isNaN(lh) && lh < nuevo * 1.1)
-        el.style.setProperty("line-height", Math.ceil(nuevo * 1.15) + "px", "important");
+    // el tamaño se mide EN PANTALLA: si el texto está dentro de algo agrandado 1,42 veces,
+    // se elige un tamaño que, ya agrandado, dé 1, 2, 3… veces tu letra exacta
+    // (solo las pantallas del menú están agrandadas: medir todo forzaría al navegador a recalcular mil veces)
+    const S = el.closest(".escena") ? escalaEnPantalla(el, el.getBoundingClientRect()) : 1,
+      u = cs.fontFamily.includes("Titulos") ? TAM_TITULO : TAM_LETRA,
+      veces = Math.max(1, Math.round((fs * S) / u)),
+      nuevo = (veces * u) / S;
+    if (Math.abs(nuevo - fs) > 0.05) el.style.setProperty("font-size", nuevo + "px", "important");
+    // alto de línea PAR en pantalla: así cada renglón empieza en un píxel entero (no en medio)
+    const lh = parseFloat(cs.lineHeight);
+    if (!isNaN(lh) && lh > 0) {
+      const minimo = veces * u * 1.1,
+        par = 2 * Math.round(Math.max(lh * S, minimo) / 2);
+      if (Math.abs(par / S - lh) > 0.05) el.style.setProperty("line-height", par / S + "px", "important");
     }
+  }
+}
+// ── ALINEADOR DE PÍXELES ──
+// Aunque la letra tenga el tamaño justo, si el texto empieza en x = 336,8 la pantalla lo pinta
+// "entre dos píxeles" y se ve borroso. Esto corre cada texto menos de un píxel (con la propiedad
+// translate, que no mueve nada más) para que caiga justo en la grilla de la pantalla. A los
+// títulos con letras dibujadas además les pone la escala entera (--e) según cómo se vean.
+function afinarPixeles() {
+  if (!_textosAfinar.size) return;
+  const dpr = window.devicePixelRatio || 1;
+  const lista = [];
+  for (const el of _textosAfinar) {
+    if (!el.isConnected) {
+      _textosAfinar.delete(el);
+      continue;
+    }
+    lista.push(el);
+  }
+  // 1) escala entera de los títulos dibujados (cambia su tamaño: va antes de medir posiciones)
+  for (const el of lista) {
+    if (!el.classList.contains("txt-dib")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1) continue;
+    const e0 = parseFloat(el.dataset.e) || 1,
+      eAct = parseFloat(el.style.getPropertyValue("--e")) || e0,
+      S = (r.width / el.offsetWidth || 1) * 1, // escala de lo que lo contiene
+      E = Math.max(1, Math.round(e0 * S)),
+      E2 = Math.max(1, Math.round(e0 * 1.35 * S));
+    if (Math.abs(E / S - eAct) > 0.001) {
+      el.style.setProperty("--e", E / S);
+      el.style.setProperty("--e2", E2 / S);
+    }
+  }
+  // 2) la barra de arriba: sus textos son dibujos en un lienzo; su tamaño ya es entero (ver pintarTextosBarra)
+  // 3) correr cada texto a píxeles enteros (de afuera hacia adentro, sumando lo que se corrió el de afuera)
+  const rects = lista.map(el => el.getBoundingClientRect()),
+    corrido = new Map();
+  for (let k = 0; k < lista.length; k++) {
+    const el = lista[k],
+      r = rects[k];
+    if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight) continue;
+    const tr = getComputedStyle(el).transform;
+    if (tr && tr !== "none") continue; // los que se animan con transform se dejan quietos
+    let ax = 0,
+      ay = 0;
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      const d = corrido.get(a);
+      if (d) {
+        ax += d[0];
+        ay += d[1];
+      }
+    }
+    const x = r.left + ax,
+      y = r.top + ay,
+      dx = Math.round(x * dpr) / dpr - x,
+      dy = Math.round(y * dpr) / dpr - y;
+    if (Math.abs(dx) < 0.02 && Math.abs(dy) < 0.02) continue;
+    const S = escalaEnPantalla(el, r);
+    el._afx = (el._afx || 0) + dx / S;
+    el._afy = (el._afy || 0) + dy / S;
+    el.style.translate = `${el._afx.toFixed(3)}px ${el._afy.toFixed(3)}px`;
+    corrido.set(el, [dx, dy]);
   }
 }
 {
@@ -4523,6 +4606,7 @@ function ajustarLetras() {
       _pend = false;
       try {
         ajustarLetras();
+        afinarPixeles();
       } catch (e) {}
     }, 250);
   };
@@ -4536,6 +4620,17 @@ function ajustarLetras() {
   };
   document.body ? arrancar() : document.addEventListener("DOMContentLoaded", arrancar);
   document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", pedir);
+  // al cambiar el tamaño de la ventana todo se vuelve a medir
+  addEventListener("resize", () => {
+    for (const el of document.body.getElementsByTagName("*")) el._letraOk = false;
+    pedir();
+  });
+  // lo que se mueve sin cambiar el texto (carteles que siguen al mouse, paneles que se deslizan)
+  setInterval(() => {
+    try {
+      afinarPixeles();
+    } catch (e) {}
+  }, 400);
 }
 // Si una casilla queda vacía "" o el archivo no carga, el juego dibuja una
 // figura de reemplazo: nunca se rompe nada.
@@ -7682,6 +7777,9 @@ for (const [k, f] of [
 // minusculas=true (solo con "c"): mayúsculas con letras_chicas y minúsculas con letras_pequenas,
 // como texto normal ("Centinela de Plasma"). Sin eso, todo va en MAYÚSCULAS como antes.
 function textoDibujado(txt, tam = "g", esc = 1, minusculas = false) {
+  // Todas las medidas van en "píxeles del dibujo" multiplicados por --e. Así, cuando el texto ya
+  // está en pantalla, afinarPixeles() pone --e para que cada píxel del dibujo ocupe un número
+  // ENTERO de píxeles de la pantalla (si no, unos píxeles salen más anchos que otros y se ve roto).
   const M = FUENTE_DIBUJADA[tam],
     [AW, AH] = FUENTE_DIBUJADA.tam[tam];
   const conMin = minusculas && tam === "c" && fuenteLista.p,
@@ -7692,19 +7790,20 @@ function textoDibujado(txt, tam = "g", esc = 1, minusculas = false) {
     // si tus letras no cargaron, texto común (así nunca queda vacío)
     return `<span class="txt-comun" style="font-size:${Math.round(M.A[2] * esc * 0.8)}px">${String(txt).replace(/[<>&]/g, "")}</span>`;
   const atlas = rutaArte(tam === "g" ? ARTE_PANTALLAS.letras_grandes : ARTE_PANTALLAS.letras_chicas);
-  const glifo = c => {
-    const m = M[c];
-    return `<span class="glifo" style="width:${m[1] * esc}px;height:${m[2] * esc}px;margin-bottom:${m[3] * esc}px;background-image:url('${atlas}');background-position:${-m[0] * esc}px 0;background-size:${AW * esc}px ${AH * esc}px"></span>`;
+  const px = (n, v = "--e") => `calc(var(${v}) * ${n}px)`;
+  const caja = (m, url, W, H, v = "--e") =>
+    `<span class="glifo" style="width:${px(m[1], v)};height:${px(m[2], v)};margin-bottom:${px(m[3], v)};background-image:url('${url}');background-position:${px(-m[0], v)} 0;background-size:${px(W, v)} ${px(H, v)}"></span>`;
+  const glifo = c => caja(M[c], atlas, AW, AH);
+  const glifoP = c => caja(MP[c], atlasP, PW_, PH_);
+  // letra con tilde: la tilde centrada en píxeles enteros del dibujo
+  const conTilde = (anchoBase, htmlBase) => {
+    const t = M["´"],
+      izq = Math.round((anchoBase - t[1]) / 2);
+    return `<span class="glifo-tilde">${htmlBase}<span class="tilde" style="left:${px(izq)};top:${px(-(t[2] + 1))}">${glifo("´")}</span></span>`;
   };
-  const glifoP = c => {
-    const m = MP[c];
-    return `<span class="glifo" style="width:${m[1] * esc}px;height:${m[2] * esc}px;margin-bottom:${m[3] * esc}px;background-image:url('${atlasP}');background-position:${-m[0] * esc}px 0;background-size:${PW_ * esc}px ${PH_ * esc}px"></span>`;
-  };
-  const sep = Math.max(1, Math.round(esc)),
-    esp = (tam === "g" ? 8 : 5) * esc;
-  let h = `<span class="txt-dib" style="column-gap:${esp}px;row-gap:${4 * esc}px">`;
+  let h = `<span class="txt-dib" data-e="${esc}" style="--e:${esc};--e2:${esc * 1.35};column-gap:${px(tam === "g" ? 8 : 5)};row-gap:${px(4)}">`;
   for (const palabra of (conMin ? String(txt) : String(txt).toUpperCase()).split(/\s+/).filter(Boolean)) {
-    h += `<span class="txt-palabra" style="gap:${sep}px">`;
+    h += `<span class="txt-palabra" style="gap:${px(1)}">`;
     for (const ch of palabra) {
       if (conMin && MP[ch] && !/[0-9]/.test(ch)) {
         h += glifoP(ch);
@@ -7712,7 +7811,7 @@ function textoDibujado(txt, tam = "g", esc = 1, minusculas = false) {
       } // los números van con las letras chicas (altura de mayúscula)
       const baseMin = conMin && { "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ü": "u" }[ch];
       if (baseMin) {
-        h += `<span class="glifo-tilde">${glifoP(baseMin)}<span class="tilde" style="top:${-(M["´"][2] + 1) * esc}px">${glifo("´")}</span></span>`;
+        h += conTilde(MP[baseMin][1], glifoP(baseMin));
         continue;
       }
       if (conMin && ch === "ñ") {
@@ -7722,19 +7821,13 @@ function textoDibujado(txt, tam = "g", esc = 1, minusculas = false) {
       const base = { "Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U", "Ü": "U" }[ch];
       if (M[ch]) h += glifo(ch);
       else if (conMin && M[ch.toUpperCase()]) h += glifo(ch.toUpperCase());
-      else if (base)
-        h += `<span class="glifo-tilde">${glifo(base)}<span class="tilde" style="top:${-(M["´"][2] + 1) * esc}px">${glifo("´")}</span></span>`;
+      else if (base) h += conTilde(M[base][1], glifo(base));
       else if (tam === "g" && FUENTE_DIBUJADA.c[ch] && fuenteLista.c) {
-        // las grandes no tienen números: se usan los de las chicas, más grandes
-        const m = FUENTE_DIBUJADA.c[ch],
-          [CW, CH] = FUENTE_DIBUJADA.tam.c,
-          e2 = esc * 1.35,
-          ac = rutaArte(ARTE_PANTALLAS.letras_chicas);
-        h += `<span class="glifo" style="width:${m[1] * e2}px;height:${m[2] * e2}px;margin-bottom:${m[3] * e2}px;background-image:url('${ac}');background-position:${-m[0] * e2}px 0;background-size:${CW * e2}px ${CH * e2}px"></span>`;
+        // las grandes no tienen números: se usan los de las chicas, más grandes (con su propia escala --e2)
+        h += caja(FUENTE_DIBUJADA.c[ch], rutaArte(ARTE_PANTALLAS.letras_chicas), ...FUENTE_DIBUJADA.tam.c, "--e2");
       } else if (MP[ch] && fuenteLista.p)
         h += glifoP(ch); // / ( ) y números en las pequeñas
-      else
-        h += `<span class="glifo-texto" style="font-size:${M.A[2] * esc * 0.95}px;-webkit-text-stroke:${Math.max(1, esc * 1.4)}px #000">${ch.replace(/[<>&]/g, "")}</span>`;
+      else h += `<span class="glifo-texto" style="font-size:${px(14.2857)}">${ch.replace(/[<>&]/g, "")}</span>`;
     }
     h += "</span>";
   }
@@ -11968,7 +12061,22 @@ applyStaticButtonIcons();
         // agrandar hasta llenar la caja (alto) sin pasarse de ancho
         const bw = el.clientWidth,
           bh = el.clientHeight,
-          esc = Math.max(0.5, Math.min((bh * 0.9) / cv.height, (bw * 0.96) / cv.width));
+          justo = Math.max(0.5, Math.min((bh * 0.9) / cv.height, (bw * 0.96) / cv.width));
+        // escala ENTERA (1, 2, 3…): con 1,74 unos píxeles de la letra salían más anchos que otros.
+        // Se redondea hacia arriba si casi llega (y entra a lo ancho); si no, hacia abajo.
+        // escala PAREJA: 2, 3… si entra; si no, 1,5 justo (un píxel sí y uno no, en patrón regular);
+        // si tampoco, 1. Con escalas como 1,52 o 1,74 los píxeles gruesos caían al azar y se veía roto.
+        let esc = justo >= 2 ? Math.floor(justo) : justo >= 1.5 ? 1.5 : justo >= 1 ? 1 : justo;
+        if (esc === 1.5 && (cv.width % 2 || cv.height % 2)) {
+          const t2 = document.createElement("canvas");
+          t2.width = cv.width + (cv.width % 2);
+          t2.height = cv.height + (cv.height % 2);
+          t2.getContext("2d").drawImage(cv, 0, cv.height % 2);
+          cv.width = t2.width;
+          cv.height = t2.height;
+          g.imageSmoothingEnabled = false;
+          g.drawImage(t2, 0, 0);
+        }
         cv.style.width = Math.round(cv.width * esc) + "px";
         cv.style.height = Math.round(cv.height * esc) + "px";
       }
