@@ -33,3 +33,11 @@ IMPORTANTE PARA PUBLICARLO EN INTERNET (Netlify u otro servidor):
     exacto (pendientes por ahora: cursor.png, retrato-sheet.png, tema1.mp3,
     tema2.mp3, y otras casillas que estén vacías o de ejemplo).
   - El .zip no se sube al sitio: es solo para copiar el proyecto.
+
+MAPAS DE SUPERVIVENCIA
+  Los tres mapas (El Tridente, El Asedio y El Cráter) están en arte/
+  como mapa_supervivencia_1.png, _4.png y _3.png. Los dibuja el programa
+  herramientas/crear_mapa_supervivencia.py (Python con numpy, Pillow y scipy),
+  que también calcula por dónde se puede caminar. Si cambias la forma de un
+  mapa ahí, copia la lista "caminable" que genera en MAPAS_SUPERVIVENCIA,
+  dentro de Aethelgard.html.
