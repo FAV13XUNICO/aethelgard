@@ -4634,6 +4634,16 @@ function escalaTextoDibujado(el) {
     el.style.setProperty("--e2", E2 / S);
   }
 }
+// ¿hay una partida en marcha (sin pausa ni menús)?
+function enPartidaCorriendo() {
+  return (
+    !!window.partidaEmpezada &&
+    typeof gameOver !== "undefined" &&
+    !gameOver &&
+    typeof juegoPausado === "function" &&
+    !juegoPausado()
+  );
+}
 function afinarPixeles() {
   if (!_textosAfinar.size) return;
   const dpr = window.devicePixelRatio || 1;
@@ -4683,13 +4693,17 @@ function afinarPixeles() {
   const pedir = () => {
     if (_pend) return;
     _pend = true;
-    setTimeout(() => {
-      _pend = false;
-      try {
-        ajustarLetras();
-        afinarPixeles();
-      } catch (e) {}
-    }, 250);
+    // (en plena partida el HUD cambia seguido: se espera un poco más para no medir todo a cada rato)
+    setTimeout(
+      () => {
+        _pend = false;
+        try {
+          ajustarLetras();
+          afinarPixeles();
+        } catch (e) {}
+      },
+      enPartidaCorriendo() ? (modoBajo ? 1200 : 600) : 250
+    );
   };
   const arrancar = () => {
     new MutationObserver(cambios => {
@@ -4715,7 +4729,10 @@ function afinarPixeles() {
     pedir();
   });
   // lo que se mueve sin cambiar el texto (carteles que siguen al mouse, paneles que se deslizan)
+  let vuelta = 0;
   setInterval(() => {
+    vuelta++;
+    if (enPartidaCorriendo() && vuelta % (modoBajo ? 4 : 2)) return; // en partida: cada 0,8 s (1,6 s en modo rendimiento)
     try {
       afinarPixeles();
     } catch (e) {}
@@ -9029,14 +9046,27 @@ const pings = []; // {x,y,tipo,t0}
 // Si el lugar está a la vista en la pantalla NO sale en el minimapa: en su lugar,
 // la unidad o estructura avisada (ref) muestra un circulito amarillo parpadeante.
 const AVISO_EN_VISTA_DURACION = 2.5; // segundos que parpadea el circulito
+// Ancho y alto de la vista del mapa, guardados: leer clientWidth en cada cuadro obliga al
+// navegador a recalcular toda la página si algo cambió (y el HUD cambia seguido).
+let _vistaW = 0,
+  _vistaH = 0;
+function tamVista() {
+  if (!_vistaW) {
+    _vistaW = mapWrapper.clientWidth || window.innerWidth || 1280;
+    _vistaH = mapWrapper.clientHeight || window.innerHeight || 720;
+  }
+}
+addEventListener("resize", () => {
+  _vistaW = 0;
+});
 function puntoEnPantalla(x, y) {
+  tamVista();
   const p = worldToIso(x, y),
     z = zoomLevel;
   const x0 = mapWrapper.scrollLeft / z,
     y0 = mapWrapper.scrollTop / z;
-  const x1 = (mapWrapper.scrollLeft + mapWrapper.clientWidth) / z;
-  const y1 =
-    (mapWrapper.scrollTop + mapWrapper.clientHeight - (typeof hudAltoPx === "number" ? hudAltoPx : 0)) / z; // lo que tapa el panel de abajo no cuenta como visto
+  const x1 = (mapWrapper.scrollLeft + _vistaW) / z;
+  const y1 = (mapWrapper.scrollTop + _vistaH - (typeof hudAltoPx === "number" ? hudAltoPx : 0)) / z; // lo que tapa el panel de abajo no cuenta como visto
   return p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1;
 }
 function pingMapa(x, y, tipo = "neutral", ref = null) {
@@ -9120,7 +9150,9 @@ function dibujarPings() {
    ████████████████████████████████████████████████████████████████████████ */
 // ═══════════════ LIENZO Y MUNDO ═══════════════
 const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+// alpha:false = el lienzo del mapa es opaco (siempre se pinta entero): el navegador lo combina
+// con el resto de la página y lo manda a la pantalla mucho más barato
+const ctx = canvas.getContext("2d", { alpha: false });
 const fogCanvas = document.getElementById("fog-canvas");
 const fogCtx = fogCanvas.getContext("2d");
 const minimapCanvas = document.getElementById("minimap");
@@ -10042,10 +10074,18 @@ fogPeq.width = FOG_W;
 fogPeq.height = FOG_H;
 const fogPeqCtx = fogPeq.getContext("2d");
 const fogDatos = fogPeqCtx.createImageData(FOG_W, FOG_H);
+let _fogCam = "";
 function drawFog() {
-  // los datos de la niebla se recalculan cada 4 cuadros; el dibujo, en cada cuadro (sigue a la cámara)
+  // los datos de la niebla se recalculan cada 4 cuadros (6 en modo rendimiento); el lienzo se
+  // vuelve a dibujar solo entonces o cuando se mueve la cámara (si no, queda como estaba)
   fogFrameCounter++;
-  if (fogFrameCounter % 4 === 0 || fogFrameCounter < 3) {
+  const datosNuevos = fogFrameCounter % (modoBajo ? 6 : 4) === 0 || fogFrameCounter < 3;
+  const noche = modoBajo ? Math.round(nocheFactor(gameTime) * 40) / 40 : 0;
+  const cam =
+    mapWrapper.scrollLeft + "|" + mapWrapper.scrollTop + "|" + zoomLevel + "|" + fogCanvas.width + "|" + noche + "|" + fogEnabled;
+  if (!datosNuevos && cam === _fogCam) return;
+  _fogCam = cam;
+  if (datosNuevos) {
     const d = fogDatos.data,
       n = FOG_W * FOG_H;
     for (let i = 0; i < n; i++) {
@@ -10054,7 +10094,16 @@ function drawFog() {
     } // sin explorar 95% · explorado 55% · a la vista 0%
     fogPeqCtx.putImageData(fogDatos, 0, 0);
   }
-  const fs = fogCanvas.width / (mapWrapper.clientWidth || window.innerWidth || 1280),
+  if (!fogEnabled) {
+    // niebla apagada (modo rendimiento, de noche): solo el velo azul
+    fogCtx.setTransform(1, 0, 0, 1, 0, 0);
+    fogCtx.clearRect(0, 0, fogCanvas.width, fogCanvas.height);
+    fogCtx.fillStyle = `rgba(10,22,70,${(noche * 0.42).toFixed(3)})`;
+    fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
+    return;
+  }
+  tamVista();
+  const fs = fogCanvas.width / _vistaW,
     F = zoomLevel * fs;
   // fuera del mundo todo queda tapado (como lo no explorado); dentro, la niebla de siempre
   fogCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -10072,6 +10121,12 @@ function drawFog() {
   fogCtx.clearRect(0, 0, FOG_W, FOG_H);
   fogCtx.imageSmoothingEnabled = true;
   fogCtx.drawImage(fogPeq, 0, 0);
+  if (noche > 0) {
+    // de noche, en modo rendimiento: un velo azul encima (más barato que teñir todo el mapa)
+    fogCtx.setTransform(1, 0, 0, 1, 0, 0);
+    fogCtx.fillStyle = `rgba(10,22,70,${(noche * 0.42).toFixed(3)})`;
+    fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
+  }
 }
 
 // ═══════════════ MAPA CAMINABLE (sale de mapa_aethelgard_1.png) ═══════════════
@@ -12329,10 +12384,62 @@ function sceneryFrame(entry) {
 const _clipDeTexto = {};
 // Dibuja el frame centrado en x=cx con `width` px de ancho (el alto respeta la
 // proporción de tu imagen). anchorY: 0.5 = centrado, 1 = cy es el borde de abajo.
-function drawAnimFrame(frame, cx, cy, width, anchorY) {
+// Cada cuadro de animación se re-escala UNA vez al tamaño exacto en píxeles de pantalla
+// (y espejado si hace falta) y se guarda; después en cada cuadro solo se copia, píxel a
+// píxel. Re-escalar la tira entera en cada cuadro era de lo más caro en equipos lentos.
+const _estFrames = new Map();
+let _idImgFrame = 0;
+function estampaFrame(frame, width, h) {
+  const E = Math.round(ESCALA_RES * 100) / 100,
+    img = frame.img;
+  if (!img._idf) img._idf = ++_idImgFrame;
+  const dw = Math.max(1, Math.round(width * E)),
+    dh = Math.max(1, Math.round(h * E));
+  const key = img._idf + "|" + frame.sx + "|" + frame.sy + "|" + frame.sw + "|" + frame.sh + "|" + dw + "|" + dh + "|" + (frame.flip ? 1 : 0);
+  let c = _estFrames.get(key);
+  if (c) {
+    if (c._usos++ > 30) {
+      // los que más se usan pasan al final (así no se tiran)
+      c._usos = 0;
+      _estFrames.delete(key);
+      _estFrames.set(key, c);
+    }
+    return c;
+  }
+  if (_estFrames.size > 1500) {
+    // (al hacer zoom se van creando de otros tamaños): se tiran los más viejos, no todos
+    let n = 400;
+    for (const k of _estFrames.keys()) {
+      _estFrames.delete(k);
+      if (--n <= 0) break;
+    }
+  }
+  c = document.createElement("canvas");
+  c.width = dw;
+  c.height = dh;
+  const g = c.getContext("2d");
+  suavizadoPara(g, dw / frame.sw);
+  if (frame.flip) {
+    g.translate(dw, 0);
+    g.scale(-1, 1);
+  }
+  g.drawImage(img, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, dw, dh);
+  c._usos = 0;
+  _estFrames.set(key, c);
+  return c;
+}
+// (girados o que cambian de tamaño en cada cuadro —proyectiles, impactos—: sinEstampa = true)
+function drawAnimFrame(frame, cx, cy, width, anchorY, sinEstampa) {
   cx += (frame.offX || 0) * (frame.flip ? -1 : 1);
   const h = (width * frame.sh) / frame.sw;
   const top = cy - h * (anchorY == null ? 0.5 : anchorY);
+  if (!sinEstampa && imgLista(frame.img)) {
+    const st = estampaFrame(frame, width, h),
+      E = Math.round(ESCALA_RES * 100) / 100;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(st, Math.round((cx - width / 2) * E) / E, Math.round(top * E) / E, st.width / E, st.height / E);
+    return;
+  }
   suavizadoPara(ctx, (width * ESCALA_RES) / frame.sw);
   if (frame.flip) {
     ctx.save();
@@ -12505,7 +12612,12 @@ applyStaticButtonIcons();
         cv.style.height = Math.round(cv.height * esc) + "px";
       }
     };
-    setInterval(pintarTextosBarra, 50); // rápido para que se vea rodar el contador (solo repinta si cambió)
+    // rápido para que se vea rodar el contador (solo repinta si cambió); en modo rendimiento, 7 veces por segundo
+    let vueltaTB = 0;
+    setInterval(() => {
+      if (modoBajo && vueltaTB++ % 3) return;
+      pintarTextosBarra();
+    }, 50);
     const capaTx = document.createElement("div");
     capaTx.id = "tb-textos";
     document.body.appendChild(capaTx);
@@ -21982,7 +22094,7 @@ function dibujarImpactosPNG() {
     ctx.globalAlpha = 1 - t * t;
     ctx.translate(sp.x, sp.y - 14);
     ctx.rotate(m.ang);
-    drawAnimFrame({ ...fr, offX: 0 }, 0, 0, (fr.drawW || m.e.drawW || 24) * (1 + t * 0.3), 0.5);
+    drawAnimFrame({ ...fr, offX: 0 }, 0, 0, (fr.drawW || m.e.drawW || 24) * (1 + t * 0.3), 0.5, true);
     ctx.restore();
   }
 }
@@ -22006,7 +22118,7 @@ function dibujarProyectilPNG(p, sp) {
   ctx.translate(sp.x, sp.y - alto);
   if (typeof e === "object" && e.girar)
     ctx.rotate(ang + ({ derecha: -Math.PI / 2, izquierda: Math.PI / 2 }[e.apunta] || 0));
-  drawAnimFrame({ ...fr, offX: 0 }, 0, 0, w, 0.5);
+  drawAnimFrame({ ...fr, offX: 0 }, 0, 0, w, 0.5, true);
   ctx.restore();
   return true;
 }
@@ -22128,8 +22240,10 @@ function dibujarAndamio(str, p) {
 // Si una unidad queda detrás de un edificio, se dibuja su contorno encima (solo sobre el
 // edificio): azul las tuyas, rojo las enemigas, amarillo las neutrales.
 const CONTORNO_TAPADAS = { jugador: "#3aa8ff", enemigo: "#ff4a4a", neutral: "#ffcc33", grosor: 2 };
+// (cada contorno se arma UNA vez por cuadro de animación, tamaño y color, y se guarda)
 const _cvSil = document.createElement("canvas"),
-  _cvCont = document.createElement("canvas");
+  _contornosHechos = new Map();
+let _idImgContorno = 0;
 function dibujarSiluetasOcultas() {
   if (!tapadores.length) return; // edificios (de todos los bandos), minas y la tienda
   const grupos = [
@@ -22167,6 +22281,10 @@ function contornoUnidad(d, color, caja) {
     dh = Math.max(1, Math.round(h * T.d)),
     G = CONTORNO_TAPADAS.grosor,
     P = G + 1;
+  if (!fr.img._idc) fr.img._idc = ++_idImgContorno;
+  const clave = fr.img._idc + "|" + fr.sx + "|" + fr.sy + "|" + dw + "|" + dh + "|" + (fr.flip ? 1 : 0) + "|" + color;
+  let listo = _contornosHechos.get(clave);
+  if (!listo) {
   _cvSil.width = dw + P * 2;
   _cvSil.height = dh + P * 2;
   const g = _cvSil.getContext("2d");
@@ -22182,9 +22300,10 @@ function contornoUnidad(d, color, caja) {
   g.fillStyle = color;
   g.fillRect(0, 0, _cvSil.width, _cvSil.height);
   g.globalCompositeOperation = "source-over";
-  _cvCont.width = _cvSil.width;
-  _cvCont.height = _cvSil.height;
-  const o = _cvCont.getContext("2d");
+  listo = document.createElement("canvas");
+  listo.width = _cvSil.width;
+  listo.height = _cvSil.height;
+  const o = listo.getContext("2d");
   for (const [ox, oy] of [
     [-G, 0],
     [G, 0],
@@ -22197,30 +22316,55 @@ function contornoUnidad(d, color, caja) {
   o.globalCompositeOperation = "source-over";
   o.globalAlpha = 0.22;
   o.drawImage(_cvSil, 0, 0); // el cuerpo, apenas
+  if (_contornosHechos.size > 160) _contornosHechos.clear();
+  _contornosHechos.set(clave, listo);
+  }
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.beginPath();
   ctx.rect(T.a * caja.x0 + T.e, T.d * caja.y0 + T.f, (caja.x1 - caja.x0) * T.a, (caja.y1 - caja.y0) * T.d);
   ctx.clip(); // solo sobre el edificio
-  ctx.drawImage(_cvCont, Math.round(dx) - P, Math.round(dy) - P);
+  ctx.drawImage(listo, Math.round(dx) - P, Math.round(dy) - P);
   ctx.restore();
 }
 // ── SOMBRAS ── dibujos de sombra (negro sobre transparente; el juego les pone la transparencia)
 // chica: debajo de cada unidad · grande: debajo de los edificios y de las unidades grandes (sombra:"grande")
 const SOMBRAS = { chica: "sombra_chica.png", grande: "sombra_grande.png", opacidad: 0.3 };
-function dibujarSombra(cx, cy, w, h, tipo) {
+// (antes cada sombra re-escalaba el PNG y cambiaba la transparencia en cada cuadro: ahora cada
+// tamaño se prepara UNA vez, ya transparente y al tamaño en píxeles, y después solo se copia)
+const _estSombras = new Map();
+function estampaSombra(tipo, w, h) {
+  const E = Math.round(ctx.getTransform().a * 100) / 100,
+    key = tipo + "|" + Math.round(w) + "|" + Math.round(h) + "|" + E;
+  let c = _estSombras.get(key);
+  if (c) return c;
   const img = getAnimImg(SOMBRAS[tipo] || SOMBRAS.chica);
-  ctx.save();
-  if (imgLista(img)) {
-    ctx.globalAlpha *= SOMBRAS.opacidad;
-    ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
-  } else {
-    ctx.fillStyle = "rgba(0,0,0," + SOMBRAS.opacidad + ")";
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
-    ctx.fill();
+  if (!imgLista(img)) return null;
+  if (_estSombras.size > 120) _estSombras.clear(); // (al hacer zoom se van creando de otros tamaños)
+  c = document.createElement("canvas");
+  c.width = Math.max(1, Math.ceil(w * E));
+  c.height = Math.max(1, Math.ceil(h * E));
+  const g = c.getContext("2d");
+  g.globalAlpha = SOMBRAS.opacidad;
+  g.drawImage(img, 0, 0, c.width, c.height);
+  _estSombras.set(key, c);
+  return c;
+}
+function dibujarSombra(cx, cy, w, h, tipo) {
+  const st = estampaSombra(tipo, w, h);
+  if (st) {
+    const E = Math.round(ctx.getTransform().a * 100) / 100;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(st, Math.round((cx - w / 2) * E) / E, Math.round((cy - h / 2) * E) / E, st.width / E, st.height / E);
+    return;
   }
-  ctx.restore();
+  const a = ctx.globalAlpha;
+  ctx.globalAlpha = a * SOMBRAS.opacidad;
+  ctx.fillStyle = "#000";
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = a;
 }
 // el rombo de la huella de un edificio (en pantalla)
 function rumboHuella(c, p, size, m = 0) {
@@ -23083,7 +23227,8 @@ function draw() {
   // de noche todo se tiñe de azul oscuro (multiplicar: los colores se oscurecen sin lavarse)
   {
     const nf = nocheFactor(gameTime);
-    if (nf > 0.001) {
+    if (nf > 0.001 && !modoBajo) {
+      // (en modo rendimiento el tinte va en la capa de la niebla, que se repinta poco: ver drawFog)
       const v = vistaIso;
       ctx.save();
       ctx.globalCompositeOperation = "multiply";
@@ -23220,7 +23365,7 @@ function draw() {
   }
 
   if (TUTORIAL.activo || _tutUIclave) tutDibujarSenales();
-  if (fogEnabled) {
+  if (fogEnabled || (modoBajo && nocheFactor(gameTime) > 0.001)) {
     drawFog();
     fogBorrada = false;
   } else if (!fogBorrada) {
@@ -23231,6 +23376,11 @@ function draw() {
 
   // minimap — la capa estática (fondo + rombo + árboles + minas + aro dorado)
   // ya está lista; acá solo se pega y se dibuja encima lo que se mueve.
+  _mmCuadro++;
+  if (_mmCuadro % 3 === 0) dibujarMinimapa(); // (20 veces por segundo; 10 en modo rendimiento, que dibuja a 30)
+}
+let _mmCuadro = 0;
+function dibujarMinimapa() {
   mmCtx.clearRect(0, 0, MM_W, MM_H);
   mmCtx.drawImage(mmStatic, 0, 0);
   mmCtx.save();
