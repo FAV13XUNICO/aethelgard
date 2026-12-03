@@ -6915,12 +6915,18 @@ function lanzarOleada() {
     if (base && en._oleada === oleadaNum)
       setUnitDestination(en, base.x + base.size / 2, base.y + base.size / 2);
   triggerAlert(
-    `🌊 ¡OLEADA ${oleadaNum}! ${lista.length} tropas${oleadaNum % 5 === 0 ? " y el General Voss" : ""} llegan desde ${[...new Set(oleadaPuntos.map(p => p.nombre))].join(" y ")}`,
+    `🌊 ¡OLEADA ${oleadaNum}! ${lista.length} tropas${oleadaNum % 5 === 0 ? " y el General Voss" : ""} llegan desde ${desdeDonde(oleadaPuntos)}`,
     "#ff4444",
     360
   );
   playChord([196, 233, 294], 0.5);
   if (oleadaNum > 10) desbloquearLogro("superviviente");
+}
+// "el norte y el este" · "el norte, el este y el sur" · con más: "5 direcciones a la vez"
+function desdeDonde(puntos) {
+  const n = [...new Set(puntos.map(p => p.nombre))];
+  if (n.length > 3) return `${n.length} direcciones a la vez`;
+  return n.length > 1 ? n.slice(0, -1).join(", ") + " y " + n[n.length - 1] : n[0];
 }
 // cada frame (en vez de la IA normal)
 function procesarSupervivencia() {
@@ -6928,12 +6934,16 @@ function procesarSupervivencia() {
   const falta = proximaOleada - gameTime;
   if (!oleadaAvisada && falta <= OLEADA_AVISO) {
     oleadaAvisada = true;
-    const nPuntos = oleadaNum >= 4 ? 2 : 1,
+    const nPuntos = mapaSupervivencia().masLlegadas
+        ? Math.min(PUNTOS_OLEADA.length, 2 + Math.floor(oleadaNum / 2)) // 2, 3, 4… hasta las 8 direcciones
+        : oleadaNum >= 4
+          ? 2
+          : 1,
       mezcla = [...PUNTOS_OLEADA].sort(() => Math.random() - 0.5);
     oleadaPuntos = mezcla.slice(0, nPuntos);
     for (const p of oleadaPuntos) pingMapa(p.x, p.y, "ataque");
     triggerAlert(
-      `⚠️ La oleada ${oleadaNum + 1} llega en ${OLEADA_AVISO} s desde ${oleadaPuntos.map(p => p.nombre).join(" y ")}`,
+      `⚠️ La oleada ${oleadaNum + 1} llega en ${OLEADA_AVISO} s desde ${desdeDonde(oleadaPuntos)}`,
       "#ff8844",
       300
     );
@@ -10047,24 +10057,43 @@ const MAPAS_SUPERVIVENCIA = {
     ],
     tienda: { x: 2200, y: 2420 }
   },
-  // un solo cañón en zigzag: las del este lo recorren entero, las del norte y el sur entran a mitad
-  serpiente: {
-    nombre: "La Serpiente",
-    corto: "Serpiente",
-    desc: "Un solo cañón en zigzag hasta tu base. Las oleadas del norte y del sur se meten a mitad de camino.",
-    arte: "mapa_supervivencia_2.png",
-    caminable: "28u,9,4j,a,1k,e,4e,f,1f,i,4a,j,1b,m,46,n,18,o,44,q,15,r,41,s,13,t,3z,u,11,u,3y,w,z,w,3x,w,y,y,28,6,1h,y,x,y,25,d,1c,z,w,10,22,g,1b,10,v,10,21,j,18,11,u,11,20,l,17,12,t,11,1z,n,v,5,6,12,t,12,1x,o,c,1w,t,12,1x,2w,t,12,1w,2y,s,12,1w,2y,s,12,1w,2y,s,12,1v,2z,s,12,1v,2z,s,11,1w,2z,t,10,1w,2z,t,10,1w,2z,t,10,1w,2y,v,y,1y,1u,1,12,v,y,1y,1l,b,11,w,w,1z,q,c,c,i,10,y,w,1z,o,18,z,y,x,1y,o,18,y,10,x,1y,m,1a,x,11,x,1y,l,1a,w,13,x,1y,l,1a,u,15,x,1y,k,1b,s,18,w,1y,k,1b,q,1b,e,2,f,20,h,1c,n,1h,6,7,f,23,d,1e,k,1v,f,23,e,1f,g,1y,f,23,d,1i,a,22,f,22,e,3u,f,23,c,3v,f,22,d,3v,f,21,d,3w,e,6,9,1n,c,3x,f,1,f,1k,d,3x,w,1j,c,3y,w,1i,d,3y,w,1i,c,3z,w,1h,d,3z,w,1h,c,40,w,1g,d,3z,x,1g,d,3z,w,1g,d,3y,y,1g,d,3x,y,1g,d,3w,10,1g,d,3v,10,1f,e,3v,10,1g,e,3t,12,1f,e,3t,12,1g,e,3s,12,1g,e,3s,12,1h,e,3r,12,1h,e,3r,12,1i,e,3q,12,1i,e,3q,12,1j,d,3q,15,1g,e,3p,16,1g,e,3p,17,1e,e,3p,19,1d,e,3p,1a,1b,e,3p,1c,1a,e,3p,1d,18,e,3q,1e,16,f,3p,1g,15,e,3q,1g,14,f,3q,1h,13,e,3s,1h,11,f,3s,r,1,q,10,e,3u,p,3,q,y,f,3w,n,3,s,w,e,44,g,4,s,u,f,44,f,6,s,s,f,44,g,7,s,r,e,45,f,9,r,q,f,44,g,a,r,p,e,45,f,c,r,n,f,44,f,e,r,m,e,45,f,f,r,k,f,44,f,h,r,j,e,45,f,i,r,h,f,44,f,j,s,g,e,45,f,k,s,1,1,d,e,45,e,n,t,b,e,45,f,o,t,a,d,46,e,q,t,8,e,45,f,r,s,8,d,46,e,t,s,6,e,45,f,u,r,6,e,45,f,v,r,4,e,2h,9,1g,e,w,s,3,e,2e,e,1d,f,x,s,1,e,2c,h,1d,e,z,q,2,i,25,k,1c,f,10,p,1,k,22,m,1c,e,11,1b,1z,o,1b,f,11,1b,1y,p,1b,e,13,1a,1w,q,1b,f,14,19,1v,r,1b,f,15,18,1t,s,1b,f,17,16,1t,s,1c,f,18,15,1s,t,1b,f,1a,13,1s,t,1c,f,1a,13,1r,t,1c,f,1c,11,1r,t,1d,e,1g,x,1r,t,1d,f,1g,w,1r,v,1c,e,1i,u,1r,x,1a,f,1h,u,1r,z,19,e,1h,u,1r,11,18,e,1g,u,1s,11,18,e,1f,t,1t,13,17,d,1g,s,1u,13,16,e,1f,s,1v,14,15,e,1e,r,1w,16,13,e,1f,q,1x,16,13,e,1f,o,20,16,12,d,1g,m,23,16,10,e,1g,l,25,e,2,q,z,d,1h,j,26,f,2,r,x,e,1h,j,25,e,5,r,w,d,1j,h,26,d,7,r,u,e,1k,g,25,d,9,r,t,d,1n,d,25,e,a,r,r,e,1m,d,25,e,c,r,q,d,1n,d,24,e,e,q,p,e,1m,d,25,d,g,q,o,d,1n,d,24,d,i,q,n,d,1m,d,24,d,j,q,m,d,1m,d,24,d,l,q,l,d,1m,d,23,d,n,q,j,e,1l,d,23,e,n,r,i,d,1m,c,23,e,p,r,h,d,1l,d,22,e,q,s,f,d,1l,d,22,e,s,s,e,d,1l,c,22,e,u,s,c,d,1l,d,22,e,v,s,b,d,1k,d,22,e,x,r,a,d,1l,c,22,e,z,r,9,d,1k,d,21,f,10,r,7,d,1l,c,21,f,12,q,7,d,1k,c,21,f,13,r,5,d,1k,d,20,f,15,r,4,d,1k,c,21,i,12,s,2,d,1k,c,21,m,10,s,1,d,1j,d,20,p,y,r,1,d,1k,c,1y,s,z,1b,1c,d,1v,w,z,1c,19,d,1u,y,10,1b,18,e,1s,11,10,1b,16,e,1q,14,11,1a,16,d,1p,16,12,19,15,e,1n,18,12,19,14,e,1m,1a,13,17,15,e,1l,1b,14,16,14,e,1k,1d,15,14,14,e,1j,1e,18,11,15,e,1h,1g,18,11,14,e,1h,1h,19,z,14,f,1f,1i,1b,x,15,e,1f,1j,1b,w,15,e,1e,1k,1b,w,15,f,1d,1k,1b,w,16,e,1c,1m,1a,w,16,e,1c,1m,1a,w,17,d,1c,1m,1a,w,17,i,16,1n,1a,w,18,l,12,1o,19,w,18,n,10,1o,1a,u,1a,o,y,1o,1a,u,1a,p,x,1o,1b,s,1a,r,w,1o,1c,r,19,t,v,1o,1c,q,19,v,u,1o,1d,o,19,x,t,1o,1e,m,19,y,t,1o,1g,i,1b,z,s,1n,1j,e,1c,10,t,1m,1l,a,1e,11,s,1m,38,12,s,1m,38,12,s,1m,38,13,s,1l,37,14,s,1k,38,14,s,1k,38,14,t,1j,38,14,t,1j,38,14,u,1h,39,14,u,1h,39,14,v,1f,3a,14,v,1f,3a,13,x,1d,3c,12,x,1c,3d,12,y,1a,3e,11,10,18,3g,10,11,16,3h,z,13,14,3j,y,14,11,3m,w,17,y,3n,w,18,v,3q,u,1b,s,3t,r,1e,o,3w,p,1i,j,40,m,1m,d,45,j,67,f,6c,9,28q",
+  // tu base en el centro y ocho bases alrededor unidas en anillo: las oleadas llegan por todos lados
+  asedio: {
+    nombre: "El Asedio",
+    corto: "Asedio",
+    desc: "Tu base queda en el centro, rodeada por ocho bases para expandirte. Las oleadas llegan por las ocho direcciones, y cada vez por más lados a la vez.",
+    arte: "mapa_supervivencia_4.png",
+    caminable: "kd,a,5e,a,n,f,5a,e,j,j,56,i,g,l,54,k,e,n,52,m,c,p,2e,a,2c,o,a,q,2b,f,2a,p,9,r,29,i,27,q,8,s,28,k,25,s,7,s,27,m,24,s,7,t,25,n,24,t,5,u,24,p,23,t,5,u,23,r,21,u,5,u,22,s,21,u,5,u,22,s,21,u,6,t,22,t,20,u,6,t,21,u,21,t,6,t,21,u,21,t,6,t,21,u,21,t,7,s,21,u,21,t,7,s,21,u,22,r,9,s,20,u,21,s,9,t,1z,t,21,s,b,t,1y,t,20,t,c,t,1x,t,1z,t,e,t,1x,r,1z,t,g,t,1w,r,1y,t,i,t,1w,p,1y,t,l,s,1v,p,1x,f,1,c,q,4,5,h,1v,n,1x,g,4,6,13,h,1v,l,1x,g,1f,g,1w,j,1w,h,1i,f,1x,f,1x,h,1k,f,1y,c,1x,h,1m,f,1x,c,1w,h,1o,f,1w,c,1v,h,1q,f,1v,c,1u,h,1s,f,1u,c,1t,h,1u,f,1t,c,1s,h,1x,e,1s,c,1r,h,1z,e,1r,c,1q,h,21,e,1q,c,1p,h,23,e,1p,c,1o,h,25,e,1o,c,1n,h,27,e,1n,d,1l,h,28,f,1k,h,1i,h,2a,f,1i,j,1g,h,2c,f,1f,m,1e,h,2e,f,1d,o,1c,h,2g,f,1b,q,1a,h,2i,f,1a,r,18,h,2k,f,18,s,17,h,2m,g,15,u,15,h,2o,g,14,u,14,h,2q,g,12,w,13,g,2s,g,11,w,12,g,2u,g,10,w,11,g,2w,g,z,w,10,g,2y,g,y,w,z,g,30,g,x,x,x,g,31,h,3,9,k,x,j,9,4,g,33,v,f,z,g,v,35,v,c,15,b,v,37,w,8,19,7,w,39,w,5,1d,4,w,3b,w,2,1g,2,w,3d,3a,3f,38,3h,36,3j,34,3k,1w,2,16,3k,14,4,n,5,14,3j,12,8,l,8,13,3i,z,d,i,c,10,3i,x,g,f,i,w,3i,x,h,e,h,x,3i,x,h,e,h,x,3i,x,h,e,h,x,3i,x,h,e,i,w,3i,w,i,e,i,w,3i,w,i,e,i,w,3j,v,i,e,i,v,3k,u,j,e,j,u,3k,v,i,e,i,v,3l,v,h,e,h,v,3n,v,g,e,g,v,3o,w,f,e,f,w,3p,w,e,e,e,w,3r,w,b,i,b,w,3s,x,7,o,7,x,3s,y,5,r,4,y,3s,y,3,1v,3s,g,2,1w,4,f,3q,b,9,1u,9,b,3q,a,b,1s,b,a,3p,a,d,1q,c,b,3o,a,e,1o,e,a,3o,9,h,1l,f,b,3m,a,i,1j,h,a,3l,a,k,1h,i,b,3g,e,l,1f,k,a,2,2,38,i,k,1g,k,i,24,7,r,j,k,1i,j,k,s,7,10,c,o,l,j,1i,k,l,n,d,v,g,l,l,j,1j,k,m,k,h,s,j,h,o,i,1k,i,o,i,j,q,l,g,p,g,1l,h,p,h,l,o,n,e,q,g,1m,f,r,f,n,m,o,d,s,f,1m,e,t,e,o,k,q,b,u,e,1m,e,t,d,q,j,r,a,u,c,1o,d,v,c,r,h,54,b,s,h,67,g,69,f,69,f,69,f,69,f,69,f,69,f,69,f,68,g,68,g,s,b,2u,8,23,h,r,b,x,b,1m,d,v,b,r,i,q,d,u,d,1m,e,t,c,q,k,o,f,s,f,1l,e,t,d,p,k,n,g,s,f,1k,g,r,e,o,m,m,h,q,g,1k,h,p,g,m,o,j,k,o,i,1j,i,n,i,k,q,h,m,m,j,1i,k,l,l,g,t,e,p,m,j,1h,k,j,o,e,x,9,t,k,j,1g,l,i,s,8,24,j,j,1f,k,g,3b,f,j,1e,l,9,3l,c,h,1h,j,a,3l,c,g,1j,i,9,3m,d,e,1l,g,a,3n,c,d,1o,e,a,3n,c,c,1q,c,a,3p,c,a,1s,b,a,3p,c,9,1u,9,b,3q,f,4,1w,2,h,3q,1w,2,z,3s,z,3,r,5,y,3s,y,6,n,8,w,3u,w,9,j,b,w,3s,w,e,c,f,w,3q,w,f,c,g,w,3o,w,g,c,h,w,3m,w,h,c,h,w,3m,v,i,c,i,w,3k,v,j,c,j,v,3k,v,j,c,j,v,3j,x,i,c,j,w,3i,x,i,c,i,x,3i,x,i,c,i,x,3i,x,i,c,i,x,3i,x,j,b,i,x,3i,x,j,b,i,x,3i,x,i,d,h,x,3i,10,d,h,b,11,3i,13,8,k,8,13,3j,14,5,n,3,15,3k,16,2,1w,3k,34,3j,36,3i,37,3g,39,3e,v,2,1g,2,w,3c,v,4,1e,4,v,3b,v,7,1a,7,v,39,u,b,16,b,t,38,t,g,10,g,s,36,g,2,a,j,y,j,a,2,f,34,g,w,y,w,f,32,g,x,y,x,f,30,g,y,y,y,f,2x,h,10,w,11,e,2v,h,11,w,12,e,2t,h,12,w,13,e,2r,h,14,v,14,f,2o,h,15,u,16,f,2m,h,17,t,18,e,2k,h,18,s,1a,e,2i,h,1a,q,1c,e,2g,h,1c,o,1e,f,2d,h,1e,m,1g,f,2b,i,1f,k,1h,g,29,i,1h,i,1j,g,27,i,1k,e,1m,g,25,i,1m,c,1o,g,24,g,1o,c,1p,g,21,h,1p,c,1q,g,1z,h,1q,c,1q,h,1x,h,1r,c,1r,h,1v,h,1s,c,1s,h,1t,h,1t,c,1t,h,1r,h,1u,b,1v,h,1p,h,1v,b,1w,h,1n,h,1w,b,1y,g,1l,h,1x,b,1z,f,1k,h,1w,f,1y,f,1i,h,1w,i,1x,f,1g,h,1w,k,1x,f,1e,h,1w,m,1x,f,6,3,u,q,1w,o,1w,g,1,b,n,s,1w,q,1w,t,j,t,1x,q,1x,u,f,u,1y,r,1y,t,d,u,1y,s,1z,t,b,u,1z,t,1z,s,b,t,20,t,20,s,9,t,21,t,21,s,7,s,22,u,22,r,7,s,22,v,20,s,7,t,21,v,20,t,5,u,22,u,20,t,5,u,22,t,20,u,5,u,22,t,20,u,5,u,22,t,20,u,5,u,23,r,21,u,5,u,23,r,21,u,6,t,23,q,23,t,6,t,24,o,24,t,6,s,26,m,25,t,7,r,27,k,27,r,8,r,28,i,28,r,9,p,2a,f,2b,p,b,n,2d,b,2e,o,c,m,53,m,e,k,55,k,g,h,58,i,i,f,5a,g,l,b,5e,c,s,1,5m,6,dq",
+    base: { x: 2340, y: 2340 }, // (esquina del Núcleo Central: queda en el centro del mapa)
+    masLlegadas: true,
     minas: [
-      { x: 620, y: 4220, size: 45, label: "Mina del Jugador" },
-      { x: 560, y: 2480, size: 45, label: "Mina de la Primera Curva" },
-      { x: 2820, y: 3790, size: 45, label: "Mina de la Segunda Curva" },
-      { x: 1580, y: 1400, size: 62, label: "Yacimiento del Cruce" }
+      { x: 2274, y: 2705, size: 45, label: "Mina del Jugador" },
+      { x: 3550, y: 2565, size: 45, label: "Mina del Sureste" },
+      { x: 3097, y: 3330, size: 45, label: "Mina del Sur" },
+      { x: 2235, y: 3550, size: 45, label: "Mina del Suroeste" },
+      { x: 1470, y: 3097, size: 45, label: "Mina del Oeste" },
+      { x: 1250, y: 2235, size: 45, label: "Mina del Noroeste" },
+      { x: 1703, y: 1470, size: 45, label: "Mina del Norte" },
+      { x: 2565, y: 1250, size: 45, label: "Mina del Noreste" },
+      { x: 3330, y: 1703, size: 45, label: "Mina del Este" }
     ],
     campamentos: [
-      { x: 3600, y: 2600, count: 3, type: "jabali" },
-      { x: 2700, y: 700, count: 3, type: "lobo" }
+      { x: 3550, y: 2250, count: 3, type: "lobo" },
+      { x: 2550, y: 3550, count: 3, type: "jabali" },
+      { x: 1250, y: 2550, count: 3, type: "lobo" },
+      { x: 2250, y: 1250, count: 3, type: "jabali" }
     ],
-    tienda: { x: 2560, y: 3600 }
+    tienda: { x: 2486, y: 2055 },
+    puntosOleada: [
+      { x: 4350, y: 2400, nombre: "el sureste" },
+      { x: 4450, y: 4450, nombre: "el sur" },
+      { x: 2400, y: 4350, nombre: "el suroeste" },
+      { x: 350, y: 4450, nombre: "el oeste" },
+      { x: 450, y: 2400, nombre: "el noroeste" },
+      { x: 350, y: 350, nombre: "el norte" },
+      { x: 2400, y: 450, nombre: "el noreste" },
+      { x: 4450, y: 350, nombre: "el este" }
+    ]
   },
   // un cráter enorme y abierto con un pozo en el medio: se pelea a campo abierto
   crater: {
@@ -10109,8 +10138,30 @@ function cargarCaminable(lista) {
 // Cambia el mapa de la partida (se llama al empezar, antes de la pantalla de carga).
 // Rehace todo lo que se calcula a partir del mapa: rocas, minas, campamentos, la
 // grilla de caminos, el minimapa y el suelo.
+// Lleva tu Núcleo Central (con el héroe y los obreros del comienzo) a otro lugar del mapa
+function moverBaseJugador(x, y) {
+  const b = getPlayerBase();
+  if (!b) return;
+  const dx = x - b.x,
+    dy = y - b.y;
+  b.x += dx;
+  b.y += dy;
+  if (b.rallyX != null) {
+    b.rallyX += dx;
+    b.rallyY += dy;
+  }
+  for (const u of [hero, ...workers]) {
+    u.x += dx;
+    u.y += dy;
+    if (u.targetX != null) {
+      u.targetX += dx;
+      u.targetY += dy;
+    }
+  }
+}
 function usarMapa(m) {
   ARTE_ESCENARIO.mapa = m.arte;
+  if (m.base) moverBaseJugador(m.base.x, m.base.y);
   cargarCaminable(m.caminable);
   mines.length = 0;
   for (const mi of m.minas) mines.push({ ...mi });
