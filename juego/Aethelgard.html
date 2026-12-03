@@ -5806,7 +5806,8 @@ const CONSEJOS = [
   "Construye Generadores de Soporte Vital para poder tener más unidades.",
   "Haz clic en un objeto del héroe y luego en una unidad aliada para dárselo.",
   "Tab cambia qué unidad del grupo muestra sus habilidades abajo a la derecha.",
-  "En Supervivencia, cada 5 oleadas llega el General Voss en persona."
+  "En Supervivencia, cada 5 oleadas llega el General Voss en persona.",
+  "En Supervivencia, cada oleada que limpias te da cristal y metal: expándete a las mesetas con minas."
 ];
 // ── TEXTOS DE LA ENCICLOPEDIA ── (una frase de historia por unidad, edificio u objeto)
 const ENCICLOPEDIA_TEXTOS = {
@@ -6713,7 +6714,7 @@ function resumenPartida() {
   const el = document.getElementById("partida-resumen");
   if (el && PARTIDA.modo === "supervivencia") {
     const rec = leerGuardado("aethelgard_record", {})[selectedDifficulty] || 0;
-    el.textContent = `🌊 Supervivencia: no hay base enemiga. Cada ${OLEADA_INTERVALO / 60} minutos llega una oleada de la Coalición, cada vez más fuerte (cada 5 oleadas viene el General Voss). La primera llega al minuto ${(Math.max(60, OLEADA_INTERVALO + OPCIONES_PARTIDA.paz[PARTIDA.paz].extra) / 60).toFixed(1).replace(".0", "")}. Aguanta todo lo que puedas: si cae tu Núcleo Central, termina. Empiezas con ${r.oro} de cristal. Tu récord en esta dificultad: ${rec} oleada${rec === 1 ? "" : "s"}.`;
+    el.textContent = `🌊 Supervivencia: no hay base enemiga. Cada ${OLEADA_INTERVALO / 60} minutos llega una oleada de la Coalición, cada vez más fuerte (cada 5 oleadas viene el General Voss). La primera llega al minuto ${(Math.max(60, OLEADA_INTERVALO + OPCIONES_PARTIDA.paz[PARTIDA.paz].extra) / 60).toFixed(1).replace(".0", "")}. Se juega en su propio mapa: tres pasillos llegan a tu base desde el norte, el este y el sur. Cada oleada que limpias te da cristal y metal. Es infinito: aguanta todo lo que puedas, si cae tu Núcleo Central, termina. Empiezas con ${r.oro} de cristal. Tu récord en esta dificultad: ${rec} oleada${rec === 1 ? "" : "s"}.`;
     return;
   }
   if (el)
@@ -6754,13 +6755,41 @@ let MODO_SUPERVIVENCIA = false,
   proximaOleada = 0,
   oleadaAvisada = false,
   oleadaPuntos = [];
+// Premio al limpiar cada oleada: un poco de cristal y de metal (crece con el número)
+const oleadasPremiadas = new Set();
+const premioOleada = n => ({ cristal: 100 + 25 * n, metal: 40 + 12 * n });
+function revisarPremiosOleada() {
+  for (let n = 1; n <= oleadaNum; n++) {
+    if (oleadasPremiadas.has(n) || enemies.some(e => e._oleada === n && e.hp > 0)) continue;
+    oleadasPremiadas.add(n);
+    const p = premioOleada(n);
+    gold += p.cristal;
+    lumber += p.metal;
+    const b = getPlayerBase();
+    if (b)
+      floatingTexts.push(
+        fx({
+          x: b.x + b.size / 2,
+          y: b.y - 10,
+          text: `+${p.cristal} 🪙  +${p.metal} 🔩`,
+          life: 2.2,
+          vy: -0.8,
+          color: "#ffe066"
+        })
+      );
+    triggerAlert(`🏅 ¡Oleada ${n} superada! +${p.cristal} de cristal y +${p.metal} de metal`, "#ffe066", 784, "mejora");
+    playChord([523, 659, 784], 0.35);
+    updateTopUI();
+  }
+}
 function iniciarSupervivencia() {
   MODO_SUPERVIVENCIA = true;
   for (let i = structures.length - 1; i >= 0; i--)
     if (structures[i].team === "enemy") structures.splice(i, 1);
   aiWorkers.length = 0;
   enemies.length = 0;
-  collisionGridDirty = true;
+  usarMapa(MAPA_SUPERVIVENCIA);
+  oleadasPremiadas.clear();
   proximaOleada = Math.max(60, OLEADA_INTERVALO + OPCIONES_PARTIDA.paz[PARTIDA.paz].extra);
   oleadaNum = 0;
   oleadaAvisada = false;
@@ -6884,6 +6913,7 @@ function procesarSupervivencia() {
       }
       if (obj && md > 200) setUnitDestination(en, obj.x + obj.size / 2, obj.y + obj.size / 2);
     }
+  if (aiTimer % 30 === 0) revisarPremiosOleada();
   aiTimer++;
   // indicador arriba
   const el = document.getElementById("oleada-info");
@@ -6893,6 +6923,9 @@ function procesarSupervivencia() {
     el.innerHTML =
       `🌊 Oleada <b>${oleadaNum}</b>` +
       (vivos ? ` · quedan <b>${vivos}</b> enemigos` : "") +
+      (oleadaNum && !oleadasPremiadas.has(oleadaNum)
+        ? ` · premio: <b>${premioOleada(oleadaNum).cristal}</b> 🪙 <b>${premioOleada(oleadaNum).metal}</b> 🔩`
+        : "") +
       ` · próxima en <b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}</b>`;
   }
 }
@@ -9911,6 +9944,72 @@ const MAPA_AJUSTE = {
   alto: 4000,
   t: [1.14916, 0.006865, -0.024534, 1.148089, -38.491732, -263.320424]
 };
+
+// ═══════════════ MAPA DEL MODO SUPERVIVENCIA ═══════════════
+// Mismo estilo que el mapa normal (lo genera mapas/crear_mapa_supervivencia.py, que
+// también calcula esta lista de casillas caminables). Tu base queda en el mismo lugar;
+// tres pasillos llevan a las tres puntas del rombo, donde aterrizan las oleadas, y en el
+// camino hay tres mesetas con minas para expandirte (y el mercader en la del centro).
+// prettier-ignore
+const MAPA_SUPERVIVENCIA = {
+  arte: "mapa_supervivencia_1.png",
+  caminable: "227,c,4f,d,1h,i,4a,h,1d,m,46,l,1a,p,42,p,17,r,40,r,15,t,3x,u,13,w,3u,w,11,x,3t,y,z,z,3r,10,y,10,3q,11,w,12,3o,12,w,12,3n,14,u,14,3m,14,u,14,3m,14,u,14,3l,16,s,16,3k,16,s,16,3k,16,s,16,3k,16,s,16,3j,17,s,17,3i,17,s,17,3i,17,s,17,3i,17,s,17,3i,17,s,16,3k,16,s,16,3k,16,s,16,3k,16,s,16,3k,15,u,15,3l,14,u,14,3m,14,u,14,3n,12,w,12,3n,13,w,12,3m,14,x,10,3m,14,y,10,3l,14,10,y,3l,15,11,w,3l,15,13,u,3l,15,15,s,3l,15,17,p,3m,15,1a,m,3m,14,1e,h,3o,14,1i,e,3n,l,4,d,1m,d,3m,l,9,5,1r,c,3l,l,26,d,3j,l,27,d,3h,m,27,e,3g,m,28,f,3e,m,29,f,3d,m,2a,f,3c,m,2b,f,3c,m,2b,f,3b,m,2c,f,3a,m,2d,f,39,m,2e,f,38,m,2f,f,37,m,2g,f,36,m,2i,e,35,m,2j,f,33,m,2k,f,32,m,2l,f,31,m,2m,f,30,m,2n,f,2z,m,2o,f,2y,m,2p,f,2x,m,2q,f,2v,n,2r,f,2u,n,2s,f,2t,n,2t,f,2s,n,2v,e,2r,n,2w,e,2q,n,2x,e,2p,n,2y,e,2o,n,2z,e,2n,n,30,e,2m,m,33,d,2l,m,34,f,2i,m,34,i,2f,m,33,m,2c,m,33,o,2a,n,32,q,28,n,32,s,26,n,33,t,25,m,33,v,23,m,33,w,22,m,34,x,1j,7,a,m,35,x,1f,f,5,m,35,y,1c,k,2,m,36,z,1a,17,38,z,18,18,39,z,17,18,39,10,16,18,3a,12,13,18,3b,17,x,18,3c,1a,u,17,3d,1e,p,17,3f,1i,j,17,3g,1m,f,16,3h,1q,a,16,3i,1v,2,2,1,16,3j,36,3i,w,3,27,3j,u,8,23,3j,u,e,1y,3j,s,k,1t,3k,q,p,1p,3l,o,v,1l,3l,l,11,1h,3n,i,15,1e,3p,e,19,1c,3p,e,19,1c,3p,e,19,1c,3p,e,19,1c,3p,e,1a,1a,3q,e,1a,1a,3q,e,1a,1a,3q,e,1a,1a,3q,e,1b,18,3r,e,1b,18,3r,e,1a,18,3s,e,19,19,3s,e,18,19,3t,e,17,1a,3t,e,16,1a,3u,e,15,1a,3v,e,15,19,3w,e,14,19,3x,e,13,19,3y,e,12,18,40,e,12,17,40,g,10,16,42,g,z,n,2,h,43,g,y,n,7,d,43,g,x,n,c,a,42,g,v,n,e,a,42,g,u,n,g,9,42,g,t,n,h,9,42,g,s,n,i,9,42,g,r,n,j,9,42,g,q,n,l,9,41,g,p,m,n,9,41,g,o,m,o,9,41,g,o,l,q,8,41,g,n,l,r,8,41,g,m,l,s,9,40,g,l,l,t,9,40,g,k,l,v,8,40,g,j,l,w,9,40,f,i,l,x,9,40,f,h,l,y,9,40,f,g,l,z,a,3z,f,f,l,10,a,3z,f,e,l,12,9,3z,f,d,l,13,9,3x,k,7,m,15,a,3t,p,4,m,16,a,3q,u,1,m,17,a,3p,1h,18,a,3n,1i,1a,a,3l,1i,1b,a,3k,1i,1c,a,3j,1i,1d,a,3i,1i,1e,a,3h,1j,1f,a,3f,1j,1g,a,3e,1k,1g,a,3d,1k,1h,a,3d,1j,1i,e,38,1j,1k,f,35,1k,1j,i,33,1l,1g,m,30,1m,1f,o,2y,1o,1d,q,2x,1o,1c,s,2w,1p,1a,u,2u,1q,1a,v,2t,1q,19,w,1f,b,13,1r,3,2,9,2,n,12,1b,h,z,3x,19,l,x,3x,17,p,v,3y,15,r,u,40,11,v,s,45,v,w,s,4b,p,x,r,4h,i,z,q,4n,b,10,q,4s,1,16,p,5z,p,60,o,60,p,5z,p,5z,p,1q,j,h,9,31,o,1q,19,31,p,1o,1b,u,4,22,p,1o,1b,t,c,1v,p,1o,1c,s,h,1q,q,1m,1e,q,n,1l,q,1m,1f,o,u,1f,r,1k,1h,m,10,1a,r,1k,1j,i,13,19,s,1i,1m,e,18,16,t,1h,1p,9,1a,15,u,1g,39,15,v,1e,3b,14,w,1c,3c,14,x,1a,3e,12,z,19,3e,12,10,16,3h,10,12,14,3j,z,13,12,3k,y,16,z,3m,w,18,w,3p,u,1b,s,3s,s,1e,o,3w,p,1i,i,40,m,1o,a,46,j,68,d,221",
+  minas: [
+    { x: 620, y: 4220, size: 45, label: "Mina del Jugador" },
+    { x: 760, y: 1980, size: 45, label: "Mina Norte" },
+    { x: 2800, y: 4060, size: 45, label: "Mina Sur" },
+    { x: 2500, y: 2230, size: 62, label: "Yacimiento Central" }
+  ],
+  campamentos: [
+    { x: 1010, y: 2150, count: 3, type: "lobo" },
+    { x: 2700, y: 3800, count: 3, type: "jabali" }
+  ],
+  tienda: { x: 2200, y: 2420 },
+  puntosOleada: [
+    { x: 760, y: 640, nombre: "el norte" },
+    { x: 4160, y: 640, nombre: "el este" },
+    { x: 4160, y: 4160, nombre: "el sur" }
+  ]
+};
+function cargarCaminable(lista) {
+  mapaCaminable.fill(0);
+  let i = 0,
+    caminable = 0;
+  for (const t of lista.split(",")) {
+    const n = parseInt(t, 36);
+    if (caminable) mapaCaminable.fill(1, i, i + n);
+    i += n;
+    caminable ^= 1;
+  }
+}
+// Cambia el mapa de la partida (se llama al empezar, antes de la pantalla de carga).
+// Rehace todo lo que se calcula a partir del mapa: rocas, minas, campamentos, la
+// grilla de caminos, el minimapa y el suelo.
+function usarMapa(m) {
+  ARTE_ESCENARIO.mapa = m.arte;
+  cargarCaminable(m.caminable);
+  mines.length = 0;
+  for (const mi of m.minas) mines.push({ ...mi });
+  ajustarMinas();
+  neutralCampDefs.length = 0;
+  for (const c of m.campamentos) neutralCampDefs.push({ ...c });
+  neutralUnits.length = 0;
+  if (PARTIDA.neutrales !== "no") spawnNeutralCamps();
+  TIENDA.x = m.tienda.x;
+  TIENDA.y = m.tienda.y;
+  PUNTOS_OLEADA.length = 0;
+  for (const p of m.puntosOleada) PUNTOS_OLEADA.push({ ...p });
+  trees.length = 0;
+  rocasDeco.length = 0;
+  generateForest();
+  rocasDeco.sort((a, b) => a.depth - b.depth);
+  generarVetas();
+  calcularTerrenoFijo();
+  collisionGridDirty = true;
+  buildMinimapStaticLayer();
+  bakeGround();
+  getAnimImg(m.arte).addEventListener("load", bakeGround, { once: true });
+}
 
 // El suelo se dibuja UNA sola vez en un canvas aparte (groundLayer) y en cada
 // frame solo se copia con drawImage (barato).
@@ -13104,7 +13203,8 @@ const mines = [
 // ocupan exactamente 3x3 casillas = 120x120 de mundo. `size` queda como el
 // radio del círculo inscrito (60): lo siguen usando el rango de minado y el clic.
 const MINE_FOOTPRINT = TILE * 3;
-for (const m of mines) {
+function ajustarMinas() {
+  for (const m of mines) {
   const gx = Math.round((m.x - MINE_FOOTPRINT / 2) / TILE),
     gy = Math.round((m.y - MINE_FOOTPRINT / 2) / TILE);
   m.left = gx * TILE;
@@ -13113,7 +13213,9 @@ for (const m of mines) {
   m.x = m.left + MINE_FOOTPRINT / 2;
   m.y = m.top + MINE_FOOTPRINT / 2;
   m.size = MINE_FOOTPRINT / 2;
+  }
 }
+ajustarMinas();
 // Cómo se dibuja el PNG de la mina (ARTE_ESCENARIO.mina) si no le pones drawW:
 // width = ancho en píxeles de pantalla (la huella 3x3 mide ~168 px de ancho),
 // anchorY = 1 apoya el borde de abajo del dibujo sobre el centro de la huella.
@@ -13593,7 +13695,8 @@ const mmStatic = document.createElement("canvas");
 mmStatic.width = MM_W;
 mmStatic.height = MM_H;
 const mmStaticCtx = mmStatic.getContext("2d");
-(function buildMinimapStaticLayer() {
+function buildMinimapStaticLayer() {
+  mmStaticCtx.clearRect(0, 0, MM_W, MM_H);
   mmStaticCtx.save();
   // fuera del rombo queda transparente: se ve el hueco oscuro de tu dibujo del HUD
   // el rombo real del mapa, un poco más claro que el fondo
@@ -13634,7 +13737,8 @@ const mmStaticCtx = mmStatic.getContext("2d");
     mmStaticCtx.fillRect(p.x - 2, p.y - 2, 4, 4);
   }
   mmStaticCtx.restore();
-})();
+}
+buildMinimapStaticLayer();
 
 /* ████████████████████████████████████████████████████████████████████████
    PARTE 11 · MOVIMIENTO: caminos (A*), cola de órdenes y formaciones
@@ -13674,6 +13778,7 @@ let collisionGridDirty = true;
 // Terreno fijo (no cambia en toda la partida): se calcula una sola vez.
 // 0 = caminable (lo gris del mapa) · 1 = bloqueado (lo azul oscuro)
 const terrenoFijo = new Uint8Array(PW * PH);
+function calcularTerrenoFijo() {
 for (let py = 0; py < PH; py++)
   for (let px = 0; px < PW; px++) {
     const cx = px * PC + PC / 2,
@@ -13689,6 +13794,8 @@ for (const t of trees) {
     for (let dx = 0; dx < 2; dx++)
       if (px + dx < PW && py + dy < PH) terrenoFijo[(py + dy) * PW + px + dx] = 0;
 }
+}
+calcularTerrenoFijo();
 
 function rebuildCollisionGrid() {
   for (let i = 0; i < PW * PH; i++) pathGrid[i] = terrenoFijo[i];
