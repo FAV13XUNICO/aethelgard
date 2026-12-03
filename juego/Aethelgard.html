@@ -966,6 +966,36 @@ body:not(.cargando-menu) #carga-inicial {
 #oleada-info b {
   color: #ffb070;
 }
+#oleada-info.se-puede-llamar {
+  pointer-events: auto;
+  cursor: pointer;
+}
+#oleada-info kbd {
+  font-family: inherit;
+  border: 1px solid #a0402a;
+  border-radius: 3px;
+  padding: 0 4px;
+  color: #ffe0a0;
+}
+#oleada-info .rasgo {
+  color: #ff6a4a;
+}
+#velocidad-juego {
+  display: none;
+  position: fixed;
+  top: calc(var(--hud-top-h, 44px) + 10px);
+  right: 14px;
+  z-index: 9000;
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(10, 30, 50, 0.92), rgba(6, 16, 28, 0.92));
+  border: 1px solid #3a8ac0;
+  color: #bfe6ff;
+  font-family: "Cinzel", serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 4px;
+}
 
 /* ── Pantalla de carga ── */
 #pantalla-carga {
@@ -6801,9 +6831,43 @@ let MODO_SUPERVIVENCIA = false,
   proximaOleada = 0,
   oleadaAvisada = false,
   oleadaPuntos = [];
-// Premio al limpiar cada oleada: un poco de cristal y de metal (crece con el número)
+// Premio al limpiar cada oleada: un poco de cristal y de metal (crece con el número).
+// Las oleadas con rasgo (ver RASGOS_OLEADA) pagan un 30% más.
 const oleadasPremiadas = new Set();
-const premioOleada = n => ({ cristal: 100 + 25 * n, metal: 40 + 12 * n });
+const premiosCobrados = { cristal: 0, metal: 0 };
+const rasgoDeOleada = {}; // número de oleada → clave del rasgo
+const premioOleada = n => {
+  const k = rasgoDeOleada[n] ? 1.3 : 1;
+  return { cristal: Math.round((100 + 25 * n) * k), metal: Math.round((40 + 12 * n) * k) };
+};
+// Desde la oleada 6, muchas oleadas traen un rasgo (nunca las del General Voss)
+// prettier-ignore
+const RASGOS_OLEADA = {
+  veloz:    { nombre: "veloz",    desc: "corren un 35% más",                   vel: 1.35 },
+  blindada: { nombre: "blindada", desc: "+50% de vida pero más lentas",        vida: 1.5, vel: 0.85 },
+  enjambre: { nombre: "enjambre", desc: "muchas más tropas, pero más débiles", cant: 1.6, vida: 0.65 },
+  furiosa:  { nombre: "furiosa",  desc: "pegan un 35% más fuerte",             dano: 1.35 }
+};
+function elegirRasgo(n) {
+  if (n < 6 || n % 5 === 0 || Math.random() < 0.4) return null;
+  const k = Object.keys(RASGOS_OLEADA);
+  return k[Math.floor(Math.random() * k.length)];
+}
+// Llamar la oleada antes de tiempo (tecla O o clic en el cartel): te da cristal extra
+// según cuánto faltaba (1,5 por segundo que adelantas).
+function segundosParaLlamar() {
+  return MODO_SUPERVIVENCIA ? proximaOleada - gameTime - OLEADA_AVISO : 0;
+}
+function llamarOleadaYa() {
+  const s = segundosParaLlamar();
+  if (s <= 1) return;
+  const extra = Math.round(s * 1.5);
+  gold += extra;
+  premiosCobrados.cristal += extra;
+  proximaOleada = gameTime + OLEADA_AVISO; // el aviso sale ya y la oleada llega en 12 s
+  triggerAlert(`📣 ¡Llamaste la oleada antes! +${extra} de cristal`, "#ffe066", 660, "mejora");
+  updateTopUI();
+}
 function revisarPremiosOleada() {
   for (let n = 1; n <= oleadaNum; n++) {
     if (oleadasPremiadas.has(n) || enemies.some(e => e._oleada === n && e.hp > 0)) continue;
@@ -6811,6 +6875,8 @@ function revisarPremiosOleada() {
     const p = premioOleada(n);
     gold += p.cristal;
     lumber += p.metal;
+    premiosCobrados.cristal += p.cristal;
+    premiosCobrados.metal += p.metal;
     const b = getPlayerBase();
     if (b)
       floatingTexts.push(
@@ -6836,6 +6902,7 @@ function iniciarSupervivencia() {
   enemies.length = 0;
   usarMapa(mapaSupervivencia());
   oleadasPremiadas.clear();
+  premiosCobrados.cristal = premiosCobrados.metal = 0;
   proximaOleada = Math.max(60, OLEADA_INTERVALO + OPCIONES_PARTIDA.paz[PARTIDA.paz].extra);
   oleadaNum = 0;
   oleadaAvisada = false;
@@ -6843,6 +6910,7 @@ function iniciarSupervivencia() {
   if (!el) {
     el = document.createElement("div");
     el.id = "oleada-info";
+    el.onclick = llamarOleadaYa;
     document.body.appendChild(el);
   }
   el.style.display = "block";
@@ -6860,8 +6928,10 @@ function composicionOleada(n) {
 }
 function lanzarOleada() {
   oleadaNum++;
+  const R = RASGOS_OLEADA[rasgoDeOleada[oleadaNum]] || {};
   const lista = composicionOleada(oleadaNum),
     mult = 1 + 0.12 * (oleadaNum - 1);
+  if (R.cant) for (let i = Math.round(lista.length * (R.cant - 1)); i > 0; i--) lista.push(lista[i % lista.length]);
   const base = getPlayerBase();
   lista.forEach((k, i) => {
     const u = UNIDADES_IA[k],
@@ -6872,10 +6942,10 @@ function lanzarOleada() {
       radius: u.subType === "melee" ? 12 : 11,
       x: p.x + (Math.random() - 0.5) * 120,
       y: p.y + (Math.random() - 0.5) * 120,
-      hp: Math.floor(u.hp * mult),
-      maxHp: Math.floor(u.hp * mult),
-      damage: Math.floor(u.damage * mult),
-      speed: u.vel + Math.min(0.5, oleadaNum * 0.03),
+      hp: Math.floor(u.hp * mult * (R.vida || 1)),
+      maxHp: Math.floor(u.hp * mult * (R.vida || 1)),
+      damage: Math.floor(u.damage * mult * (R.dano || 1)),
+      speed: (u.vel + Math.min(0.5, oleadaNum * 0.03)) * (R.vel || 1),
       attackTimer: 0,
       attackCooldown: u.cooldown,
       range: u.range || 0,
@@ -6915,7 +6985,7 @@ function lanzarOleada() {
     if (base && en._oleada === oleadaNum)
       setUnitDestination(en, base.x + base.size / 2, base.y + base.size / 2);
   triggerAlert(
-    `🌊 ¡OLEADA ${oleadaNum}! ${lista.length} tropas${oleadaNum % 5 === 0 ? " y el General Voss" : ""} llegan desde ${desdeDonde(oleadaPuntos)}`,
+    `🌊 ¡OLEADA ${oleadaNum}${R.nombre ? " " + R.nombre.toUpperCase() : ""}! ${lista.length} tropas${oleadaNum % 5 === 0 ? " y el General Voss" : ""} llegan desde ${desdeDonde(oleadaPuntos)}`,
     "#ff4444",
     360
   );
@@ -6941,9 +7011,11 @@ function procesarSupervivencia() {
           : 1,
       mezcla = [...PUNTOS_OLEADA].sort(() => Math.random() - 0.5);
     oleadaPuntos = mezcla.slice(0, nPuntos);
+    const rasgo = elegirRasgo(oleadaNum + 1);
+    if (rasgo) rasgoDeOleada[oleadaNum + 1] = rasgo;
     for (const p of oleadaPuntos) pingMapa(p.x, p.y, "ataque");
     triggerAlert(
-      `⚠️ La oleada ${oleadaNum + 1} llega en ${OLEADA_AVISO} s desde ${desdeDonde(oleadaPuntos)}`,
+      `⚠️ La oleada ${oleadaNum + 1}${rasgo ? ` (${RASGOS_OLEADA[rasgo].nombre}: ${RASGOS_OLEADA[rasgo].desc})` : ""} llega en ${OLEADA_AVISO} s desde ${desdeDonde(oleadaPuntos)}`,
       "#ff8844",
       300
     );
@@ -6976,13 +7048,18 @@ function procesarSupervivencia() {
   if (el && aiTimer % 15 === 0) {
     const vivos = enemies.length,
       t = Math.max(0, Math.ceil(falta));
+    const sig = rasgoDeOleada[oleadaNum + 1] && oleadaAvisada ? RASGOS_OLEADA[rasgoDeOleada[oleadaNum + 1]] : null,
+      llamar = segundosParaLlamar();
+    el.classList.toggle("se-puede-llamar", llamar > 1);
     el.innerHTML =
       `🌊 Oleada <b>${oleadaNum}</b>` +
       (vivos ? ` · quedan <b>${vivos}</b> enemigos` : "") +
       (oleadaNum && !oleadasPremiadas.has(oleadaNum)
         ? ` · premio: <b>${premioOleada(oleadaNum).cristal}</b> 🪙 <b>${premioOleada(oleadaNum).metal}</b> 🔩`
         : "") +
-      ` · próxima en <b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}</b>`;
+      ` · próxima en <b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}</b>` +
+      (sig ? ` <span class="rasgo">(${sig.nombre})</span>` : "") +
+      (llamar > 1 ? ` · <kbd>O</kbd> llamarla ya: +${Math.round(llamar * 1.5)} 🪙` : "");
   }
 }
 
@@ -9511,7 +9588,8 @@ function actualizarMantenimiento() {
 // Las barras de vida y energía sobre las unidades y edificios están escondidas.
 // Mientras mantengas apretada la tecla TECLA_BARRAS (Alt, como en Warcraft III) se ven todas.
 const TECLA_BARRAS = "Alt";
-let verBarras = false;
+let verBarras = false,
+  barrasFijas = false; // con V quedan siempre a la vista
 window.addEventListener("keydown", e => {
   if (e.key === TECLA_BARRAS) {
     verBarras = true;
@@ -9520,7 +9598,7 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => {
   if (e.key === TECLA_BARRAS) {
-    verBarras = false;
+    verBarras = barrasFijas;
     e.preventDefault();
   }
 }); // (preventDefault: que el Alt no abra el menú del navegador)
@@ -10573,7 +10651,11 @@ atajosAyuda.innerHTML = `<div class="aa-caja"><div class="aa-cab">⌨️ Atajos 
 <p><kbd>Espacio</kbd> ir a la última alerta (ataque, unidad nueva, edificio listo)</p>
 <p><kbd>F8</kbd> elegir un obrero sin trabajo</p>
 <p><kbd>Alt</kbd> (mantener) ver las barras de vida</p>
+<p><kbd>V</kbd> barras de vida siempre visibles (otra vez: solo con Alt)</p>
 <p><kbd>N</kbd> niebla de guerra encendida/apagada</p>
+<p><kbd>F6</kbd> velocidad del juego: ×1 → ×1,5 → ×2</p>
+<p><kbd>Ctrl</kbd>+<kbd>A</kbd> elegir todo tu ejército (sin los obreros)</p>
+<p>Supervivencia: <kbd>O</kbd> (o clic en el cartel de la oleada) llamar la oleada antes y ganar cristal extra</p>
 <b>Selección</b>
 <p><kbd>Ctrl</kbd>+<kbd>1-9</kbd> guardar grupo (unidades o un edificio) · <kbd>1-9</kbd> elegir grupo (dos veces: centrar)</p>
 <p><kbd>Shift</kbd>+<kbd>1-9</kbd> agregar la selección al grupo</p>
@@ -10593,7 +10675,7 @@ atajosAyuda.innerHTML = `<div class="aa-caja"><div class="aa-cab">⌨️ Atajos 
 <p><kbd>Q</kbd> <kbd>W</kbd> <kbd>R</kbd> habilidades del héroe (la <kbd>E</kbd> es un aura pasiva, siempre activa)</p>
 <p><kbd>Esc</kbd> cancelar la orden o el menú · con un edificio en obra elegido: cancelar la obra (vuelve el 75%)</p>
 <b>Edificios y obrero</b>
-<p>Núcleo: <kbd>P</kbd> dron · <kbd>U</kbd> mejorar · <kbd>C</kbd> caballería</p>
+<p>Núcleo: <kbd>P</kbd> gusano · <kbd>U</kbd> mejorar · <kbd>C</kbd> caballería</p>
 <p>Forja: <kbd>F</kbd> Telebot · <kbd>R</kbd> Mechero · <kbd>K</kbd> Telecoloso</p>
 <p>Hogar Mágico: <kbd>P</kbd> Pulpo · <kbd>S</kbd> Cerebrito · <kbd>B</kbd> Saqueador</p>
 <p>Laboratorio: <kbd>W</kbd> cuerpo a cuerpo · <kbd>G</kbd> distancia · Extractor: <kbd>L</kbd> carga · Torreta: <kbd>T</kbd> daño · <kbd>M</kbd> vida</p>
@@ -10687,6 +10769,18 @@ window.addEventListener("keydown", e => {
     e.stopImmediatePropagation();
     return;
   }
+  if (e.key === "F6") {
+    e.preventDefault();
+    cambiarVelocidad();
+    e.stopImmediatePropagation();
+    return;
+  }
+  if (e.ctrlKey && kk === "a") {
+    e.preventDefault();
+    seleccionarEjercito();
+    e.stopImmediatePropagation();
+    return;
+  }
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   // ── tienda elegida: comprar ──
   if (selected === TIENDA) {
@@ -10733,6 +10827,18 @@ window.addEventListener("keydown", e => {
       e.stopImmediatePropagation();
       return;
     }
+  }
+  if (kk === "v") {
+    barrasFijas = !barrasFijas;
+    verBarras = barrasFijas;
+    triggerAlert(barrasFijas ? "❤️ Barras de vida siempre visibles" : "❤️ Barras de vida: solo con Alt", "#ff9090", 300);
+    e.stopImmediatePropagation();
+    return;
+  }
+  if (kk === "o" && MODO_SUPERVIVENCIA) {
+    llamarOleadaYa();
+    e.stopImmediatePropagation();
+    return;
   }
   if (kk === "n") {
     fogEnabled = !fogEnabled;
@@ -10949,6 +11055,20 @@ function selectHero() {
   centerCameraOn(hero.x, hero.y);
 }
 document.getElementById("hero-icon").onclick = selectHero;
+// Ctrl+A: todo tu ejército (las tropas de combate y el héroe), sin los obreros
+function seleccionarEjercito() {
+  const ej = soldiers.filter(u => u.hp > 0);
+  if (!ej.length) return;
+  selectedUnits = ej;
+  selected = ej.includes(hero) ? hero : ej[0];
+  tabFocusType = null;
+  grupoActivo = null;
+  grupoActivoN = null;
+  tabTypeCycle = [];
+  tabTypeIndex = 0;
+  updateBottomUI();
+  if (typeof playTone === "function") playTone(600, 0.05, "sine", 0.04);
+}
 document.getElementById("hero-tarjeta").src = rutaArte("tarjeta_heroe.png");
 document.getElementById("idle-worker-img").src = rutaArte("boton_obrero_pico.png");
 document.documentElement.style.setProperty("--marco-info", `url('${rutaArte("informante_dialogo.png")}')`);
@@ -11375,32 +11495,32 @@ const TUT_PASOS = [
   },
   {
     texto: [
-      "Sin recursos no hay nada. Con el dron elegido, haz clic derecho sobre la mina de cristal.",
-      "El dron sacará cristal y lo llevará solo al Núcleo Central, el castillo."
+      "Sin recursos no hay nada. Con el gusano elegido, haz clic derecho sobre la mina de cristal.",
+      "El gusano sacará cristal y lo llevará solo al Núcleo Central, el castillo."
     ],
     senal: () => ({ unidades: selectedUnits.filter(u => workers.includes(u)), mundo: [minaCercana()] }),
     hecho: () => workers.some(w => /^mine/.test(w.state)),
-    recordar: "Elige un dron y haz clic derecho sobre la mina de cristal."
+    recordar: "Elige un gusano y haz clic derecho sobre la mina de cristal."
   },
   {
     texto:
-      "También necesitas metal: elige otro dron y haz clic derecho sobre una roca para picarla. Arriba ves cuánto cristal y metal tienes.",
+      "También necesitas metal: elige otro gusano y haz clic derecho sobre una roca para picarla. Arriba ves cuánto cristal y metal tienes.",
     senal: (d, pag) => ({
       ui: "#res-metal",
       unidades: workers.filter(w => w.state === "idle"),
       mundo: rocasCercanas(3)
     }),
     hecho: () => workers.some(w => w.state === "chop"),
-    recordar: "Elige otro dron y haz clic derecho sobre una roca."
+    recordar: "Elige otro gusano y haz clic derecho sobre una roca."
   },
   {
     texto:
-      "Un consejo: un dron sin trabajo es un desperdicio. Cuando haya uno quieto, aparece el botón del pico abajo a la izquierda (o pulsa F8) para ir a buscarlo.",
+      "Un consejo: un gusano sin trabajo es un desperdicio. Cuando haya uno quieto, aparece el botón del pico abajo a la izquierda (o pulsa F8) para ir a buscarlo.",
     senal: () => ({ ui: "#idle-worker-icon", unidades: workers.filter(w => w.state === "idle") })
   },
   {
     texto:
-      "Más drones = más recursos. Elige el Núcleo Central y pulsa el botón del pico para fabricar un Gusano.",
+      "Más gusanos = más recursos. Elige el Núcleo Central y pulsa el botón del pico para fabricar un Gusano.",
     entrar: d => {
       d.n = workers.length;
       gold = Math.max(gold, 300);
@@ -11417,7 +11537,7 @@ const TUT_PASOS = [
   {
     texto: [
       "Arriba ves tu población (la figurita azul): cada unidad ocupa lugar. Para tener más lugar, construye un Generador de Soporte Vital.",
-      "Elige un dron, pulsa el martillo (B), elige el Generador y haz clic en un lugar libre del suelo."
+      "Elige un gusano, pulsa el martillo (B), elige el Generador y haz clic en un lugar libre del suelo."
     ],
     entrar: () => {
       gold = Math.max(gold, 400);
@@ -11425,7 +11545,7 @@ const TUT_PASOS = [
     },
     senal: (d, pag) => (pag === 0 ? { ui: "#res-pob" } : tutSenalConstruir("#cmd-b-farm")),
     hecho: () => structures.some(s => s.team === "player" && s.type === "farm"),
-    recordar: "Elige un dron, pulsa el martillo (B) y construye un Generador de Soporte Vital."
+    recordar: "Elige un gusano, pulsa el martillo (B) y construye un Generador de Soporte Vital."
   },
   {
     texto:
@@ -11436,11 +11556,11 @@ const TUT_PASOS = [
     },
     senal: () => tutSenalConstruir("#cmd-b-barracks"),
     hecho: () => structures.some(s => s.team === "player" && s.type === "barracks"),
-    recordar: "Con un dron: martillo (B) → Forja de Autómatas → clic en el suelo."
+    recordar: "Con un gusano: martillo (B) → Forja de Autómatas → clic en el suelo."
   },
   {
     texto:
-      "Los edificios tardan en construirse y el dron se queda trabajando adentro. Mientras tanto, tus otros drones siguen juntando recursos. Espera a que la Forja esté lista.",
+      "Los edificios tardan en construirse y el gusano se queda trabajando adentro. Mientras tanto, tus otros gusanos siguen juntando recursos. Espera a que la Forja esté lista.",
     senal: () => ({ unidades: structures.filter(s => s.team === "player" && s.type === "barracks") }),
     hecho: () => structures.some(s => s.team === "player" && s.type === "barracks" && !s.isUnderConstruction),
     recordar: "Espera a que la Forja de Autómatas termine de construirse."
@@ -17303,7 +17423,17 @@ function objetivoDeReunion(wx, wy) {
 // Le da a la unidad recién creada la orden que corresponde a su punto de reunión.
 function aplicarReunion(str, u) {
   const rt = str.rallyTarget;
-  if (!rt) return;
+  if (!rt) {
+    // sin punto de reunión elegido: el obrero nuevo se va solo a la mina más cercana (si está cerca)
+    const cx = str.x + str.size / 2,
+      cy = str.y + str.size / 2,
+      banderaEnSuSitio = str.rallyX == null || Math.hypot(str.rallyX - cx, str.rallyY - cy) < 180;
+    if (u.type === "worker" && str.type === "base" && !str._reunionPuesta && banderaEnSuSitio && !TUTORIAL.activo) {
+      const m = findNearestMine(cx, cy);
+      if (m && Math.hypot(m.x - cx, m.y - cy) < 700) commandUnit(u, { type: "mine", idx: mines.indexOf(m) }, false);
+    }
+    return;
+  }
   if (u.type === "worker") {
     if (rt.type === "mine" && mines[rt.idx]) commandUnit(u, { type: "mine", idx: rt.idx }, false);
     else if (rt.type === "chop") {
@@ -17835,6 +17965,7 @@ canvas.addEventListener("contextmenu", e => {
     // un enemigo, la unidad nueva va directo a minar, talar o atacar.
     const rt = objetivoDeReunion(world.x, world.y);
     selected.rallyTarget = rt;
+    selected._reunionPuesta = true; // el jugador eligió a dónde van: ya no se mandan solos a la mina
     selected.rallyX = rt ? rt.x : world.x;
     selected.rallyY = rt ? rt.y : world.y;
     playTone(660, 0.12, "sine", 0.04);
@@ -23378,7 +23509,7 @@ function loop(ts) {
     requestAnimationFrame(loop);
     return;
   }
-  _acumLogica += dt;
+  _acumLogica += dt * velocidadJuego;
   let pasos = 0;
   while (_acumLogica >= PASO_LOGICA - 0.5 && pasos < 4) {
     update(PASO_LOGICA);
@@ -23395,6 +23526,25 @@ function loop(ts) {
     }
   }
   requestAnimationFrame(loop);
+}
+
+// ── VELOCIDAD DEL JUEGO (F6: ×1 → ×1,5 → ×2) ──
+// Acelera toda la lógica (unidades, producción, reloj, oleadas); el dibujo sigue igual.
+const VELOCIDADES = [1, 1.5, 2];
+let velocidadJuego = 1;
+function cambiarVelocidad() {
+  velocidadJuego = VELOCIDADES[(VELOCIDADES.indexOf(velocidadJuego) + 1) % VELOCIDADES.length];
+  let el = document.getElementById("velocidad-juego");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "velocidad-juego";
+    el.title = "Velocidad del juego (F6 para cambiarla)";
+    el.onclick = cambiarVelocidad;
+    document.body.appendChild(el);
+  }
+  el.textContent = `⏩ ×${String(velocidadJuego).replace(".", ",")}`;
+  el.style.display = velocidadJuego === 1 ? "none" : "block";
+  if (typeof playTone === "function") playTone(velocidadJuego === 1 ? 440 : 520 + velocidadJuego * 80, 0.06, "sine", 0.04);
 }
 
 // ═══════════════ EMPEZAR LA PARTIDA ═══════════════
@@ -23546,7 +23696,7 @@ function showEndScreen(victory) {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;text-align:left;font-size:11px;margin-bottom:14px;">
       <div>⏱ <span style="color:#aaa">Tiempo:</span> <b style="color:#eee">${timeStr}</b></div>
       <div>⚔️ <span style="color:#aaa">Dificultad:</span> <b style="color:#eee">${diffLabel}</b></div>
-      <div>🪙 <span style="color:#aaa">Oro recol.:</span> <b style="color:#ffd700">${scoreGoldCollected}</b></div>
+      <div>🪙 <span style="color:#aaa">Cristal recol.:</span> <b style="color:#ffd700">${scoreGoldCollected}</b></div>
       <div>🔩 <span style="color:#aaa">Metal recol.:</span> <b style="color:#a0c878">${scoreLumberCollected}</b></div>
       <div>☠️ <span style="color:#aaa">Enemigos elim.:</span> <b style="color:#ff8080">${scoreEnemiesKilled}</b></div>
       <div>💀 <span style="color:#aaa">Unidades perdidas:</span> <b style="color:#ff6060">${scoreUnitsLost}</b></div>
@@ -23554,6 +23704,12 @@ function showEndScreen(victory) {
       <div>🏗️ <span style="color:#aaa">Edificios construidos:</span> <b style="color:#c0a060">${scoreBuildingsBuilt}</b></div>
       <div>📊 <span style="color:#aaa">Eficiencia (K/D):</span> <b style="color:#aaffaa">${efficiency}</b></div>
       <div>🌟 <span style="color:#aaa">Nivel héroe:</span> <b style="color:#ffd700">${hero.level}</b></div>
+      ${
+        MODO_SUPERVIVENCIA
+          ? `<div>🌊 <span style="color:#aaa">Mapa:</span> <b style="color:#78dcff">${mapaSupervivencia().nombre}</b></div>
+      <div>🏅 <span style="color:#aaa">Premios de oleadas:</span> <b style="color:#ffe066">${premiosCobrados.cristal} 🪙 · ${premiosCobrados.metal} 🔩</b></div>`
+          : ""
+      }
     </div>
     ${(() => {
       const vivosAp = workers.filter(w => w.apodo).map(w => "⭐ " + nombreCompleto(w));
