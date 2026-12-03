@@ -7059,6 +7059,7 @@ function procesarSupervivencia() {
         : "") +
       ` · próxima en <b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}</b>` +
       (sig ? ` <span class="rasgo">(${sig.nombre})</span>` : "") +
+      ((oleadaNum + 1) % 5 === 0 ? ` <span class="rasgo">· ¡viene el General Voss!</span>` : "") +
       (llamar > 1 ? ` · <kbd>O</kbd> llamarla ya: +${Math.round(llamar * 1.5)} 🪙` : "");
   }
 }
