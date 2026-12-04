@@ -4375,7 +4375,7 @@ body.sin-teclas .btn-hotkey {
     <button class="command-btn spell-btn" id="cmd-up-lumber" style="grid-column:1;grid-row:2;"><span class="btn-icon">⛏️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Compresión de Carga</strong><br>Los obreros cargan 20 de metal por viaje (antes 10) · 100 🪙 · 50 🔩</span></button>
 
     <!-- Mejoras torre (fila 1) -->
-    <button class="command-btn spell-btn" id="cmd-up-tower-dmg" style="grid-column:1;grid-row:1;"><span class="btn-icon">🔥</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Munición Perforante</strong><br>Torretas: +daño · 100 🪙 · 50 🔩</span></button>
+    <button class="command-btn spell-btn" id="cmd-up-tower-dmg" style="grid-column:1;grid-row:1;"><span class="btn-icon">⚡</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Munición Eléctrica</strong><br>Torretas: +daño · 100 🪙 · 50 🔩</span></button>
     <button class="command-btn spell-btn" id="cmd-up-tower-hp"  style="grid-column:2;grid-row:1;"><span class="btn-icon">🧱</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Reforzar Torretas</strong><br>Torretas: +vida · 100 🪙 · 100 🔩</span></button>
 
     <!-- Construir obrero (fila 3 col 4 - modo normal) -->
@@ -4579,8 +4579,10 @@ const TAM_LETRA = 1000 / 70,
 function escalaEnPantalla(el) {
   // exacta: se lee de la transformación de la pantalla del menú que lo contiene (la única que se
   // agranda). Medirla con anchos redondeados daba 0,997 o 1,005 y el tamaño "temblaba".
+  // (también la pantalla de carga, que se agranda igual que las del menú)
   let k = 1;
-  for (let a = el.closest(".escena"); a; a = a.parentElement && a.parentElement.closest(".escena")) {
+  const SEL = ".escena,#carga-escena";
+  for (let a = el.closest(SEL); a; a = a.parentElement && a.parentElement.closest(SEL)) {
     const m = getComputedStyle(a).transform.match(/matrix\(([^,]+),([^,]+)/);
     if (m) k *= Math.hypot(parseFloat(m[1]), parseFloat(m[2]));
   }
@@ -4631,6 +4633,18 @@ function ajustarLetras() {
         par = 2 * Math.round(Math.max(lh * S, minimo) / 2);
       if (Math.abs(par / S - lh) > 0.05) el.style.setProperty("line-height", par / S + "px", "important");
     }
+  }
+}
+// Texto en una caja de alto fijo (el consejo de la pantalla de carga): el tamaño ENTERO más
+// grande (3, 2 o 1 vez tu letra, ya contando lo agrandada que está la pantalla) con el que entra
+// completo. Así se ve nítido y no se corta ninguna letra (las que bajan, como p, g o j, tampoco).
+function encajarTexto(el) {
+  if (!el || !el.isConnected) return;
+  const S = escalaEnPantalla(el);
+  for (let veces = 3; veces >= 1; veces--) {
+    el.style.setProperty("font-size", (veces * TAM_LETRA) / S + "px", "important");
+    el.style.setProperty("line-height", (2 * Math.round((veces * TAM_LETRA * 1.25) / 2)) / S + "px", "important");
+    if (el.scrollHeight <= el.clientHeight + 1) break;
   }
 }
 // ── ALINEADOR DE PÍXELES ──
@@ -5429,7 +5443,7 @@ const ARTE_UNIDADES = {
   }, // Slime Blindado (filas: quieto · caminando · atacando)
   ogro_jefe: {
     idle: {
-      sheet: "titan_de_la_jungla-sheet.png",
+      sheet: "titan_obeso-sheet.png",
       fila: 0,
       count: 4,
       frameW: 120,
@@ -5440,7 +5454,7 @@ const ARTE_UNIDADES = {
       offX: -1
     },
     walk: {
-      sheet: "titan_de_la_jungla-sheet.png",
+      sheet: "titan_obeso-sheet.png",
       fila: 1,
       count: 5,
       frameW: 120,
@@ -5451,7 +5465,7 @@ const ARTE_UNIDADES = {
       offX: 8
     },
     attack: {
-      sheet: "titan_de_la_jungla-sheet.png",
+      sheet: "titan_obeso-sheet.png",
       fila: 2,
       count: 9,
       frameW: 120,
@@ -5566,7 +5580,7 @@ const ARTE_BOTONES = {
   "spell-e": "boton_aura.png", // Aura Devota (+velocidad, pasiva)
   "spell-r": "boton_cruz.png", // Resurrección
   "hab-sanar": "boton_mas_verde.png",
-  "hab-polimorfia": "boton_espiral.png",
+  "hab-polimorfia": "boton_magia_cerebrito.png", // la cara feliz: la magia de Cerebrito
   "hab-robar": "", // [Q] de Pulpo, Cerebrito y Saqueador
   "cmd-soldier": "boton_unidad_telebot.png",
   "cmd-rifleman": "boton_unidad_mechero.png",
@@ -5580,9 +5594,9 @@ const ARTE_BOTONES = {
   "cmd-resurrect": "boton_unidad_aeon.png", // revivir a Aeon Thraze en la Cámara
   "cmd-up-melee": "boton_espada.png",
   "cmd-up-range": "boton_rayos_azul.png",
-  "cmd-up-lumber": "",
-  "cmd-up-tower-dmg": "",
-  "cmd-up-tower-hp": "",
+  "cmd-up-lumber": "boton_compresion_carga.png", // Compresión de Carga (la tuerca de metal)
+  "cmd-up-tower-dmg": "boton_municion_electrica.png", // la munición eléctrica de las torretas
+  "cmd-up-tower-hp": "boton_reforzar_torretas.png", // los ladrillos
   "cmd-formacion": "",
   "cmd-reparar": "boton_llave_inglesa.png",
   "cmd-devolver": "boton_devolver.png", // la llave inglesa: reparar
@@ -5945,7 +5959,13 @@ const CONSEJOS = [
   "Haz clic en un objeto del héroe y luego en una unidad aliada para dárselo.",
   "Tab cambia qué unidad del grupo muestra sus habilidades abajo a la derecha.",
   "En Supervivencia, cada 5 oleadas llega el General Voss en persona.",
-  "En Supervivencia, cada oleada que limpias te da cristal y metal: expándete a las mesetas con minas."
+  "En Supervivencia, cada oleada que limpias te da cristal y metal: expándete a las mesetas con minas.",
+  "En Supervivencia, la tecla O llama la próxima oleada antes de tiempo... y te da un premio extra.",
+  "F6 cambia la velocidad del juego. Úsala para esperar menos mientras juntas recursos.",
+  "La tecla V deja las barras de vida siempre a la vista (vuelve a apretarla para esconderlas).",
+  "Ctrl+A elige a todo tu ejército de una vez (sin los obreros).",
+  "Las flechas del Mechero prenden fuego: el enemigo se sigue quemando un par de segundos.",
+  "Si cambias de pestaña o minimizas el juego, la partida se pausa sola hasta que vuelvas."
 ];
 // ── TEXTOS DE LA ENCICLOPEDIA ── (una frase de historia por unidad, edificio u objeto)
 const ENCICLOPEDIA_TEXTOS = {
@@ -7811,7 +7831,10 @@ function pantallaCarga(alTerminar, alCerrar) {
     const c = CONSEJOS[Math.floor(Math.random() * CONSEJOS.length)] || "";
     document.getElementById("carga-texto").textContent = c;
     const t2 = document.getElementById("carga-texto2");
-    if (t2) t2.textContent = c;
+    if (t2) {
+      t2.textContent = c;
+      requestAnimationFrame(() => encajarTexto(t2));
+    }
   }
   // todas las imágenes que usa el juego
   const srcs = new Set();
@@ -10722,6 +10745,13 @@ function juegoPausado() {
   return pausaManual || vis("ingame-options") || vis("atajos-ayuda");
 }
 let pausaManual = false;
+// Si cambias de pestaña o minimizas en plena partida, se abre el menú de opciones (que pausa):
+// al volver no te encuentras la base arrasada. Se sigue con Continuar o Esc, como siempre.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || !window.partidaEmpezada || gameOver) return;
+  const op = document.getElementById("ingame-options");
+  if (op && op.style.display !== "flex" && typeof toggleIngameOptions === "function") toggleIngameOptions();
+});
 function seleccionarMismoTipo(u) {
   const vb = getVisibleWorldBounds();
   const pool = u.type === "worker" ? workers : soldiers;
@@ -10834,7 +10864,7 @@ atajosAyuda.innerHTML = `<div class="aa-caja"><div class="aa-cab">⌨️ Atajos 
 <p>Teclado numérico <kbd>7</kbd><kbd>8</kbd> <kbd>4</kbd><kbd>5</kbd> <kbd>1</kbd><kbd>2</kbd>: usar los objetos del héroe (dos veces la misma tecla: usarlo en el héroe)</p>
 <p><b>Clic</b> en un objeto del héroe y luego <b>clic</b> en una unidad aliada (o en el mapa, la granada) · clic derecho o <kbd>Esc</kbd> cancela</p>
 <p>Tienda elegida: <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> <kbd>Z</kbd> comprar</p>
-<p><kbd>F9</kbd> esta lista · <kbd>F10</kbd> opciones · <kbd>F11</kbd> pantalla completa · <kbd>Pausa</kbd> pausar</p>
+<p><kbd>F9</kbd> esta lista · <kbd>F10</kbd> opciones · <kbd>F11</kbd> pantalla completa · <kbd>Pausa</kbd> pausar (<kbd>Esc</kbd> sigue)</p>
 </div></div></div>`;
 document.body.appendChild(atajosAyuda);
 function alternarAyuda() {
@@ -10863,10 +10893,15 @@ window.addEventListener("keydown", e => {
   if (e.key === "Pause") {
     e.preventDefault();
     pausaManual = !pausaManual;
-    triggerAlert(pausaManual ? "⏸️ Pausa (Pausa para seguir)" : "▶️ Seguimos", "#c8a84b", 300);
+    triggerAlert(pausaManual ? "⏸️ Pausa (Pausa o Esc para seguir)" : "▶️ Seguimos", "#c8a84b", 300);
     return;
   }
   if (kk === "escape") {
+    if (pausaManual) {
+      pausaManual = false;
+      triggerAlert("▶️ Seguimos", "#c8a84b", 300);
+      return;
+    }
     if (atajosAyuda.style.display === "flex") {
       alternarAyuda();
       return;
@@ -17211,8 +17246,8 @@ function updateBottomUIPanel() {
     cmdUpTowerDmg.disabled = cur.queue.length >= 5 || gold < 100 || lumber < 50 || techTowerDmg > 0;
     cmdUpTowerDmg.innerHTML =
       techTowerDmg > 0
-        ? `${btnIconHTML("cmd-up-tower-dmg", "🔥")}F.Fuego<br><small>✅ Listo</small>`
-        : `${btnIconHTML("cmd-up-tower-dmg", "🔥")}F.Fuego<br><small>100🪙 50🔩</small>`;
+        ? `${btnIconHTML("cmd-up-tower-dmg", "⚡")}Eléctrica<br><small>✅ Listo</small>`
+        : `${btnIconHTML("cmd-up-tower-dmg", "⚡")}Eléctrica<br><small>100🪙 50🔩</small>`;
     cmdUpTowerHp.style.display = "flex";
     cmdUpTowerHp.disabled = cur.queue.length >= 5 || gold < 100 || lumber < 100 || techTowerHp > 0;
     cmdUpTowerHp.innerHTML =
@@ -17429,7 +17464,7 @@ cmdUpTowerDmg.onclick = () => {
     gold -= 100;
     lumber -= 50;
     selected.queue.push({
-      name: "Flechas Fuego",
+      name: "Munición Eléctrica",
       type: "tech",
       techType: "tower_dmg",
       goldCost: 100,
@@ -17450,7 +17485,7 @@ cmdUpTowerHp.onclick = () => {
     gold -= 100;
     lumber -= 100;
     selected.queue.push({
-      name: "Torreta de Plasma Reforzada",
+      name: "Reforzar Torretas",
       type: "tech",
       techType: "tower_hp",
       goldCost: 100,
@@ -24298,7 +24333,7 @@ function renderTechTree() {
   html += ttCard(
     "🗼",
     "Torretas",
-    ttRow("Munición Perforante", techTowerDmg > 0 ? ttDone() : ttLocked("100🪙 50🔩")) +
+    ttRow("Munición Eléctrica", techTowerDmg > 0 ? ttDone() : ttLocked("100🪙 50🔩")) +
       ttRow("Reforzar Torretas", techTowerHp > 0 ? ttDone() : ttLocked("100🪙 100🔩"))
   );
   html += ttCard(
@@ -24448,7 +24483,7 @@ window.addEventListener(
   <div id="carga-puertas"><div id="carga-escena">
     <div class="carga-puerta" id="carga-abajo"></div>
     <div class="carga-puerta" id="carga-arriba"></div>
-    <div id="carga-consejo"><div class="cc-barra"><div class="cc-relleno"><div></div></div></div><div class="cc-caja"></div><div class="cc-texto" id="carga-texto2"></div></div>
+    <div id="carga-consejo"><div class="cc-barra"><div class="cc-relleno"><div></div></div></div><div class="cc-caja"></div><div class="cc-texto no-ajustar" id="carga-texto2"></div></div>
   </div></div>
   <div class="carga-caja">
     <div class="splash-logo" style="font-size:clamp(26px,5vw,48px)">AETHELGARD</div>
