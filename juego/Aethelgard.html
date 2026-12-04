@@ -7831,6 +7831,7 @@ function pantallaCarga(alTerminar, alCerrar) {
     ARTE_BOTONES,
     ARTE_INTERFAZ,
     ARTE_ANIMACIONES,
+    ARTE_EFECTOS,
     ARTE_HUD,
     ARTE_RETRATOS,
     ARTE_PROYECTILES
@@ -17754,6 +17755,7 @@ function castW() {
   }
   hero.mana -= 50;
   hero.isInvulnerable = true;
+  hero._escudoT0 = performance.now();
   hero.invulnTimer = 6;
   hero.cooldowns.w = 15;
   playTone(440, 0.5, "sine");
@@ -19245,6 +19247,7 @@ function processSanctuaryUnits() {
           animarHabilidad(s);
           mirarHacia(s, target);
           target.polymorphed = true;
+          target._poliT0 = performance.now();
           target.polyTimeLeft = 300;
           target._prevDamage = target._prevDamage != null ? target._prevDamage : target.damage;
           target.damage = 0;
@@ -19338,6 +19341,7 @@ function processSanctuaryUnits() {
       en.polyTimeLeft--;
       if (en.polyTimeLeft <= 0) {
         en.polymorphed = false;
+        en._poliT0 = 0;
         en.damage = en._prevDamage != null ? en._prevDamage : en.damage;
         en._prevDamage = null;
       }
@@ -22059,6 +22063,40 @@ function colocarEstructura(str, p, fr) {
     dx: (fr.sw / 2 - centroBase) * k
   };
 }
+// ── EFECTOS SOBRE LAS UNIDADES ──
+// hielo: unidad ralentizada (Cerebrito) · escudo: Escudo Divino de Aeon (crece y queda latiendo)
+// polimorfia: la transformación (una vez) y después el juguete quieto en bucle mientras dure
+const ARTE_EFECTOS = {
+  hielo: { sheet: "efecto_hielo-sheet.png", count: 5, fps: 10 },
+  escudo: { sheet: "efecto_escudo-sheet.png", count: 6, fps: 12, bucleDesde: 2 },
+  polimorfia: { sheet: "polimorfia_transformacion-sheet.png", count: 8, fps: 12 },
+  juguete: { sheet: "juguete_cerebrito-sheet.png", count: 3, fps: 5 }
+};
+// cuadro de una animación que empieza en t0: los cuadros una vez y después repite desde "bucleDesde"
+function cuadroDesde(e, t0, bucleDesde) {
+  if (!e) return null;
+  const n = e.count || 1,
+    i = Math.floor(((performance.now() - t0) / 1000) * (e.fps || 8));
+  const desde = bucleDesde != null ? bucleDesde : 0;
+  const k = i < n ? i : desde + ((i - n) % Math.max(1, n - desde));
+  return sceneryFrame({ ...e, cuadro: k });
+}
+// el juguete de la Polimorfia en lugar del dibujo de la unidad (los pies sobre su sombra)
+function dibujarJuguete(u, ux, piso, r0) {
+  if (!u._poliT0) u._poliT0 = performance.now();
+  const tr = ARTE_EFECTOS.polimorfia,
+    dur = ((tr.count || 8) / (tr.fps || 12)) * 1000;
+  const fr =
+    performance.now() - u._poliT0 < dur
+      ? cuadroDesde(tr, u._poliT0, (tr.count || 8) - 1)
+      : sceneryFrame(ARTE_EFECTOS.juguete);
+  if (!fr) return false;
+  const li = limitesClip(fr.clip, fr.img),
+    ancho = (fr.sw * r0 * 2.5) / 34; // (el juguete mide ~34 px de ancho en su cuadro)
+  drawAnimFrame(fr, ux, li ? piso + (fr.sh - li.pies) * (ancho / fr.sw) : piso, ancho, 1);
+  return true;
+}
+
 // ── EN LLAMAS ── (quemandose-sheet.png)
 // Edificio debilitado: bajo el 40% de vida se prende fuego en un lugar; bajo el 25%, en dos;
 // bajo el 12%, en tres. Las llamas salen de lugares fijos de su dibujo (no saltan de un lado a otro).
@@ -22759,8 +22797,12 @@ function drawUnit(u, isSel, fillColor, strokeColor, shape, iconTxt, spriteKey) {
       lim = spr.clip && limitesClip(spr.clip, spr.img);
     const piso = uy + r0 * 0.35 + (lim ? r0 * 0.15 + (spr.clip.ajusteY || 0) : 0);
     const base = lim ? piso + (spr.sh - lim.pies) * esc : piso + (spr.offY || 0);
-    drawAnimFrame(spr, ux, base, ancho, 1);
-    u._dib = { fr: spr, x: ux, base, ancho, t: frameDibujo }; // para el contorno cuando queda detrás de un edificio
+    if (u.polymorphed && dibujarJuguete(u, ux, piso, r0)) {
+      // (convertida en juguete: no se dibuja la unidad)
+    } else {
+      drawAnimFrame(spr, ux, base, ancho, 1);
+      u._dib = { fr: spr, x: ux, base, ancho, t: frameDibujo }; // para el contorno cuando queda detrás de un edificio
+    }
     // hitbox según el dibujo: el radio (choques, alcance, anillo de selección) crece al tamaño del cuerpo
     if (!u._radioArte) {
       const c = artClips(u.animKey || spriteKey),
@@ -22815,9 +22857,8 @@ function drawUnit(u, isSel, fillColor, strokeColor, shape, iconTxt, spriteKey) {
   // Antes estos efectos (Cerebrito / Pulpo / Disruptor de
   // Escudos) modificaban stats reales pero no se veían en pantalla — el
   // jugador no tenía forma de saber que estaban pasando. Ahora sí.
-  if (u.polymorphed) {
-    // tapa la forma/ícono normal con una nube blanca + oveja — se ve
-    // claramente distinta, como corresponde a una unidad neutralizada
+  if (u.polymorphed && !(spr && imgLista(getAnimImg(ARTE_EFECTOS.juguete.sheet)))) {
+    // (sin el dibujo del juguete) tapa la forma/ícono normal con una nube blanca + oveja
     ctx.fillStyle = "rgba(255,255,255,0.92)";
     ctx.beginPath();
     ctx.arc(ux, uy, r + 1, 0, Math.PI * 2);
@@ -22827,9 +22868,23 @@ function drawUnit(u, isSel, fillColor, strokeColor, shape, iconTxt, spriteKey) {
     ctx.fillText("🐑", ux, uy + 4);
   }
   if (u.slowed) {
-    ctx.font = "10px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("❄️", ux + r, uy - r - 6);
+    const fh = sceneryFrame(ARTE_EFECTOS.hielo);
+    if (fh) drawAnimFrame(fh, ux, uy - r * 0.6, Math.max(70, r * 7.5), 0.5);
+    else {
+      ctx.font = "10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("❄️", ux + r, uy - r - 6);
+    }
+  }
+  if (u === hero && hero.isInvulnerable) {
+    // Escudo Divino: el escudo crece y queda latiendo delante de Aeon
+    const fe = cuadroDesde(ARTE_EFECTOS.escudo, hero._escudoT0 || 0, ARTE_EFECTOS.escudo.bucleDesde);
+    if (fe) {
+      const a = ctx.globalAlpha;
+      ctx.globalAlpha = a * 0.72; // (que se vea Aeon detrás)
+      drawAnimFrame(fe, ux + r * 0.5, uy - r * 0.5, Math.max(60, r * 4.6), 0.5);
+      ctx.globalAlpha = a;
+    }
   }
   if (u.innerFire || u._quemaHasta > gameTime) {
     if (!dibujarFuegoUnidad(u, ux, uy, r)) {
