@@ -10150,19 +10150,7 @@ const TILE = 40,
   FOG_W = Math.ceil(WORLD_WIDTH / TILE),
   FOG_H = Math.ceil(WORLD_HEIGHT / TILE);
 let fogRevealed = new Uint8Array(FOG_W * FOG_H);
-// Lo que ves se DIBUJA con tus manchas (niebla_mancha_*.png): cada edificio abre una mancha
-// grande y cada unidad una chica, estiradas al tamaño de lo que ve. Las casillas de arriba
-// siguen decidiendo quién ve a quién; las manchas son solo cómo se ve.
-let fogFuentes = [];
-// (las _hd son tu mismo dibujo agrandado con el borde suavizado: de cerca no se ven escalones;
-// las chicas se usan para el mapa de lo explorado, que se guarda a 1/4 de tamaño)
-const MANCHA_NIEBLA = { grande: new Image(), chica: new Image(), grandeHD: new Image(), chicaHD: new Image() };
-MANCHA_NIEBLA.grande.src = rutaArte("niebla_mancha_grande.png");
-MANCHA_NIEBLA.chica.src = rutaArte("niebla_mancha_chica.png");
-MANCHA_NIEBLA.grandeHD.src = rutaArte("niebla_mancha_grande_hd.png");
-MANCHA_NIEBLA.chicaHD.src = rutaArte("niebla_mancha_chica_hd.png");
-function revealFog(cx, cy, r, grande) {
-  fogFuentes.push(cx, cy, r, grande ? 1 : 0);
+function revealFog(cx, cy, r) {
   let tx = Math.floor(cx / TILE),
     ty = Math.floor(cy / TILE),
     tr = Math.ceil(r / TILE);
@@ -10175,7 +10163,6 @@ function revealFog(cx, cy, r, grande) {
     }
 }
 function resetFogVisible() {
-  fogFuentes = [];
   for (let i = 0; i < fogRevealed.length; i++) if (fogRevealed[i] === 2) fogRevealed[i] = 1;
 }
 // Las 4 esquinas isométricas de cada celda de niebla son estáticas (el grid no
@@ -10194,49 +10181,19 @@ for (let ty = 0; ty < FOG_H; ty++)
   }
 let fogBorrada = false;
 let fogFrameCounter = 3; // arranca en 3 para que el primer frame SÍ dibuje la niebla
-// Lo ya explorado se guarda en un lienzo del mundo entero (en vista isométrica, a 1/4 de
-// tamaño) donde se van estampando las manchas por donde pasaste. Cada mancha igual se
-// estampa una sola vez (_fogSellos), así un edificio quieto no repite trabajo.
-const FOG_EXPL_ESC = 4,
-  FOG_U0 = WORLD_HEIGHT * ISO_KX; // la punta izquierda del rombo (u = x - y más negativo)
-const fogExpl = document.createElement("canvas");
-fogExpl.width = Math.ceil((WORLD_WIDTH + WORLD_HEIGHT) * ISO_KX / FOG_EXPL_ESC);
-fogExpl.height = Math.ceil((WORLD_WIDTH + WORLD_HEIGHT) * ISO_KY / FOG_EXPL_ESC);
-const fogExplCtx = fogExpl.getContext("2d");
-const _fogSellos = new Set();
-// una mancha ocupa el óvalo en que se convierte el círculo de visión en la vista isométrica
-// (un poco más grande, para que el borde ondulado de tu dibujo no deje a nadie a la vista en lo oscuro)
-const MANCHA_ANCHO = 2 * Math.SQRT2 * ISO_KX * 1.08,
-  MANCHA_ALTO = 2 * Math.SQRT2 * ISO_KY * 1.08;
-function manchaDe(grande, hd) {
-  const lista = hd
-    ? [grande ? MANCHA_NIEBLA.grandeHD : MANCHA_NIEBLA.chicaHD, grande ? MANCHA_NIEBLA.grande : MANCHA_NIEBLA.chica]
-    : [grande ? MANCHA_NIEBLA.grande : MANCHA_NIEBLA.chica];
-  for (const im of lista) if (im.complete && im.naturalWidth) return im;
-  return null;
-}
-function estamparExplorado() {
-  for (let k = 0; k < fogFuentes.length; k += 4) {
-    const cx = fogFuentes[k],
-      cy = fogFuentes[k + 1],
-      r = fogFuentes[k + 2],
-      g = fogFuentes[k + 3];
-    const clave = ((cx / 24) | 0) + "," + ((cy / 24) | 0) + "," + ((r / 12) | 0) + g;
-    if (_fogSellos.has(clave)) continue;
-    const im = manchaDe(g);
-    if (!im) continue; // (la imagen todavía no llegó: se estampa en la próxima vuelta)
-    _fogSellos.add(clave);
-    const u = ((cx - cy) * ISO_KX + FOG_U0) / FOG_EXPL_ESC,
-      v = ((cx + cy) * ISO_KY) / FOG_EXPL_ESC,
-      w = (r * MANCHA_ANCHO) / FOG_EXPL_ESC,
-      h = (r * MANCHA_ALTO) / FOG_EXPL_ESC;
-    fogExplCtx.drawImage(im, u - w / 2, v - h / 2, w, h);
-  }
-}
+// La niebla se guarda como una imagen diminuta (1 píxel = 1 casilla) y se estira
+// sobre el mapa con UN solo dibujo usando la misma transformación isométrica.
+// Antes se rellenaba casilla por casilla (cientos de figuras); ahora es casi gratis
+// y los bordes de lo que ves quedan suaves.
+const fogPeq = document.createElement("canvas");
+fogPeq.width = FOG_W;
+fogPeq.height = FOG_H;
+const fogPeqCtx = fogPeq.getContext("2d");
+const fogDatos = fogPeqCtx.createImageData(FOG_W, FOG_H);
 let _fogCam = "";
 function drawFog() {
-  // las manchas se recalculan cada 4 cuadros (6 en modo rendimiento); el lienzo se vuelve a
-  // dibujar solo entonces o cuando se mueve la cámara (si no, queda como estaba)
+  // los datos de la niebla se recalculan cada 4 cuadros (6 en modo rendimiento); el lienzo se
+  // vuelve a dibujar solo entonces o cuando se mueve la cámara (si no, queda como estaba)
   fogFrameCounter++;
   const datosNuevos = fogFrameCounter % (modoBajo ? 6 : 4) === 0 || fogFrameCounter < 3;
   const noche = modoBajo ? Math.round(nocheFactor(gameTime) * 40) / 40 : 0;
@@ -10244,6 +10201,15 @@ function drawFog() {
     mapWrapper.scrollLeft + "|" + mapWrapper.scrollTop + "|" + zoomLevel + "|" + fogCanvas.width + "|" + noche + "|" + fogEnabled;
   if (!datosNuevos && cam === _fogCam) return;
   _fogCam = cam;
+  if (datosNuevos) {
+    const d = fogDatos.data,
+      n = FOG_W * FOG_H;
+    for (let i = 0; i < n; i++) {
+      const v = fogRevealed[i];
+      d[i * 4 + 3] = v === 0 ? 242 : v === 1 ? 140 : 0;
+    } // sin explorar 95% · explorado 55% · a la vista 0%
+    fogPeqCtx.putImageData(fogDatos, 0, 0);
+  }
   if (!fogEnabled) {
     // niebla apagada (modo rendimiento, de noche): solo el velo azul
     fogCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -10252,46 +10218,28 @@ function drawFog() {
     fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
     return;
   }
-  if (datosNuevos) estamparExplorado();
   tamVista();
   const fs = fogCanvas.width / _vistaW,
-    F = zoomLevel * fs,
-    ox = -mapWrapper.scrollLeft * fs,
-    oy = -mapWrapper.scrollTop * fs;
-  // 1) todo tapado (sin explorar: 95 %)
+    F = zoomLevel * fs;
+  // fuera del mundo todo queda tapado (como lo no explorado); dentro, la niebla de siempre
   fogCtx.setTransform(1, 0, 0, 1, 0, 0);
-  fogCtx.globalCompositeOperation = "source-over";
-  fogCtx.globalAlpha = 1;
-  fogCtx.clearRect(0, 0, fogCanvas.width, fogCanvas.height);
   fogCtx.fillStyle = "rgba(0,0,0,0.95)";
+  fogCtx.clearRect(0, 0, fogCanvas.width, fogCanvas.height);
   fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
-  fogCtx.globalCompositeOperation = "destination-out";
-  // 2) lo explorado se aclara hasta 55 % (0.95 × (1 − 0.42) ≈ 0.55)
+  fogCtx.setTransform(
+    ISO_KX * TILE * F,
+    ISO_KY * TILE * F,
+    -ISO_KX * TILE * F,
+    ISO_KY * TILE * F,
+    ISO_OFF_X * F - mapWrapper.scrollLeft * fs,
+    ISO_OFF_Y * F - mapWrapper.scrollTop * fs
+  );
+  fogCtx.clearRect(0, 0, FOG_W, FOG_H);
   fogCtx.imageSmoothingEnabled = true;
-  fogCtx.globalAlpha = 0.42;
-  fogCtx.setTransform(FOG_EXPL_ESC * F, 0, 0, FOG_EXPL_ESC * F, (ISO_OFF_X - FOG_U0) * F + ox, ISO_OFF_Y * F + oy);
-  fogCtx.drawImage(fogExpl, 0, 0);
-  // 3) lo que se ve ahora: tus manchas dibujadas a tamaño completo, sin escalones
-  fogCtx.setTransform(1, 0, 0, 1, 0, 0);
-  fogCtx.globalAlpha = 1;
-  const W = fogCanvas.width,
-    H = fogCanvas.height;
-  for (let k = 0; k < fogFuentes.length; k += 4) {
-    const cx = fogFuentes[k],
-      cy = fogFuentes[k + 1],
-      r = fogFuentes[k + 2],
-      im = manchaDe(fogFuentes[k + 3], true);
-    if (!im) continue;
-    const w = r * MANCHA_ANCHO * F,
-      h = r * MANCHA_ALTO * F,
-      x = ((cx - cy) * ISO_KX + ISO_OFF_X) * F + ox,
-      y = ((cx + cy) * ISO_KY + ISO_OFF_Y) * F + oy;
-    if (x + w / 2 < 0 || y + h / 2 < 0 || x - w / 2 > W || y - h / 2 > H) continue;
-    fogCtx.drawImage(im, x - w / 2, y - h / 2, w, h);
-  }
-  fogCtx.globalCompositeOperation = "source-over";
+  fogCtx.drawImage(fogPeq, 0, 0);
   if (noche > 0) {
     // de noche, en modo rendimiento: un velo azul encima (más barato que teñir todo el mapa)
+    fogCtx.setTransform(1, 0, 0, 1, 0, 0);
     fogCtx.fillStyle = `rgba(10,22,70,${(noche * 0.42).toFixed(3)})`;
     fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
   }
@@ -21989,7 +21937,7 @@ function update(dt) {
   for (let w of workers) revealFog(w.x, w.y, 160 * vis);
   for (let str of structures)
     if (str.team === "player" && !str.isUnderConstruction)
-      revealFog(str.x + str.size / 2, str.y + str.size / 2, 180 * vis, true);
+      revealFog(str.x + str.size / 2, str.y + str.size / 2, 180 * vis);
 
   updateParticles(dt);
 
