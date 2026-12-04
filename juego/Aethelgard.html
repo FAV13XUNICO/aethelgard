@@ -21257,6 +21257,10 @@ function update(dt) {
         } else triggerAlert(`🏗️ ${t.name} completa`, "#00a2ff", 440);
         pingMapa(t.x + t.size / 2, t.y + t.size / 2, "mejora", t);
         advanceQueue(w);
+        // sin más órdenes: vuelve a lo que hacía antes de construir (la mina o la roca de metal)
+        const r = w._volverA;
+        if (w.state === "idle" && r && (r.type === "mine" ? mines[r.idx] : r.tree && trees.includes(r.tree) && r.tree.hp > 0))
+          commandUnit(w, r, false);
         updateBottomUI();
       }
     } else if (w.state === "devolver") {
@@ -24040,11 +24044,39 @@ function startGame() {
         : `🎮 Dificultad: ${diffLabel} · [Flechas/Bordes]=cámara · [F9]=lista de atajos`,
       "#c8a84b"
     );
+    obrerosATrabajar();
     setTimeout(() => triggerAlert("🐴 Investiga Caballería en el Núcleo Central", "#ffd700", 0), 4000);
-    setTimeout(() => triggerAlert("⛏️ Envía obreros a las minas con clic derecho", "#aaffaa"), 7000);
+    setTimeout(() => triggerAlert("⛏️ Tus obreros ya trabajan solos: clic derecho para mandarlos a otro lado", "#aaffaa"), 7000);
     lastTime = null;
     requestAnimationFrame(loop);
   }, ocultarMenu);
+}
+
+// Al empezar (fuera del tutorial) los obreros no se quedan parados en fila: todos a la mina de
+// cristal más cercana menos uno, que va a picar metal a la roca más cercana a la base.
+function obrerosATrabajar() {
+  if (window.QA_SIN_AUTOTRABAJO) return; // (las pruebas de mecánicas empiezan con los obreros quietos)
+  const base = getPlayerBase();
+  if (!base) return;
+  const cx = base.x + base.size / 2,
+    cy = base.y + base.size / 2,
+    libres = workers.filter(w => w.state === "idle" && !w.hidden);
+  if (!libres.length) return;
+  const m = findNearestMine(cx, cy),
+    hayMina = m && Math.hypot(m.x - cx, m.y - cy) < 700;
+  let roca = null,
+    md = 700 * 700;
+  for (const a of trees) {
+    const d = (a.x + 20 - cx) ** 2 + (a.y + 20 - cy) ** 2;
+    if (d < md && arbolAccesible(a)) {
+      md = d;
+      roca = a;
+    }
+  }
+  libres.forEach((w, i) => {
+    if (roca && (i === libres.length - 1 || !hayMina)) commandUnit(w, { type: "chop", tree: roca }, false);
+    else if (hayMina) commandUnit(w, { type: "mine", idx: mines.indexOf(m) }, false);
+  });
 }
 
 // Puntaje: el cristal y los componentes se suman al ENTREGARLOS (ver recolectarMina y la tala).
@@ -24105,6 +24137,20 @@ function showEndScreen(victory) {
   }
 
   const score = calcScore();
+  // Récord de puntuación por dificultad (en Supervivencia el récord son las oleadas)
+  let lineaRecord = "";
+  if (!MODO_SUPERVIVENCIA && !TUTORIAL.activo) {
+    const recs = leerGuardado("aethelgard_mejor_puntaje", {}),
+      antes = recs[selectedDifficulty] || 0;
+    if (score > antes) {
+      recs[selectedDifficulty] = score;
+      guardar("aethelgard_mejor_puntaje", recs);
+    }
+    lineaRecord =
+      score > antes
+        ? `<div style="color:#ffe680;font-size:12px;margin-top:4px;">¡NUEVO RÉCORD${antes ? ` (antes ${antes.toLocaleString()})` : ""}!</div>`
+        : `<div style="color:var(--text-dim);font-size:11px;margin-top:4px;">Tu récord en ${diffLabel}: ${antes.toLocaleString()}</div>`;
+  }
 
   // Calificación por letra según puntuación
   let rating, ratingColor;
@@ -24169,6 +24215,7 @@ function showEndScreen(victory) {
       <div style="text-align:left;">
         <div style="color:var(--text-dim);font-size:10px;letter-spacing:1px;">PUNTUACIÓN FINAL</div>
         <div style="color:var(--gold-bright);font-size:22px;font-weight:700;">★ ${score.toLocaleString()}</div>
+        ${lineaRecord}
       </div>
     </div>
   `;
@@ -24274,8 +24321,15 @@ function goToMainMenu() {
     p.id = "tele-punto";
     document.documentElement.appendChild(p);
   }, 760);
+  window._saliendo = true; // salida elegida: sin el aviso de "¿salir de la página?"
   setTimeout(() => location.reload(), 1350);
 }
+// Cerrar la pestaña o recargar (F5, Ctrl+W) en plena partida pregunta antes: se perdía todo sin avisar.
+window.addEventListener("beforeunload", e => {
+  if (!window.partidaEmpezada || gameOver || window._saliendo) return;
+  e.preventDefault();
+  e.returnValue = "";
+});
 
 // ═══════════════ ÁRBOL TECNOLÓGICO (panel de referencia) ═══════════════
 // No agrega ninguna mecánica nueva — solo visualiza en un solo lugar todo lo
