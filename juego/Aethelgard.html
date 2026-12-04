@@ -5158,8 +5158,21 @@ const ARTE_UNIDADES = {
       drawW: 75,
       offY: 12,
       offX: -3
+    },
+    // pega con la maza: el golpe cae en el cuadro 7 (la maza abajo, adelante)
+    attack: {
+      sheet: "pistolero_ataque-sheet.png",
+      fila: 0,
+      count: 10,
+      frameW: 100,
+      frameH: 100,
+      fps: 15,
+      disparoEn: 7,
+      drawW: 75,
+      offY: 13,
+      offX: -3
     }
-  }, // (filas: quieto · caminando)   // Pistolero
+  }, // (filas: quieto · caminando; y su ataque aparte)   // Pistolero
   enemigo_cazador: {
     // quieto: respira un rato y después hace su pose (con el destello)
     idle: {
@@ -5474,7 +5487,7 @@ const ARTE_ESTRUCTURAS = {
   },
   sawmill: { sheet: "extractor_energia-sheet.png", count: 6, fps: 6 }, // Extractor de Energía
   forge: { sheet: "laboratorio_armamento-sheet.png", count: 4, fps: 4 }, // Laboratorio de Armamento
-  tower: "torreta_plasma.png", // Torreta de Plasma
+  tower: "torreta_defensa.png", // Torreta de Plasma (la gris con la luz roja: la de los alien)
   farm: { sheet: "campo_de_plantas_extranas.png", count: 3, fps: 3 }, // Generador de Soporte Vital (campo de plantas extrañas)
   sanctuary: { sheet: "hogar_magico-sheet.png", count: 3, fps: 3 }, // Hogar Mágico (la casa verde de los magos; antes era el Hogar Mágico)
   // — Coalición Terrestre (IA) —
@@ -5484,7 +5497,7 @@ const ARTE_ESTRUCTURAS = {
     quieto: { sheet: "cuartel_general-sheet.png", count: 2, cuadro: 0 },
     entrenando: { sheet: "cuartel_general-sheet.png", count: 2, cuadro: 1 }
   },
-  tower_enemigo: "torreta_defensa.png", // Torreta de Defensa
+  tower_enemigo: "torreta_plasma.png", // Torreta de Defensa (la blanca y roja, como los astronautas)
   farm_enemigo: { sheet: "casa_tecnologia-sheet.png", count: 2, fps: 2 }, // Depósito de Suministros (la casa de tecnología, con las luces que parpadean)
   forge_enemigo: { sheet: "fabrica_armamento-sheet.png", count: 3, fps: 3 } // Fábrica de Armamento (la forja de ladrillo)
   // sin usar por ahora: robot_malo.png
@@ -5629,6 +5642,8 @@ const ARTE_INTERFAZ = {
 const ARTE_PROYECTILES = {
   enemigo_cazador: { sheet: "bola_plasma-sheet.png", count: 3, fps: 12, drawW: 56 }, // Francotirador (el disparador astronauta): bola de plasma amarilla
   fusilero: { sheet: "flecha_alien-sheet.png", count: 5, fps: 12, drawW: 90, girar: true, apunta: "derecha" }, // Mechero: la flecha alien en llamas
+  sacerdote: { sheet: "magia_mago_alien-sheet.png", count: 3, fps: 12, drawW: 60 }, // Pulpo: la magia rosa del mago alien
+  hechicera: { sheet: "magia_mago_alien-sheet.png", count: 3, fps: 12, drawW: 60 }, // Cerebrito: la misma magia
   torre: { sheet: "rayo_plasma.png", count: 1, drawW: 16, girar: true }, // Torreta de Plasma (tuya)
   torre_enemigo: {
     sheet: "misil_torreta.png",
@@ -5863,7 +5878,8 @@ const SONIDOS = {
   estatica: { archivo: "estatica.mp3", vol: 0.45 }, // el retrato cambia de unidad (estática de TV)
   reparar: { archivo: "reparar.mp3", vol: 0.4 }, // un obrero reparando (solo si se ve en pantalla)
   compra: { archivo: "compra.mp3", vol: 0.7 }, // compras un objeto en la tienda
-  compuertas: { archivo: "compuertas.mp3", vol: 0.8 } // las compuertas de la pantalla de carga se cierran al empezar la partida
+  compuertas: { archivo: "compuertas.mp3", vol: 0.8 }, // las compuertas de la pantalla de carga se cierran al empezar la partida
+  rueda: { archivo: "rueda_aeon.mp3", vol: 0.12 } // la rueda de Aeon Thraze mientras camina (bajito y en bucle; ver sonidoRueda)
 };
 const MUSICA_MENU_REPETIR = false; // true = el tema del menú vuelve a empezar al terminar
 const MUSICA_MENU_TROMPETA = 12.54; // segundo del tema del menú donde entran las trompetas: la intro se estira para que
@@ -6455,6 +6471,40 @@ function sonarEfecto(n, vol = 1, minMs = 0) {
   return true;
 }
 Object.keys(SONIDOS).forEach(cargarSonido);
+// ── La rueda de Aeon: suena en bucle MIENTRAS se mueve y se ve en pantalla; entra y se apaga
+// de a poco (nada de cortes) y en pausa o fuera de la partida se calla ──
+let _rueda = null,
+  _ruedaPos = null;
+function sonidoRueda() {
+  const buf = _bufSonido.rueda;
+  if (!buf || !SONIDOS.rueda || actx.state !== "running") return;
+  if (!_rueda) {
+    try {
+      const src = actx.createBufferSource(),
+        g = actx.createGain();
+      src.buffer = buf;
+      src.loop = true;
+      g.gain.value = 0;
+      src.connect(g);
+      g.connect(actx.destination);
+      src.start();
+      _rueda = { src, g, vol: 0 };
+    } catch (e) {
+      return;
+    }
+  }
+  let anda = false;
+  if (typeof hero !== "undefined" && hero && hero.hp > 0 && !gameOver && !juegoPausado()) {
+    if (_ruedaPos) anda = Math.hypot(hero.x - _ruedaPos.x, hero.y - _ruedaPos.y) > 0.4;
+    _ruedaPos = { x: hero.x, y: hero.y };
+    if (anda && !puntoEnPantalla(hero.x, hero.y)) anda = false;
+  } else _ruedaPos = null;
+  const meta = anda ? (SONIDOS.rueda.vol || 0.12) * sfxVol : 0;
+  if (Math.abs(meta - _rueda.vol) > 0.001) {
+    _rueda.vol = meta;
+    _rueda.g.gain.setTargetAtTime(meta, actx.currentTime, anda ? 0.12 : 0.25);
+  }
+}
 // clic: suena en cualquier clic (menos durante la intro del estudio)
 document.addEventListener(
   "pointerdown",
@@ -23716,12 +23766,16 @@ const PASO_LOGICA = 1000 / 60;
 // La lógica avanza en pasos fijos de 1/60 s: la partida va a la misma velocidad en una
 // pantalla de 144 Hz que en una compu lenta que dibuja 30 cuadros por segundo.
 function loop(ts) {
-  if (gameOver) return;
+  if (gameOver) {
+    sonidoRueda(); // (se apaga de a poco)
+    return;
+  }
   if (lastTime === null) lastTime = ts;
   const dt = Math.min(ts - lastTime, 100);
   lastTime = ts;
   if (juegoPausado()) {
     _acumLogica = 0;
+    sonidoRueda();
     draw();
     requestAnimationFrame(loop);
     return;
@@ -23735,6 +23789,7 @@ function loop(ts) {
   }
   if (pasos === 4) _acumLogica = 0; // demasiado atrasado: no intenta ponerse al día (evita el "efecto bola de nieve")
   if (_acumLogica < 0) _acumLogica = 0;
+  if (pasos > 0) sonidoRueda(); // (solo si avanzó la lógica: en pantallas de 120 Hz hay cuadros sin pasos)
   medirRendimiento(dt);
   if (!modoBajo || ts - _ultimoDibujo >= 31) {
     if (pasos > 0 || ts - _ultimoDibujo >= 31) {
