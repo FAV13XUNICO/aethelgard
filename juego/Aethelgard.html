@@ -517,22 +517,22 @@ body:not(.cargando-menu) #carga-inicial {
     0 0 10px 2px rgba(255, 217, 102, 0.55);
 }
 /* selector de mapa de Supervivencia (en el hueco a la derecha de NIEBLA) */
+/* (el mismo marco dibujado, más chico para que entre en el hueco del panel) */
 .mapa-caja {
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  background: #4b5666;
-  border: 2px solid #1c232e;
-  border-radius: 4px;
-  box-shadow:
-    inset 0 -3px 0 #39424f,
-    0 0 0 2px #5fc02a,
-    0 0 10px 2px rgba(95, 192, 42, 0.5);
+  border-style: solid;
+  border-color: transparent;
+  border-width: 7px 10px 7px 7px;
+  border-image: var(--marco-ver) 14 20 14 14 fill / 7px 10px 7px 7px stretch;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px rgba(95, 192, 42, 0.75));
   pointer-events: none;
 }
 .mapa-caja.apagada {
-  box-shadow: inset 0 -3px 0 #39424f;
+  filter: none;
   opacity: 0.6;
 }
 .esc-zona.mapa-flecha {
@@ -954,14 +954,23 @@ body:not(.cargando-menu) #carga-inicial {
   transform: translateX(-50%);
   z-index: 9000;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(40, 10, 10, 0.92), rgba(20, 6, 6, 0.92));
-  border: 1px solid #a0402a;
   color: #ffd9c8;
   font-family: "Cinzel", serif;
   font-size: 12px;
   letter-spacing: 1px;
-  padding: 5px 14px;
+  padding: 0 6px;
   white-space: nowrap;
+}
+/* ── MARCO DIBUJADO (ui_marco_ver.png, 142×40): esquinas con remaches enteras, lados estirados ──
+   recorte: 14 arriba · 20 a la derecha (ahí está el brillo) · 14 abajo · 14 a la izquierda */
+#oleada-info,
+#velocidad-juego {
+  background: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 14px 20px 14px 14px;
+  border-image: var(--marco-ver) 14 20 14 14 fill / 14px 20px 14px 14px stretch;
+  image-rendering: pixelated;
 }
 #oleada-info b {
   color: #ffb070;
@@ -987,14 +996,11 @@ body:not(.cargando-menu) #carga-inicial {
   right: 14px;
   z-index: 9000;
   cursor: pointer;
-  background: linear-gradient(180deg, rgba(10, 30, 50, 0.92), rgba(6, 16, 28, 0.92));
-  border: 1px solid #3a8ac0;
   color: #bfe6ff;
   font-family: "Cinzel", serif;
   font-size: 13px;
   letter-spacing: 1px;
-  padding: 4px 12px;
-  border-radius: 4px;
+  padding: 0 4px;
 }
 
 /* ── Pantalla de carga ── */
@@ -2741,7 +2747,7 @@ body.cursor-juego
 }
 #inf-senal {
   background-image: var(--inf-retrato);
-  background-size: 300% 100%;
+  background-size: 500% 100%; /* 5 cuadros */
   background-position: 0 0;
 }
 /* tutorial: recuadro amarillo que parpadea alrededor de lo que se explica + flecha que salta */
@@ -2762,16 +2768,21 @@ body.cursor-juego
   position: fixed;
   z-index: 2101;
   pointer-events: none;
-  width: 33px;
-  height: 36px;
+  width: 44px;
+  height: 52px;
   animation: tut-salto 0.6s ease-in-out infinite alternate;
 }
-#tut-flecha svg {
+/* tu flecha apunta hacia arriba: normalmente va encima de lo que señala, así que se da vuelta */
+#tut-flecha img {
   display: block;
+  width: 44px;
+  height: 52px;
+  image-rendering: pixelated;
+  transform: rotate(180deg);
   filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.8));
 }
-#tut-flecha.arriba svg {
-  transform: rotate(180deg);
+#tut-flecha.arriba img {
+  transform: none;
 }
 @keyframes tut-parpadeo {
   50% {
@@ -3801,12 +3812,17 @@ body.hud-entrando #idle-worker-icon {
   justify-content: center;
   pointer-events: none;
 }
+/* el dibujo del botón TAPA el hueco del HUD (con su borde negro), sin dejar franjas oscuras:
+   los botones son cuadrados y el hueco es más ancho (≈ 1,4 : 1), así que se estiran un poco a lo ancho.
+   (todos los botones tienen el mismo margen transparente: dibujo de 34×31 dentro de 36×36) */
 #hud-dibujo #hud-commands .btn-icon:has(img) img {
-  width: auto;
-  height: var(--tam-boton, 118%);
-  aspect-ratio: 1;
+  width: 114%;
+  height: 128%;
   max-width: none;
-} /* --tam-boton: tamaño del dibujo respecto al hueco */
+  object-fit: fill;
+  image-rendering: pixelated;
+  translate: -1px -1px;
+}
 #hud-dibujo #hud-commands .btn-hotkey {
   font-size: 14.2857px;
   line-height: 1;
@@ -4255,7 +4271,7 @@ body.sin-teclas .btn-hotkey {
 
 <!-- TUTORIAL: la flecha y el recuadro que señalan una parte de la pantalla -->
 <div id="tut-marco"></div>
-<div id="tut-flecha"><svg viewBox="0 0 11 12" width="33" height="36" shape-rendering="crispEdges"><path d="M3 0h5v6h3v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h3z" fill="#000"/><path d="M4 1h3v6h2v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h2z" fill="#ffd700"/><path d="M4 1h1v6h-1z" fill="#fff6a8"/></svg></div>
+<div id="tut-flecha"><img id="tut-flecha-img" alt=""></div>
 
 <!-- ALERTS -->
 <div id="alert-box"></div>
@@ -5145,13 +5161,15 @@ const ARTE_UNIDADES = {
     }
   }, // (filas: quieto · caminando)   // Pistolero
   enemigo_cazador: {
+    // quieto: respira un rato y después hace su pose (con el destello)
     idle: {
-      sheet: "francotirador-sheet.png",
+      sheet: "francotirador_quieto-sheet.png",
       fila: 0,
-      count: 14,
+      count: 12,
       frameW: 100,
       frameH: 100,
-      cuadros: [0],
+      fps: 7,
+      cuadros: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
       drawW: 80,
       offY: 15,
       offX: 4
@@ -5476,6 +5494,19 @@ const ARTE_ESTRUCTURAS = {
   // Con estados (quieto/entrenando/abriendo/abierta) el tamaño sale siempre del "quieto".
 };
 
+// ── NÚCLEO CENTRAL SEGÚN SU NIVEL ── (el 1 es el de arriba: base_central_alien-sheet.png)
+// escala: el castillo liso no tiene los pinchos, así que su dibujo es más angosto;
+// con 124/131 queda del mismo tamaño que los otros (si no, se agrandaría para llenar la huella)
+const NUCLEO_NIVELES = {
+  1: ARTE_ESTRUCTURAS.base, // con los pinchos naranjas
+  2: { sheet: "nucleo_nivel1-sheet.png", count: 10, fps: 8, escala: 124 / 131 }, // castillo liso
+  3: { sheet: "nucleo_nivel3-sheet.png", count: 10, fps: 8 } // con los caños naranjas
+};
+function arteEstructura(str) {
+  if (str.type === "base" && str.team !== "enemy") return NUCLEO_NIVELES[str.tier || 1] || ARTE_ESTRUCTURAS.base;
+  return ARTE_ESTRUCTURAS[str.type + (str.team === "enemy" ? "_enemigo" : "")];
+}
+
 const ARTE_ESCENARIO = {
   roca: { sheet: "rocas.png", count: 3, variantes: true, drawW: 112, offY: 2 }, // cada roca de metal (ocupa 1 casilla de 40 px)
   //   variantes:true = la tira NO se anima: cada roca del mapa elige UNO de sus cuadros
@@ -5526,16 +5557,16 @@ const ARTE_BOTONES = {
   "hab-sanar": "boton_mas_verde.png",
   "hab-polimorfia": "boton_espiral.png",
   "hab-robar": "", // [Q] de Pulpo, Cerebrito y Saqueador
-  "cmd-soldier": "",
-  "cmd-rifleman": "",
-  "cmd-knight": "",
-  "cmd-priest": "",
-  "cmd-sorceress": "",
-  "cmd-spellbreaker": "",
-  "cmd-worker": "boton_obrero_pico.png",
+  "cmd-soldier": "boton_unidad_telebot.png",
+  "cmd-rifleman": "boton_unidad_mechero.png",
+  "cmd-knight": "boton_unidad_telecoloso.png",
+  "cmd-priest": "boton_unidad_pulpo.png",
+  "cmd-sorceress": "boton_unidad_cerebrito.png",
+  "cmd-spellbreaker": "boton_unidad_saqueador.png",
+  "cmd-worker": "boton_unidad_gusano.png", // (los obreros sin trabajo siguen con boton_obrero_pico.png)
   "cmd-up-cavalry": "boton_caballeria.png",
   "cmd-up-base-tier": "boton_flecha_arriba.png",
-  "cmd-resurrect": "boton_cruz.png",
+  "cmd-resurrect": "boton_unidad_aeon.png", // revivir a Aeon Thraze en la Cámara
   "cmd-up-melee": "boton_espada.png",
   "cmd-up-range": "boton_rayos_azul.png",
   "cmd-up-lumber": "",
@@ -5974,7 +6005,7 @@ const INTRO = {
   sonido: "intro_the_ink_owl.mp3" // el toque de piano del logo (carpeta musica; usa el volumen de la música)
 };
 ARTE_MENU.botones = {
-  tutorial: "menu_tutorial.png",
+  tutorial: "menu_tutorial_ia.png", // (con la cabeza de la IA en vez de la señal amarilla)
   jugar: "menu_jugar.png",
   ajustes: "menu_ajustes.png",
   logros: "menu_logros.png",
@@ -7069,7 +7100,7 @@ function procesarSupervivencia() {
       llamar = segundosParaLlamar();
     el.classList.toggle("se-puede-llamar", llamar > 1);
     el.innerHTML =
-      `🌊 Oleada <b>${oleadaNum}</b>` +
+      `${iconoHTML("oleada")} Oleada <b>${oleadaNum}</b>` +
       (vivos ? ` · quedan <b>${vivos}</b> enemigos` : "") +
       (oleadaNum && !oleadasPremiadas.has(oleadaNum)
         ? ` · premio: <b>${premioOleada(oleadaNum).cristal}</b> 🪙 <b>${premioOleada(oleadaNum).metal}</b> 🔩`
@@ -7077,7 +7108,7 @@ function procesarSupervivencia() {
       ` · próxima en <b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}</b>` +
       (sig ? ` <span class="rasgo">(${sig.nombre})</span>` : "") +
       ((oleadaNum + 1) % 5 === 0 ? ` <span class="rasgo">· ¡viene el General Voss!</span>` : "") +
-      (llamar > 1 ? ` · <kbd>O</kbd> llamarla ya: +${Math.round(llamar * 1.5)} 🪙` : "");
+      (llamar > 1 ? ` · ${iconoHTML("boton_rojo")} <kbd>O</kbd> llamarla ya: +${Math.round(llamar * 1.5)} 🪙` : "");
   }
 }
 
@@ -7593,6 +7624,11 @@ function refrescarEnciclopedia() {
 
 // ── TUS ÍCONOS Y MARCOS ──
 const ARTE_ICONOS = {
+  ia: "icono_ia.png", // la calavera: la IA (barra de arriba, enemigos eliminados)
+  tutorial: "icono_tutorial.png", // la cabeza de la IA (botón TUTORIAL)
+  oleada: "icono_oleada.png", // la mancha negra de ojos rojos: las oleadas de Supervivencia
+  boton_rojo: "icono_boton_rojo.png", // llamar la oleada antes
+  flecha_tutorial: "icono_flecha_tutorial.png", // la flecha que señala en el tutorial
   mineral: "icono_mineral.png",
   metal: "icono_metal.png",
   poblacion: "icono_poblacion.png",
@@ -7621,6 +7657,12 @@ const ARTE_BOTONES_MENU = {
 for (const [k, f] of Object.entries(ARTE_BOTONES_MENU))
   document.documentElement.style.setProperty("--boton-" + k, `url('${rutaArte(f)}')`);
 // Íconos chicos de unidades: se usan en el retrato y en las tarjetas del grupo cuando la unidad no tiene retrato dibujado
+// <img> de un ícono dibujado para meter en un texto (alto en px; nítido, sin suavizar)
+function iconoHTML(k, alto = 16) {
+  // (la mancha de la oleada es negra: sobre el fondo negro del cartel lleva un borde claro para verse)
+  const borde = k === "oleada" ? "filter:drop-shadow(0 0 1px #c8d6e6) drop-shadow(0 0 1px #c8d6e6);" : "";
+  return `<img src="${rutaArte(ARTE_ICONOS[k])}" alt="" style="height:${alto}px;width:auto;vertical-align:-3px;image-rendering:pixelated;${borde}">`;
+}
 const ARTE_ICONOS_UNIDAD = {
   "Aeon Thraze": "icono_unidad_aeon_thraze.png",
   "Gusano": "icono_unidad_dron_constructor.png",
@@ -7733,6 +7775,7 @@ function pantallaCarga(alTerminar, alCerrar) {
   for (const t of [
     ARTE_UNIDADES,
     ARTE_ESTRUCTURAS,
+    NUCLEO_NIVELES,
     ARTE_ESTRUCTURAS_NEUTRALES,
     ARTE_OBJETOS,
     ARTE_ESCENARIO,
@@ -11127,7 +11170,9 @@ function seleccionarEjercito() {
 }
 document.getElementById("hero-tarjeta").src = rutaArte("tarjeta_heroe.png");
 document.getElementById("idle-worker-img").src = rutaArte("boton_obrero_pico.png");
+document.getElementById("tut-flecha-img").src = rutaArte("icono_flecha_tutorial.png");
 document.documentElement.style.setProperty("--marco-info", `url('${rutaArte("informante_dialogo.png")}')`);
+document.documentElement.style.setProperty("--marco-ver", `url('${rutaArte("ui_marco_ver.png")}')`); // marco de los carteles (oleada, velocidad, mapa)
 
 /* ████████████████████████████████████████████████████████████████████████
    PARTE 8 · PRESENTACIÓN: entrada del HUD, informante y tutorial
@@ -11306,7 +11351,7 @@ function infInit() {
   informante.txt = document.getElementById("inf-texto");
   informante.ret = document.getElementById("inf-senal");
   el.style.setProperty("--inf-dialogo", `url('${rutaArte("informante_dialogo_tv.png")}')`);
-  el.style.setProperty("--inf-retrato", `url('${rutaArte("informante_tv-sheet.png")}')`);
+  el.style.setProperty("--inf-retrato", `url('${rutaArte("informante_ia-sheet.png")}')`); // la IA de las estructuras en la tele
   el.style.setProperty("--inf-estatica", `url('${rutaArte("informante_estatica.png")}')`);
   el.addEventListener("pointerdown", e => {
     e.stopPropagation();
@@ -11474,13 +11519,13 @@ function tickInformante(dt) {
   }
   if (!informante.hablando) return;
   const pg = informante.paginas[informante.pag] || "";
-  // la señal late mientras escribe; con la página completa queda en el cuadro del medio
-  informante.tCuadro += s;
+  // la IA se mueve más rápido mientras habla (escribe) y más tranquila cuando espera
+  informante.tCuadro += s * (informante.letras < pg.length ? 7 : 4);
   const escribiendo = informante.letras < pg.length;
-  const cuadro = escribiendo ? Math.floor(informante.tCuadro * 7) % 3 : 1;
+  const cuadro = Math.floor(informante.tCuadro) % 5;
   if (cuadro !== informante.cuadro) {
     informante.cuadro = cuadro;
-    informante.ret.style.backgroundPosition = cuadro * 50 + "% 0";
+    informante.ret.style.backgroundPosition = cuadro * 25 + "% 0";
   }
   if (escribiendo) {
     const antes = Math.floor(informante.letras);
@@ -11831,8 +11876,8 @@ function tutSenalUI(sn) {
   marco.style.cssText = `display:block;left:${Math.round(r.left - m)}px;top:${Math.round(r.top - m)}px;width:${Math.round(r.width + 2 * m)}px;height:${Math.round(r.height + 2 * m)}px;`;
   fl.className = abajo ? "arriba" : "";
   fl.style.display = "block";
-  fl.style.left = Math.round(r.left + r.width / 2 - 16) + "px";
-  fl.style.top = Math.round(abajo ? r.bottom + m + 6 : r.top - m - 6 - 36) + "px";
+  fl.style.left = Math.round(r.left + r.width / 2 - 22) + "px"; // (la flecha mide 44×52)
+  fl.style.top = Math.round(abajo ? r.bottom + m + 6 : r.top - m - 6 - 52) + "px";
 }
 // la patrulla de práctica: 3 soldados débiles que vienen hacia tu base
 function tutLanzarPatrulla() {
@@ -12512,7 +12557,8 @@ applyStaticButtonIcons();
       "res-metal": "metal",
       "game-timer": null,
       "res-pob": "poblacion",
-      "age-indicator": "nucleo"
+      "age-indicator": "nucleo",
+      "ai-phase-bar": "ia"
     };
     const tbTexto = id => {
       const t = x => (document.getElementById(x) || {}).textContent || "";
@@ -12522,13 +12568,13 @@ applyStaticButtonIcons();
         "res-pob": t("pop-val") + "/" + t("max-pop-val"),
         "age-indicator": t("age-val"),
         "mant-indicador": t("mant-val"),
-        "ai-phase-bar": "☠ " + t("ai-phase-label"),
+        "ai-phase-bar": t("ai-phase-label"),
         "game-timer": t("timer-val")
       }[id];
     };
     const pintarTextosBarra = () => {
       if (!tb.classList.contains("con-arte")) return;
-      for (const id of Object.keys(TB_ICONO).concat(["mant-indicador", "ai-phase-bar"])) {
+      for (const id of Object.keys(TB_ICONO).concat(["mant-indicador"])) {
         const el = document.getElementById(id);
         if (!el) continue;
         let cv = el.querySelector(".tb-lienzo");
@@ -21881,7 +21927,7 @@ function drawStructureSprite(str, p) {
 // abriendo/abierta (la Cámara): se abre cuando revive al héroe y queda abierta; al
 // empezar a revivir otra vez se cierra (la apertura al revés) y vuelve a "quieto".
 function frameEstructura(str) {
-  const e = ARTE_ESTRUCTURAS[str.type + (str.team === "enemy" ? "_enemigo" : "")];
+  const e = arteEstructura(str);
   if (!e || typeof e === "string" || e.sheet || !e.quieto) return sceneryFrame(e);
   const ahora = performance.now(),
     cola = str.queue || [];
@@ -21924,7 +21970,7 @@ function frameEstructura(str) {
 // (el dibujo ocupa el ancho del rombo de la huella y su borde de abajo apoya en la esquina de adelante).
 function colocarEstructura(str, p, fr) {
   const esquina = p.y + str.size * ISO_KY,
-    e = ARTE_ESTRUCTURAS[str.type + (str.team === "enemy" ? "_enemigo" : "")] || {};
+    e = arteEstructura(str) || {};
   if (fr.drawW != null || fr.offY) return { W: fr.drawW || str.size * 1.45, base: esquina + (fr.offY || 0) };
   const ref = fr.ref || fr.clip,
     lim = ref && limitesClip(ref, fr.img);
@@ -23849,7 +23895,7 @@ function showEndScreen(victory) {
       <div>⚔️ <span style="color:#aaa">Dificultad:</span> <b style="color:#eee">${diffLabel}</b></div>
       <div>🪙 <span style="color:#aaa">Cristal recol.:</span> <b style="color:#ffd700">${scoreGoldCollected}</b></div>
       <div>🔩 <span style="color:#aaa">Metal recol.:</span> <b style="color:#a0c878">${scoreLumberCollected}</b></div>
-      <div>☠️ <span style="color:#aaa">Enemigos elim.:</span> <b style="color:#ff8080">${scoreEnemiesKilled}</b></div>
+      <div>${iconoHTML("ia")} <span style="color:#aaa">Enemigos elim.:</span> <b style="color:#ff8080">${scoreEnemiesKilled}</b></div>
       <div>💀 <span style="color:#aaa">Unidades perdidas:</span> <b style="color:#ff6060">${scoreUnitsLost}</b></div>
       <div>👥 <span style="color:#aaa">Unidades entrend.:</span> <b style="color:#80d0ff">${scoreUnitsCommanded}</b></div>
       <div>🏗️ <span style="color:#aaa">Edificios construidos:</span> <b style="color:#c0a060">${scoreBuildingsBuilt}</b></div>
