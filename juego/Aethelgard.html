@@ -5457,7 +5457,7 @@ const ARTE_UNIDADES = {
 const ARTE_ESTRUCTURAS = {
   // — Dominio Kaelen (jugador) —
   base: { sheet: "base_central_alien-sheet.png", count: 10, fps: 8 }, // Núcleo Central (3x3): la base central alien, el castillo con la bandera que flamea
-  barracks: { sheet: "gate-sheet.png", count: 7, fps: 7, drawW: 190, offY: 29, offX: 2 }, // Forja de Autómatas: el cuartel Kaelen (el portal con el remolino, como el Gateway protoss)
+  barracks: { sheet: "gate-sheet.png", count: 7, fps: 7 }, // Forja de Autómatas: el cuartel Kaelen (el portal con el remolino, como el Gateway protoss)
   // Cámara de Reconstrucción: cerrada con el alien adentro (mientras revive a tu héroe), se abre cuando
   // sale y se queda abierta. Al empezar a revivir otra vez se cierra (la apertura al revés).
   altar: {
@@ -5470,36 +5470,34 @@ const ARTE_ESTRUCTURAS = {
       frameH: 130,
       fps: 12
     },
-    abierta: { sheet: "camara_reconstruccion-sheet.png", fila: 2, count: 1, frameW: 130, frameH: 130 },
-    escala: 1.1
+    abierta: { sheet: "camara_reconstruccion-sheet.png", fila: 2, count: 1, frameW: 130, frameH: 130 }
   },
-  sawmill: { sheet: "extractor_energia-sheet.png", count: 6, fps: 6, escala: 1.15 }, // Extractor de Energía
+  sawmill: { sheet: "extractor_energia-sheet.png", count: 6, fps: 6 }, // Extractor de Energía
   forge: { sheet: "laboratorio_armamento-sheet.png", count: 4, fps: 4 }, // Laboratorio de Armamento
   tower: "torreta_plasma.png", // Torreta de Plasma
-  farm: { sheet: "campo_de_plantas_extranas.png", count: 3, fps: 3, drawW: 107, offY: 13, offX: 5 }, // Generador de Soporte Vital (campo de plantas extrañas)
+  farm: { sheet: "campo_de_plantas_extranas.png", count: 3, fps: 3 }, // Generador de Soporte Vital (campo de plantas extrañas)
   sanctuary: { sheet: "hogar_magico-sheet.png", count: 3, fps: 3 }, // Hogar Mágico (la casa verde de los magos; antes era el Hogar Mágico)
   // — Coalición Terrestre (IA) —
-  base_enemigo: { sheet: "base_aterrizaje.png", count: 1, escala: 0.75 }, // Base de Aterrizaje: el cohete donde llegó la Coalición
+  base_enemigo: { sheet: "base_aterrizaje.png", count: 1 }, // Base de Aterrizaje: el cohete donde llegó la Coalición
   // Cuartel General: la puerta se abre un momento cada vez que sale una tropa
   barracks_enemigo: {
     quieto: { sheet: "cuartel_general-sheet.png", count: 2, cuadro: 0 },
     entrenando: { sheet: "cuartel_general-sheet.png", count: 2, cuadro: 1 }
   },
   tower_enemigo: "torreta_defensa.png", // Torreta de Defensa
-  farm_enemigo: { sheet: "casa_tecnologia-sheet.png", count: 2, fps: 2, drawW: 112, offY: 11, offX: 11 }, // Depósito de Suministros (la casa de tecnología, con las luces que parpadean)
-  forge_enemigo: { sheet: "fabrica_armamento-sheet.png", count: 3, fps: 3, drawW: 209, offY: 43, offX: 2 } // Fábrica de Armamento (la forja de ladrillo)
+  farm_enemigo: { sheet: "casa_tecnologia-sheet.png", count: 2, fps: 2 }, // Depósito de Suministros (la casa de tecnología, con las luces que parpadean)
+  forge_enemigo: { sheet: "fabrica_armamento-sheet.png", count: 3, fps: 3 } // Fábrica de Armamento (la forja de ladrillo)
   // sin usar por ahora: robot_malo.png
-  // SIN drawW/offY: el tamaño y la altura se calculan solos (el dibujo ocupa el ancho de la huella y
-  // su borde de abajo apoya en la esquina de adelante). escala:1.2 = 20% más grande. ajusteY: baja/sube.
+  // El tamaño y la altura se calculan solos: la BASE del dibujo ocupa el 92% del ancho de la huella
+  // (la colisión) y queda centrada en ella (ver colocarEstructura). ajusteY: baja/sube el dibujo.
   // Con estados (quieto/entrenando/abriendo/abierta) el tamaño sale siempre del "quieto".
 };
 
 // ── NÚCLEO CENTRAL SEGÚN SU NIVEL ── (el 1 es el de arriba: base_central_alien-sheet.png)
-// escala: el castillo liso no tiene los pinchos, así que su dibujo es más angosto;
-// con 124/131 queda del mismo tamaño que los otros (si no, se agrandaría para llenar la huella)
+// (los tres se apoyan por su base, así que quedan del mismo tamaño aunque tengan pinchos o caños)
 const NUCLEO_NIVELES = {
   1: ARTE_ESTRUCTURAS.base, // con los pinchos naranjas
-  2: { sheet: "nucleo_nivel1-sheet.png", count: 10, fps: 8, escala: 124 / 131 }, // castillo liso
+  2: { sheet: "nucleo_nivel1-sheet.png", count: 10, fps: 8 }, // castillo liso
   3: { sheet: "nucleo_nivel3-sheet.png", count: 10, fps: 8 } // con los caños naranjas
 };
 function arteEstructura(str) {
@@ -12388,7 +12386,22 @@ function limitesClip(clip, img) {
           sx += x % fw;
           sn++;
         }
-    clip._lim = { pies: P, arriba, izq, der: der + 1, fw, fh, piesX: sn ? sx / sn : fw / 2 };
+    // la BASE del dibujo: lo que hay en el 22% de abajo de su alto, en el primer cuadro
+    // (sin banderas, antenas ni techos que sobresalen): con ella se apoya el edificio en su huella
+    let bIzq = fw,
+      bDer = -1;
+    const yb = Math.max(0, Math.floor(P - (P - arriba) * 0.22));
+    for (let y = yb; y < P && y < H; y++)
+      for (let x = 0; x < fw; x++)
+        if (d[(y * W + x) * 4 + 3] > 40) {
+          if (x < bIzq) bIzq = x;
+          if (x > bDer) bDer = x;
+        }
+    if (bDer < 0) {
+      bIzq = izq;
+      bDer = der;
+    }
+    clip._lim = { pies: P, arriba, izq, der: der + 1, fw, fh, piesX: sn ? sx / sn : fw / 2, bIzq, bDer: bDer + 1 };
   } catch (e) {
     clip._lim = null;
   }
@@ -21903,9 +21916,8 @@ function drawStructureSprite(str, p) {
   const L = colocarEstructura(str, p, fr);
   const ref = fr.ref || fr.clip,
     lim = ref && limitesClip(ref, fr.img);
-  // sin offX a mano: se corre para que la base del dibujo (sus "pies") quede centrada sobre la huella
-  const dx =
-    fr.drawW == null && !fr.offX && lim && lim.piesX != null ? (fr.sw / 2 - lim.piesX) * (L.W / fr.sw) : 0;
+  // se corre para que la base del dibujo quede centrada sobre la huella (ver colocarEstructura)
+  const dx = (L.dx || 0) - (fr.offX || 0) * (fr.flip ? -1 : 1);
   drawAnimFrame(fr, p.x + dx, L.base, L.W, 1);
   str._arriba = L.base - (lim ? fr.sh - lim.arriba : fr.sh) * (L.W / fr.sw); // el borde de arriba del dibujo (para la barra de vida)
   {
@@ -21968,23 +21980,30 @@ function frameEstructura(str) {
 }
 // Dónde y de qué tamaño va el dibujo: con drawW/offY como siempre; sin ellos se calcula solo
 // (el dibujo ocupa el ancho del rombo de la huella y su borde de abajo apoya en la esquina de adelante).
+// La BASE del dibujo (ver limitesClip) ocupa el 92% del ancho del rombo de la huella y queda
+// centrada en él: así lo que se ve coincide con la colisión, y la sombra (que sale de la huella)
+// queda justo debajo. Las torres finitas y altas tienen un tope de alto (1,9 veces su huella).
+const HUELLA_BASE = 0.92;
 function colocarEstructura(str, p, fr) {
   const esquina = p.y + str.size * ISO_KY,
     e = arteEstructura(str) || {};
-  if (fr.drawW != null || fr.offY) return { W: fr.drawW || str.size * 1.45, base: esquina + (fr.offY || 0) };
   const ref = fr.ref || fr.clip,
     lim = ref && limitesClip(ref, fr.img);
-  if (!lim) return { W: str.size * 1.45, base: esquina };
-  // ancho = el del rombo de la huella, pero sin pasar de 1,7 veces su tamaño de alto (torres finitas y altas)
-  const escala = (typeof e === "object" && e.escala) || 1;
+  if (!lim) return { W: str.size * 1.45, base: esquina, dx: 0 };
+  const anchoBase = Math.max(1, (lim.bDer || lim.der) - (lim.bIzq != null ? lim.bIzq : lim.izq));
   const k = Math.min(
-      (2 * str.size * ISO_KX * escala) / Math.max(1, lim.der - lim.izq),
-      (str.size * 1.7 * escala) / Math.max(1, lim.pies - lim.arriba)
+      (2 * str.size * ISO_KX * HUELLA_BASE) / anchoBase,
+      (str.size * 1.9) / Math.max(1, lim.pies - lim.arriba)
     ),
     W = fr.sw * k;
+  // los pies: el frente de una base que entra en el rombo (un poco antes de su esquina de adelante)
+  const pies = p.y + str.size * ISO_KY * HUELLA_BASE;
+  // a lo ancho: el centro de la base sobre el centro de la huella
+  const centroBase = lim.bIzq != null ? (lim.bIzq + lim.bDer) / 2 : lim.piesX;
   return {
     W,
-    base: esquina + (fr.sh - lim.pies) * (W / fr.sw) + ((typeof e === "object" && e.ajusteY) || 0)
+    base: pies + (fr.sh - lim.pies) * k + ((typeof e === "object" && e.ajusteY) || 0),
+    dx: (fr.sw / 2 - centroBase) * k
   };
 }
 // ── Ruinas: explosión al destruirse un edificio y cráter que se borra de a poco ──
@@ -22895,11 +22914,12 @@ function draw() {
         }
         if (isSel) fc = adjustColor(fc, 40);
         // sombra sobre la huella del edificio y, si está elegido, el rombo dorado de su huella
+        // (la base del dibujo ocupa HUELLA_BASE del rombo y está centrada en él: la sombra, un poco más grande)
         dibujarSombra(
           p.x,
-          p.y + str.size * ISO_KY * 0.15,
-          str.size * 2 * ISO_KX * 1.15,
-          str.size * 2 * ISO_KY * 1.15,
+          p.y + str.size * ISO_KY * 0.08,
+          str.size * 2 * ISO_KX * HUELLA_BASE * 1.08,
+          str.size * 2 * ISO_KY * HUELLA_BASE * 1.08,
           "grande"
         );
         if (isSel) {
