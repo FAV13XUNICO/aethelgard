@@ -4348,7 +4348,7 @@ body.sin-teclas .btn-hotkey {
 
     <!-- Unidades cuartel (fila 1) -->
     <button class="command-btn" id="cmd-soldier"  style="grid-column:1;grid-row:1;"><span class="btn-icon">🗡️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Telebot</strong><br>Cuerpo a cuerpo · ❤️ 270 · ⚔️ 15<br>80 🪙</span></button>
-    <button class="command-btn" id="cmd-rifleman" style="grid-column:2;grid-row:1;"><span class="btn-icon">🔫</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Mechero</strong><br>Distancia · ❤️ 75 · ⚔️ 20<br>Req. Laboratorio · 80 🪙 · 40 🔩</span></button>
+    <button class="command-btn" id="cmd-rifleman" style="grid-column:2;grid-row:1;"><span class="btn-icon">🔫</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Mechero</strong><br>Distancia · ❤️ 75 · ⚔️ 17 + 🔥<br>Req. Laboratorio · 80 🪙 · 40 🔩</span></button>
     <button class="command-btn" id="cmd-knight"   style="grid-column:3;grid-row:1;"><span class="btn-icon">🛡️</span><span class="btn-tooltip"><strong style="color:var(--gold-bright)">Telecoloso</strong><br>Unidad pesada · ❤️ 560 · ⚔️ 18 (rápido)<br>Req. Caballería · 120 🪙 · 20 🔩</span></button>
 
     <!-- unidades santuario  (fila 1) -->
@@ -5506,11 +5506,11 @@ const ARTE_ESTRUCTURAS = {
   // Con estados (quieto/entrenando/abriendo/abierta) el tamaño sale siempre del "quieto".
 };
 
-// ── NÚCLEO CENTRAL SEGÚN SU NIVEL ── (el 1 es el de arriba: base_central_alien-sheet.png)
+// ── NÚCLEO CENTRAL SEGÚN SU NIVEL ── (empieza liso; el 2 es el de arriba: base_central_alien-sheet.png)
 // (los tres se apoyan por su base, así que quedan del mismo tamaño aunque tengan pinchos o caños)
 const NUCLEO_NIVELES = {
-  1: ARTE_ESTRUCTURAS.base, // con los pinchos naranjas
-  2: { sheet: "nucleo_nivel1-sheet.png", count: 10, fps: 8 }, // castillo liso
+  1: { sheet: "nucleo_nivel1-sheet.png", count: 10, fps: 8 }, // castillo liso (con el que empiezas)
+  2: ARTE_ESTRUCTURAS.base, // con los pinchos naranjas
   3: { sheet: "nucleo_nivel3-sheet.png", count: 10, fps: 8 } // con los caños naranjas
 };
 function arteEstructura(str) {
@@ -5666,6 +5666,7 @@ const ARTE_ANIMACIONES = {
   destruccion: { sheet: "explosion_edificio-sheet.png", count: 4, fps: 9 }, // explosión cuando se destruye un edificio (UNA vez)
   crater: { sheet: "edificio_quemado-sheet.png", count: 4, fps: 5 }, // lo que queda: el hueco quemado con humo (se va borrando)
   //   Sin drawW, la explosión y el quemado se agrandan o achican según el tamaño de cada edificio.
+  fuego: { sheet: "quemandose-sheet.png", count: 3, fps: 9 }, // llamas: edificio debilitado o unidad en llamas
   muerte: { sheet: "muerte_fantasma-sheet.png", count: 17, fps: 14, drawW: 84 } // el fantasmita que sale al morir una unidad (UNA vez)
 };
 const VELOCIDAD_ANIMACION = 1.3; // todas las animaciones van a esta velocidad (1 = la que pusiste en cada fps)
@@ -7426,7 +7427,7 @@ const ENC_DETALLE = {
   },
   "Telebot": { extra: ["Se entrena en la Forja de Autómatas"] },
   "Mechero": {
-    extra: ["Se entrena en la Forja de Autómatas", "Requiere el Laboratorio de Armamento", "Alcance: 190", "Frágil pero con el ataque más fuerte por costo"]
+    extra: ["Se entrena en la Forja de Autómatas", "Requiere el Laboratorio de Armamento", "Alcance: 190", "Sus flechas prenden fuego: 3 de daño más en 2 segundos", "Frágil pero con el ataque más fuerte por costo"]
   },
   "Telecoloso": {
     extra: ["Se entrena en la Forja de Autómatas", "Requiere investigar Caballería en el Núcleo Central", "Ataca rápido con un sable en cada mano"]
@@ -15165,7 +15166,7 @@ const VIDA_HEROE = 550,
 // prettier-ignore
 const TROPAS_KAELEN = {
   soldado:       { name: "Telebot",          subType: "melee", hp: 270, damage: 15, cooldown: 50, speed: 2.3, radius: 12, costo: 80,  metal: 0 },
-  fusilero:      { name: "Mechero",         subType: "range", hp: 75,  damage: 20, cooldown: 60, speed: 2.1, radius: 10, range: 190, costo: 80,  metal: 40 },
+  fusilero:      { name: "Mechero",         subType: "range", hp: 75,  damage: 17, cooldown: 60, speed: 2.1, radius: 10, range: 190, costo: 80,  metal: 40 },
   caballero:     { name: "Telecoloso",      subType: "melee", hp: 560, damage: 18, cooldown: 45, speed: 2.5, radius: 15, costo: 120, metal: 20 },
   sacerdote:     { name: "Pulpo",   subType: "range", hp: 120, damage: 8,  cooldown: 70, speed: 2.1, radius: 11, range: 150, mana: 160, regen: 4, costo: 100, metal: 0 },
   hechicera:     { name: "Cerebrito",      subType: "range", hp: 65,  damage: 10, cooldown: 65, speed: 2.0, radius: 10, range: 190, mana: 260, regen: 5, costo: 140, metal: 20 },
@@ -21009,6 +21010,7 @@ function update(dt) {
   }
   if (hero.mana < hero.maxMana) hero.mana += (dt / 1000) * 2;
   for (let str of structures) processProduction(str, dt);
+  procesarQuemaduras(dt);
   for (let p of patrols) {
     const tgt = p.goingToB ? p.pointB : p.pointA;
     if (irHacia(p.unit, tgt.x, tgt.y, p.unit.speed)) p.goingToB = !p.goingToB;
@@ -21084,6 +21086,7 @@ function update(dt) {
           t.hp -= dmg;
           addHitFlash(t);
           spawnHitSparks(ix, iy, dmg >= 25);
+          if (p.owner && p.owner.name === "Mechero") prenderFuego(t, p.owner);
           if (t.type !== "structure") spawnDamageText(t.x, t.y - 20, dmg, t === hero);
           if (t.hp <= 0) creditKill(p.owner, t);
         }
@@ -22056,6 +22059,66 @@ function colocarEstructura(str, p, fr) {
     dx: (fr.sw / 2 - centroBase) * k
   };
 }
+// ── EN LLAMAS ── (quemandose-sheet.png)
+// Edificio debilitado: bajo el 40% de vida se prende fuego en un lugar; bajo el 25%, en dos;
+// bajo el 12%, en tres. Las llamas salen de lugares fijos de su dibujo (no saltan de un lado a otro).
+const FUEGO_LUGARES = [
+  [0.34, 0.62],
+  [0.68, 0.46],
+  [0.5, 0.82]
+];
+function cuadroFuego(desfase) {
+  const e = ARTE_ANIMACIONES.fuego;
+  if (!e) return null;
+  // cada llama con su propio ritmo, para que no titilen todas juntas
+  return sceneryFrame({ ...e, cuadro: Math.floor((performance.now() / 1000 + desfase) * (e.fps || 9)) });
+}
+function dibujarFuegoEdificio(str) {
+  if (str.hp <= 0 || !str.maxHp) return;
+  const v = str.hp / str.maxHp,
+    n = v < 0.12 ? 3 : v < 0.25 ? 2 : v < 0.4 ? 1 : 0,
+    c = str._cajaDib;
+  if (!n || !c) return;
+  // (el dibujo de las llamas ocupa ~40% de su cuadro: por eso el ancho es grande)
+  const ancho = Math.max(48, Math.min(150, (c.x1 - c.x0) * 0.8));
+  for (let i = 0; i < n; i++) {
+    const fr = cuadroFuego(i * 0.37 + (str.x % 7) * 0.11);
+    if (!fr) return;
+    const [fx_, fy_] = FUEGO_LUGARES[i];
+    drawAnimFrame(fr, c.x0 + (c.x1 - c.x0) * fx_, c.y0 + (c.y1 - c.y0) * fy_, ancho, 1);
+  }
+}
+// Unidad en llamas (flechas del Mechero) o con Fuego Interior: llamas chicas sobre el cuerpo
+function dibujarFuegoUnidad(u, ux, uy, r) {
+  const fr = cuadroFuego((uid(u) % 10) * 0.13);
+  if (!fr) return false;
+  const a = ctx.globalAlpha;
+  if (!u._quemaHasta || u._quemaHasta <= gameTime) ctx.globalAlpha = a * 0.75; // Fuego Interior: un poco más suave
+  drawAnimFrame(fr, ux, uy + r * 1.1, Math.max(44, r * 4.6), 1);
+  ctx.globalAlpha = a;
+  return true;
+}
+// Las flechas del Mechero prenden fuego: 2 s en llamas, 1,5 de daño por segundo (3 en total)
+const QUEMA = { dur: 2, dps: 1.5 };
+function prenderFuego(t, quien) {
+  if (!t || t.type === "structure" || t.size != null) return;
+  t._quemaHasta = gameTime + QUEMA.dur;
+  t._quemaDe = quien;
+}
+function procesarQuemaduras(dt) {
+  const s = dt / 1000;
+  for (const lista of [enemies, soldiers, neutralUnits, workers, aiWorkers])
+    for (const u of lista) {
+      if (!u._quemaHasta || u.hp <= 0) continue;
+      if (u._quemaHasta <= gameTime) {
+        u._quemaHasta = 0;
+        continue;
+      }
+      if (u === hero && hero.isInvulnerable) continue;
+      u.hp -= QUEMA.dps * s;
+      if (u.hp <= 0 && u._quemaDe) creditKill(u._quemaDe, u);
+    }
+}
 // ── Ruinas: explosión al destruirse un edificio y cráter que se borra de a poco ──
 const ruinas = []; // {x,y,size,t0,semilla}
 function dejarRuina(st) {
@@ -22768,10 +22831,12 @@ function drawUnit(u, isSel, fillColor, strokeColor, shape, iconTxt, spriteKey) {
     ctx.textAlign = "center";
     ctx.fillText("❄️", ux + r, uy - r - 6);
   }
-  if (u.innerFire) {
-    ctx.font = "9px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("🔥", ux - r, uy - r - 6);
+  if (u.innerFire || u._quemaHasta > gameTime) {
+    if (!dibujarFuegoUnidad(u, ux, uy, r)) {
+      ctx.font = "9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🔥", ux - r, uy - r - 6);
+    }
   }
   if (u.magicResist) {
     ctx.font = "9px sans-serif";
@@ -23010,6 +23075,7 @@ function draw() {
         } else {
           hasSpr = drawStructureSprite(str, p);
           if (!hasSpr) drawStructureShape(ctx, { ...str, x: ox, y: oy, _ref: str }, fc);
+          dibujarFuegoEdificio(str);
         }
         // (sin el nombre escrito debajo del edificio: se ve al elegirlo, en el HUD)
         if (str.isUnderConstruction) {
