@@ -12703,7 +12703,9 @@ applyStaticButtonIcons();
           iw = imgLista(ico) ? Math.round((18 * ico.naturalWidth) / ico.naturalHeight) : 0,
           gap = iw ? 3 : 0,
           H = 21;
-        cv.width = Math.max(1, iw + gap + tw + 1);
+        // lienzo con espacio de sobra: algunos navegadores miden de menos las letras de color y
+        // los últimos dígitos quedaban fuera. Después se recorta justo a lo que tiene dibujo.
+        cv.width = Math.max(1, iw + gap + Math.max(tw, txt.length * 12) + 16);
         cv.height = H;
         g.font = F;
         g.textBaseline = "alphabetic";
@@ -12713,24 +12715,28 @@ applyStaticButtonIcons();
         g.fillText(txt, iw + gap, 17);
         // recortar a lo que tiene dibujo (así las letras llenan la caja de verdad)
         let y0 = H,
-          y1 = -1;
+          y1 = -1,
+          x1 = cv.width - 1;
         try {
           const d = g.getImageData(0, 0, cv.width, H).data;
+          x1 = -1;
           for (let y = 0; y < H; y++)
             for (let x = 0; x < cv.width; x++)
               if (d[(y * cv.width + x) * 4 + 3] > 20) {
                 if (y < y0) y0 = y;
                 if (y > y1) y1 = y;
+                if (x > x1) x1 = x;
               }
         } catch (e) {
           y0 = 0;
           y1 = H - 1;
         }
-        if (y1 >= y0 && (y0 > 0 || y1 < H - 1)) {
+        if (y1 >= y0 && (y0 > 0 || y1 < H - 1 || x1 < cv.width - 1)) {
           const tmp = document.createElement("canvas");
-          tmp.width = cv.width;
+          tmp.width = x1 + 1;
           tmp.height = y1 - y0 + 1;
           tmp.getContext("2d").drawImage(cv, 0, -y0);
+          cv.width = tmp.width;
           cv.height = tmp.height;
           g.imageSmoothingEnabled = false;
           g.drawImage(tmp, 0, 0);
@@ -12738,7 +12744,9 @@ applyStaticButtonIcons();
         // agrandar hasta llenar la caja (alto) sin pasarse de ancho
         const bw = el.clientWidth,
           bh = el.clientHeight,
-          justo = Math.max(0.5, Math.min((bh * 0.9) / cv.height, (bw * 0.96) / cv.width));
+          // el alto se mide contra una medida FIJA (16 px, lo que ocupa un ícono con su número): así el
+          // cristal, el metal y los demás salen todos del mismo tamaño, tengan 3 dígitos o 6.
+          justo = Math.max(0.5, Math.min(bh / Math.max(16, cv.height), (bw * 0.96) / cv.width));
         // escala ENTERA (1, 2, 3…): con 1,74 unos píxeles de la letra salían más anchos que otros.
         // Se redondea hacia arriba si casi llega (y entra a lo ancho); si no, hacia abajo.
         // escala PAREJA: 2, 3… si entra; si no, 1,5 justo (un píxel sí y uno no, en patrón regular);
@@ -16676,7 +16684,7 @@ function contadorRodante(k, real) {
     c.desde = c.v;
     c.hasta = r;
     c.t0 = ahora;
-    c.dur = Math.min(900, 300 + (r - c.desde) * 12);
+    c.dur = Math.min(600, 200 + (r - c.desde) * 4); // corto: con ingresos seguidos no se queda atrás
   }
   if (c.v < c.hasta) {
     const q = Math.min(1, (ahora - c.t0) / c.dur);
